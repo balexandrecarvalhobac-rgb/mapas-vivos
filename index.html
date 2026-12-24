@@ -12967,6 +12967,7 @@ body.mode-modern .story-intro-badge {
                   <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                   <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
                   <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
                 </select>
               </div>
             </div>
@@ -13016,7 +13017,8 @@ body.mode-modern .story-intro-badge {
                   <option value="defeat">Derrota / Falha (perder combate ou falhar no desafio)</option>
                   <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                   <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
-                  <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+              <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
                 </select>
               </div>
             </div>
@@ -13143,6 +13145,7 @@ body.mode-modern .story-intro-badge {
                   <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                   <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
                   <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
                 </select>
               </div>
             </div>
@@ -13251,6 +13254,7 @@ body.mode-modern .story-intro-badge {
                 <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                 <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
                 <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
               </select>
             </div>
 
@@ -18725,7 +18729,7 @@ body.mode-modern .story-intro-badge {
             ? raw.lootUnlockMode
             : 'always',
           lootUnlockSourcePinId: String(raw.lootUnlockSourcePinId || '').trim(),
-          lootUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'].includes(raw.lootUnlockCondition)
+          lootUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.lootUnlockCondition)
             ? raw.lootUnlockCondition
             : 'interact',
           spawnedFromLoot: Boolean(raw.spawnedFromLoot),
@@ -18744,7 +18748,7 @@ body.mode-modern .story-intro-badge {
             ? raw.shopUnlockMode
             : 'always',
           shopUnlockSourcePinId: String(raw.shopUnlockSourcePinId || '').trim(),
-          shopUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'].includes(raw.shopUnlockCondition)
+          shopUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.shopUnlockCondition)
             ? raw.shopUnlockCondition
             : 'interact',
           allyEnabled: Boolean(raw.allyEnabled),
@@ -18752,7 +18756,7 @@ body.mode-modern .story-intro-badge {
             ? raw.allyUnlockMode
             : 'always',
           allyUnlockSourcePinId: String(raw.allyUnlockSourcePinId || '').trim(),
-          allyUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'].includes(raw.allyUnlockCondition)
+          allyUnlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.allyUnlockCondition)
             ? raw.allyUnlockCondition
             : 'interact',
           allyHp: Math.max(1, Math.min(500, parseInt(raw.allyHp, 10) || 15)),
@@ -18797,7 +18801,7 @@ body.mode-modern .story-intro-badge {
           storyIsEnding: Boolean(raw.storyIsEnding),
                     unlockEnabled: Boolean(raw.unlockEnabled && String(raw.unlockSourcePinId || '').trim()),
           unlockSourcePinId: String(raw.unlockSourcePinId || '').trim(),
-          unlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'].includes(raw.unlockCondition)
+          unlockCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.unlockCondition)
             ? raw.unlockCondition
             : 'interact',
           completeEnabled: Boolean(raw.completeEnabled),
@@ -18805,7 +18809,7 @@ body.mode-modern .story-intro-badge {
             ? raw.completeTrigger
             : 'interact',
           completeSourcePinId: String(raw.completeSourcePinId || '').trim(),
-          completeSourceCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'].includes(raw.completeSourceCondition)
+          completeSourceCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.completeSourceCondition)
             ? raw.completeSourceCondition
             : 'interact',
           completeDialogueTree: sanitizeDialogueTreeRef(raw.completeDialogueTree, extraTreesNorm),
@@ -21337,9 +21341,12 @@ body.mode-modern .story-intro-badge {
         return false;
       }
 
-      function evaluatePinSourceCondition(srcId, cond = 'interact', visited = new Set()) {
+        function evaluatePinSourceCondition(srcId, cond = 'interact', visited = new Set()) {
         const exp = getExplorer();
         if (!exp || !srcId) return false;
+        if (cond === 'story_collected') {
+          return isStoryCollected(srcId);
+        }
         if (cond === 'pin_complete') {
           if (Array.isArray(exp.completedPinIds) && exp.completedPinIds.includes(srcId)) return true;
           const srcPin = findPinByIdInTree(srcId);
@@ -27962,7 +27969,7 @@ body.mode-modern .story-intro-badge {
             function normalizeExtraDialogueTrees(rawTrees) {
         if (!Array.isArray(rawTrees)) return [];
         const validCondTypes = ['prev_dialogue', 'this_challenge_win', 'other_pin', 'has_item', 'min_xp'];
-        const validSourceConds = ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete'];
+        const validSourceConds = ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'];
         const seenIds = new Set();
 
         return rawTrees
@@ -28222,25 +28229,53 @@ body.mode-modern .story-intro-badge {
         }
       }
 
-      function populateDialogueExtraSelects(extra) {
-        const pinSel = $('pin-dlg-extra-source-pin');
-        if (pinSel) {
-          pinSel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
-          const root = getRootMap();
-          if (root) {
-            collectAllPinsWithMapInfo(root)
-              .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId))
-              .forEach(entry => {
-                const opt = document.createElement('option');
-                opt.value = entry.pin.id;
-                const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-                opt.textContent = `${entry.pin.title} (${where})`;
-                pinSel.appendChild(opt);
-              });
+            function fillOtherPinSourceSelect(sel, selectedPinIdVal = '') {
+        if (!sel) return;
+        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
+        const root = getRootMap();
+        if (!root) return;
+
+        const allEntries = collectAllPinsWithMapInfo(root)
+          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
+        const storyEntries = allEntries.filter(e => e.pin.storyEnabled);
+        const otherEntries = allEntries.filter(e => !e.pin.storyEnabled);
+
+        const buildOption = (entry, isStory) => {
+          const opt = document.createElement('option');
+          opt.value = entry.pin.id;
+          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
+          if (isStory) {
+            const pageTitle = (entry.pin.storyTitle || '').trim() || entry.pin.title;
+            const chap = (entry.pin.storyChapter || '').trim() || 'Capítulo 1';
+            const secretTag = entry.pin.storyHideFromMap ? ' • Só no Livro' : '';
+            opt.textContent = `[Livro] ${pageTitle} (${chap} • ${where}${secretTag})`;
+          } else {
+            opt.textContent = `${entry.pin.title} (${where})`;
           }
-          const hasPin = Array.from(pinSel.options).some(o => o.value === (extra?.sourcePinId || ''));
-          pinSel.value = hasPin ? extra.sourcePinId : '';
+          return opt;
+        };
+
+        if (storyEntries.length && otherEntries.length) {
+          const grpStory = document.createElement('optgroup');
+          grpStory.label = 'Páginas do Livro (História)';
+          storyEntries.forEach(e => grpStory.appendChild(buildOption(e, true)));
+          sel.appendChild(grpStory);
+
+          const grpOther = document.createElement('optgroup');
+          grpOther.label = 'Outros Pins';
+          otherEntries.forEach(e => grpOther.appendChild(buildOption(e, false)));
+          sel.appendChild(grpOther);
+        } else {
+          storyEntries.forEach(e => sel.appendChild(buildOption(e, true)));
+          otherEntries.forEach(e => sel.appendChild(buildOption(e, false)));
         }
+
+        const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
+        sel.value = hasMatch ? selectedPinIdVal : '';
+      }
+
+      function populateDialogueExtraSelects(extra) {
+        fillOtherPinSourceSelect($('pin-dlg-extra-source-pin'), extra?.sourcePinId || '');
 
         const itemSel = $('pin-dlg-extra-item-id');
         if (itemSel) {
@@ -29786,48 +29821,66 @@ body.mode-modern .story-intro-badge {
         }
         updateAllyMapsPickerUI();
       }
-       function populatePinUnlockSourceSelect(selectedPinIdVal = '') {
-        const sel = $('pin-unlock-source-input');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
-
-        const root = getRootMap();
-        if (!root) return;
-        const allEntries = collectAllPinsWithMapInfo(root)
-          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
-
-        allEntries.forEach(entry => {
-          const opt = document.createElement('option');
-          opt.value = entry.pin.id;
-          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-          opt.textContent = `${entry.pin.title} (${where})`;
-          sel.appendChild(opt);
-        });
-
-                const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
-        sel.value = hasMatch ? selectedPinIdVal : '';
+             function populatePinUnlockSourceSelect(selectedPinIdVal = '') {
+        fillOtherPinSourceSelect($('pin-unlock-source-input'), selectedPinIdVal);
       }
 
-        function populatePinCompleteSourceSelect(selectedPinIdVal = '') {
-        const sel = $('pin-complete-source-input');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
+      function populatePinCompleteSourceSelect(selectedPinIdVal = '') {
+        fillOtherPinSourceSelect($('pin-complete-source-input'), selectedPinIdVal);
+      }
 
-        const root = getRootMap();
-        if (!root) return;
-        const allEntries = collectAllPinsWithMapInfo(root)
-          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
+      function updatePinCompleteUI() {
+        const enabled = Boolean($('pin-complete-enabled-input')?.checked);
+        $('pin-complete-config')?.classList.toggle('hidden', !enabled);
+        const trig = $('pin-complete-trigger-input')?.value || 'interact';
+        $('pin-complete-other-wrap')?.classList.toggle('hidden', trig !== 'other_pin');
+        $('pin-complete-dlg-wrap')?.classList.toggle('hidden', trig !== 'dialogue_any');
+      }
 
-        allEntries.forEach(entry => {
-          const opt = document.createElement('option');
-          opt.value = entry.pin.id;
-          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-          opt.textContent = `${entry.pin.title} (${where})`;
-          sel.appendChild(opt);
-        });
+      function populatePinLootUnlockSourceSelect(selectedPinIdVal = '') {
+        fillOtherPinSourceSelect($('pin-loot-unlock-source-input'), selectedPinIdVal);
+      }
 
-        const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
-        sel.value = hasMatch ? selectedPinIdVal : '';
+      function updatePinLootUnlockUI() {
+        const mode = $('pin-loot-unlock-mode-input')?.value || 'always';
+        $('pin-loot-unlock-other-wrap')?.classList.toggle('hidden', mode !== 'other_pin');
+        $('pin-loot-unlock-dlg-wrap')?.classList.toggle('hidden', mode !== 'dialogue_any');
+        const hintEl = $('pin-loot-unlock-hint');
+        if (!hintEl) return;
+        if (mode === 'dialogue_any') {
+          hintEl.textContent = 'Os itens ficam ocultos até o jogador concluir a conversa (aba Diálogo) com este pin.';
+        } else if (mode === 'dialogue_choice') {
+          hintEl.textContent = 'Os itens só liberam quando o jogador clicar numa escolha configurada com a ação "Liberar / Ver Itens (Loot)" na aba Diálogo.';
+        } else if (mode === 'other_pin') {
+          hintEl.textContent = 'Os itens ficam ocultos até o jogador cumprir a condição escolhida no Pin X.';
+        } else {
+          hintEl.textContent = 'Se o pin tiver Desafio, este menu de itens aparece automaticamente após superar o desafio.';
+        }
+      }
+
+      function populatePinShopUnlockSourceSelect(selectedPinIdVal = '') {
+        fillOtherPinSourceSelect($('pin-shop-unlock-source-input'), selectedPinIdVal);
+      }
+
+      function updatePinShopUnlockUI() {
+        const mode = $('pin-shop-unlock-mode-input')?.value || 'always';
+        $('pin-shop-unlock-other-wrap')?.classList.toggle('hidden', mode !== 'other_pin');
+        $('pin-shop-unlock-dlg-wrap')?.classList.toggle('hidden', mode !== 'dialogue_any');
+        const hintEl = $('pin-shop-unlock-hint');
+        if (!hintEl) return;
+        if (mode === 'dialogue_any') {
+          hintEl.textContent = 'A Loja fica oculta até o jogador concluir a conversa (aba Diálogo) com este pin.';
+        } else if (mode === 'dialogue_choice') {
+          hintEl.textContent = 'A Loja só libera quando o jogador clicar numa escolha configurada com a ação "Liberar / Abrir Loja" na aba Diálogo.';
+        } else if (mode === 'other_pin') {
+          hintEl.textContent = 'A Loja fica oculta até o jogador cumprir a condição escolhida no Pin X.';
+        } else {
+          hintEl.innerHTML = 'Itens vendidos pelo jogador valem sempre <strong>20% a menos</strong> que o preço de compra. Se o pin tiver Senha ou Desafio, a Loja abre após liberá-los.';
+        }
+      }
+
+      function populatePinAllyUnlockSourceSelect(selectedPinIdVal = '') {
+        fillOtherPinSourceSelect($('pin-ally-unlock-source-input'), selectedPinIdVal);
       }
 
       function updatePinCompleteUI() {
@@ -36387,6 +36440,12 @@ body.mode-modern .story-intro-badge {
           if (unlockEnabled && !unlockSourcePinId) {
             switchPinModalTab('funcoes');
             showToast('Escolha qual Pin (Pin X) vai desbloquear este pin.', 'warning');
+            $('pin-unlock-source-input').focus();
+            return;
+          }
+          if (unlockEnabled && unlockCondition === 'story_collected' && !findPinByIdInTree(unlockSourcePinId)?.storyEnabled) {
+            switchPinModalTab('funcoes');
+            showToast('Para a condição "Página do Livro", escolha um Pin X marcado como [Livro] (com História ativada).', 'warning');
             $('pin-unlock-source-input').focus();
             return;
           }
