@@ -37494,6 +37494,18 @@ const AUDIO_LIBRARY = [
     melB: 'A5:2 C6:2 B5:2 A5:2 | G5:3 E5:1 C5:4 | F#5:2 A5:2 D6:2 C6:2 | B5:4 G5:4',
     cntB: 'C5:4 E5:4 | E5:4 G5:4 | A5:4 F#5:4 | G5:4 D5:4'
   },
+  {
+    id: 'emocao_6', theme: 'emocao', name: 'Horizonte de Eventos',
+    desc: '3/4 • Órgão de catedral, piano pulsante em pedal agudo, cordas cósmicas e relógio',
+    mode: 'music', bpm: 96, barSteps: 6, stepBeats: 0.5, reverb: 0.78, delay: 0.30,
+    lead: 'piano', counter: 'strings', accomp: 'piano', pad: 'pipeOrgan', bass: 'pipeOrgan',
+    accompStyle: 'cosmic', drums: 'cosmicTick',
+    chordsA: ['Fmaj7', 'G6', 'Am', 'Em'],
+    chordsB: ['Fmaj7', 'G6', 'Am', 'G'],
+    melA: 'A4:1 E5:1 A4:1 E5:1 C5:1 E5:1 | B4:1 E5:1 B4:1 E5:1 D5:1 E5:1 | C5:1 E5:1 C5:1 E5:1 A4:1 E5:1 | B4:1 E5:1 G4:1 E5:1 B4:1 E5:1',
+    melB: 'A5:1 E6:1 A5:1 E6:1 C6:1 E6:1 | B5:1 E6:1 B5:1 E6:1 D6:1 E6:1 | C6:1 E6:1 C6:1 E6:1 A5:1 E6:1 | B5:1 E6:1 D6:1 E6:1 B5:1 E6:1',
+    cntB: 'A4:3 C5:3 | B4:3 D5:3 | C5:3 E5:3 | D5:3 B4:3'
+  },
 
   // ======================= 7. FELICIDADE (5) =======================
   {
@@ -38281,9 +38293,52 @@ const AudioEngine = (() => {
       env.gain.setValueAtTime(peak * 0.9, time + Math.max(0.07, safeDur * 0.8));
       env.gain.exponentialRampToValueAtTime(0.0001, time + safeDur + 0.14);
 
-      lp.connect(env);
+            lp.connect(env);
       routeVoice(env, pan, isOrgan ? 0.70 : 0.44, 0.14);
       return started;
+    }
+
+    if (inst === 'pipeOrgan') {
+      const env = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      const swellTime = Math.min(0.95, safeDur * 0.55);
+      lp.frequency.setValueAtTime(680, time);
+      lp.frequency.exponentialRampToValueAtTime(2900, time + swellTime);
+      lp.frequency.exponentialRampToValueAtTime(1350, time + safeDur + 0.35);
+
+      const stops = [
+        { mult: 0.5, type: 'sine',     dt: 0,  g: 0.42 },
+        { mult: 1,   type: 'sawtooth', dt: -5, g: 0.24 },
+        { mult: 1,   type: 'sawtooth', dt: 5,  g: 0.24 },
+        { mult: 2,   type: 'triangle', dt: 2,  g: 0.18 },
+        { mult: 4,   type: 'sine',     dt: -2, g: 0.07 }
+      ];
+
+      const organStopAt = time + safeDur + 0.45;
+      stops.forEach(cfg => {
+        const o = ctx.createOscillator();
+        const og = ctx.createGain();
+        o.type = cfg.type;
+        o.frequency.setValueAtTime(freq * cfg.mult, time);
+        o.detune.value = cfg.dt;
+        og.gain.value = cfg.g;
+        o.connect(og);
+        og.connect(lp);
+        o.start(time);
+        o.stop(organStopAt);
+      });
+
+      const atk = Math.min(0.45, safeDur * 0.36);
+      const peak = vel * 0.88;
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(peak, time + atk);
+      env.gain.setValueAtTime(peak * 0.92, time + Math.max(atk, safeDur * 0.82));
+      env.gain.exponentialRampToValueAtTime(0.0001, time + safeDur + 0.38);
+
+      lp.connect(env);
+      routeVoice(env, pan, 0.84, 0.16);
+      return;
     }
 
     if (inst === 'celesta' || inst === 'bell') {
@@ -38562,6 +38617,31 @@ if (kind === 'subBoom') {
           // Braaam grave de metais na entrada de frases
           playInstrument('brass', chord.root - 12, time, stepSec * 3.8, 0.145 * intensity, 0);
         }
+      } else if (st === 'cosmic') {
+        if (cycle === 0 || cycle === 4) {
+          if (stepInBar === 0) {
+            playInstrument('piano', n[0], time, stepSec * 5.2, 0.065, -0.22);
+          }
+        } else {
+          if (stepInBar % 2 === 0) {
+            const wave = [n[0], n[2], n[1]];
+            playInstrument('piano', wave[(stepInBar / 2) % 3], time, stepSec * 2.2, 0.072 * intensity, stepInBar === 2 ? 0.25 : -0.25);
+          }
+          if (isSectionB) {
+            const pulseSeq = [n[0], n[1], n[2], n[0] + 12, n[2], n[1]];
+            playInstrument('pizz', pulseSeq[stepInBar % 6], time, stepSec * 0.85, 0.068 * intensity, stepInBar % 2 ? 0.32 : -0.32);
+            if (stepInBar === 0) {
+              const swellDur = stepSec * (barSteps - 0.1);
+              playInstrument('pipeOrgan', n[0] + 12, time, swellDur, 0.088 * intensity, -0.30);
+              playInstrument('pipeOrgan', n[2] + 12, time + 0.02, swellDur, 0.076 * intensity, 0.30);
+              playInstrument('strings', n[1] + 12, time + 0.04, swellDur, 0.072 * intensity, 0);
+            }
+          } else if (cycle === 5 && stepInBar === 0) {
+            const glowDur = stepSec * (barSteps - 0.15);
+            playInstrument('strings', n[0] + 12, time, glowDur, 0.062, -0.26);
+            playInstrument('strings', n[2] + 12, time + 0.03, glowDur, 0.056, 0.26);
+          }
+        }
       }
 
       // 4. MELODIA PRINCIPAL COMPOSTA (Seção A ou B)
@@ -38634,9 +38714,19 @@ if (kind === 'subBoom') {
             playDrum('snare', time, 0.22);
             playDrum('anvil', time, isSectionB ? 0.18 : 0.11);
           }
-          if (barInSec === 3 && (stepInBar === 6 || stepInBar === 7)) {
+                    if (barInSec === 3 && (stepInBar === 6 || stepInBar === 7)) {
             playDrum('taiko', time, 0.34);
             playDrum('snare', time, 0.20);
+          }
+        } else if (d === 'cosmicTick') {
+          if (stepInBar === 0 || stepInBar === 2 || stepInBar === 4) {
+            playDrum('tick', time, stepInBar === 0 ? 0.095 : 0.055);
+          }
+          if (isSectionB && (stepInBar === 1 || stepInBar === 3 || stepInBar === 5)) {
+            playDrum('tick', time, 0.035);
+          }
+          if (isSectionB && stepInBar === 0 && (barInSec === 0 || barInSec === 2)) {
+            playDrum('subBoom', time, 0.34);
           }
         }
       }
