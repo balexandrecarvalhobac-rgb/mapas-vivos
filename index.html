@@ -11033,18 +11033,132 @@ body.mode-modern .story-intro-badge {
       color: #e8cd78;
     }
 
-    /* ===== LOJA DE JOGOS (ABA NA DASHBOARD) ===== */
-    .btn-store-featured {
-      background: linear-gradient(135deg, rgba(255, 251, 235, 0.96) 0%, rgba(239, 246, 255, 0.94) 100%);
-      border-color: rgba(212, 175, 55, 0.85);
-      color: #1e3a8a;
-      box-shadow: 0 6px 18px rgba(180, 138, 30, 0.14), inset 0 1px 0 #ffffff;
+        /* ===== LOJA DE JOGOS (ABA NA DASHBOARD) ===== */
+    .hero-actions .btn.btn-store-featured {
+      position: relative;
+      overflow: hidden;
+      justify-content: flex-start;
+      gap: 11px;
+      padding: 11px 14px;
+      text-align: left;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #92400e 0%, #b45309 42%, #d97706 100%);
+      border: 1.5px solid rgba(247, 217, 118, 0.95);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.28), inset 0 1px 0 rgba(255, 251, 235, 0.42);
     }
 
-    .btn-store-featured:hover {
-      background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 100%);
-      border-color: #d4af37;
-      color: #1d4ed8;
+    .hero-actions .btn.btn-store-featured::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 251, 235, 0.24) 48%, transparent 74%);
+      transform: translateX(-125%);
+      transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .hero-actions .btn.btn-store-featured:hover {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 45%, #f59e0b 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(180, 83, 9, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .hero-actions .btn.btn-store-featured:hover::before {
+      transform: translateX(125%);
+    }
+
+    .store-btn-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 251, 235, 0.16);
+      border: 1.25px solid rgba(254, 240, 138, 0.82);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .store-btn-icon-box .ui-icon {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      color: #fef3c7;
+    }
+
+    .store-btn-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.15;
+    }
+
+    .store-btn-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .store-btn-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: rgba(254, 243, 199, 0.92);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .store-btn-end {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .hero-actions .btn.btn-store-featured .badge-count {
+      background: rgba(255, 251, 235, 0.95);
+      border: 1px solid rgba(254, 240, 138, 0.95);
+      color: #92400e;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+
+    .store-btn-arrow {
+      width: 16px;
+      height: 16px;
+      stroke: rgba(254, 243, 199, 0.92);
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease;
+    }
+
+    .hero-actions .btn.btn-store-featured:hover .store-btn-arrow {
+      transform: translateX(3px);
+    }
+
+    @media (max-width: 980px) {
+      .hero-actions {
+        flex-wrap: wrap;
+      }
+      .hero-actions .btn {
+        flex: 1 1 calc(50% - 5px);
+      }
+      .hero-actions .btn.btn-store-featured {
+        flex: 1 1 100%;
+      }
     }
 
     .store-panel {
@@ -11191,17 +11305,101 @@ body.mode-modern .story-intro-badge {
       }
     }
 
-    body.theme-dark .btn-store-featured {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(34, 30, 20, 0.94));
-      border-color: rgba(212, 175, 55, 0.65);
-      color: #f5db86;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        body.theme-dark .hero-actions .btn.btn-store-featured {
+      background: linear-gradient(135deg, #2b2414 0%, #1c1913 55%, #342913 100%);
+      border: 1.5px solid rgba(230, 196, 98, 0.85);
+      color: #fff8dc;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 18px rgba(212, 175, 55, 0.14), inset 0 1px 0 rgba(255, 243, 196, 0.16);
     }
 
-    body.theme-dark .btn-store-featured:hover {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(46, 40, 24, 0.96));
-      border-color: #eccd70;
-      color: #fff6d6;
+    body.theme-dark .hero-actions .btn.btn-store-featured:hover {
+      background: linear-gradient(135deg, #3b3019 0%, #242016 55%, #463617 100%);
+      border-color: #f5db86;
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62), 0 0 24px rgba(212, 175, 55, 0.26), inset 0 1px 0 rgba(255, 243, 196, 0.25);
+    }
+
+    body.theme-dark .store-btn-icon-box {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(230, 196, 98, 0.72);
+    }
+
+    body.theme-dark .store-btn-title {
+      color: #fff8dc;
+    }
+
+    body.theme-dark .store-btn-sub {
+      color: #e6c667;
+    }
+
+    body.theme-dark .hero-actions .btn.btn-store-featured .badge-count {
+      background: linear-gradient(135deg, #d4af37, #b48619);
+      border-color: #f5db86;
+      color: #0f0f13;
+    }
+
+    /* ===== RECOLHIMENTO DA ABA LATERAL ESQUERDA (PINS) ===== */
+    .sidebar-title-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-collapse-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      padding: 0;
+    }
+
+    .editor-sidebar.collapsed {
+      box-shadow: none;
+    }
+
+    .sidebar-edge-tab {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 24;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      border: 1.4px solid rgba(212, 175, 55, 0.88);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(239, 246, 255, 0.94));
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      color: #1e3a8a;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 38, 78, 0.16), inset 0 1px 0 #ffffff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sidebar-edge-tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.22);
+    }
+
+    .sidebar-edge-tab .ui-icon-sm {
+      width: 18px;
+      height: 18px;
+      padding: 2px;
+    }
+
+    body.mode-modern .sidebar-edge-tab {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(226, 232, 240, 0.9));
+      border-color: rgba(71, 85, 105, 0.48);
+      color: #0f172a;
+    }
+
+    body.theme-dark .sidebar-edge-tab {
+      background: linear-gradient(145deg, #211d15, #16161b);
+      border-color: rgba(212, 175, 55, 0.62);
+      color: #f2d57c;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     }
 
     body.theme-dark .store-header-card {
@@ -11596,9 +11794,17 @@ body.mode-modern .story-intro-badge {
               Carregar Mapa (.json)
             </button>
             <button id="btn-home-store" class="btn btn-store-featured">
-              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg>
-              Loja de Jogos
-              <span id="home-store-count-badge" class="badge-count hidden">0</span>
+              <span class="store-btn-icon-box" aria-hidden="true">
+                <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg>
+              </span>
+              <span class="store-btn-copy">
+                <span class="store-btn-title">Loja de Jogos</span>
+                <span class="store-btn-sub">Aventuras da comunidade</span>
+              </span>
+              <span class="store-btn-end">
+                <span id="home-store-count-badge" class="badge-count hidden">0</span>
+                <svg class="store-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
             </button>
           </div>
         </div>
@@ -11939,11 +12145,16 @@ body.mode-modern .story-intro-badge {
     </div>
 
     <div class="editor-workspace">
-      <aside id="editor-sidebar" class="editor-sidebar">
+    <aside id="editor-sidebar" class="editor-sidebar">
         <div class="sidebar-header">
           <div class="sidebar-title-row">
             <strong>Pins do Mapa</strong>
-            <span id="pin-count-badge" class="badge-count">0</span>
+            <div class="sidebar-title-actions">
+              <span id="pin-count-badge" class="badge-count">0</span>
+              <button type="button" id="btn-collapse-sidebar" class="btn btn-icon btn-sm sidebar-collapse-btn" title="Recolher aba lateral de pins">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+            </div>
           </div>
           <input id="pin-search" class="input-field" type="search" placeholder="Buscar pin por nome ou nota..." />
           <select id="pin-category-filter" class="select-field">
@@ -11965,6 +12176,12 @@ body.mode-modern .story-intro-badge {
       </aside>
 
       <main id="map-viewport">
+        <button type="button" id="btn-sidebar-edge-tab" class="sidebar-edge-tab hidden" title="Expandir lista de locais e NPCs do mapa">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Pins</span>
+          <span id="sidebar-edge-count" class="badge-count">0</span>
+        </button>
+
         <div id="mode-banner" class="hidden">
           <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           Clique em qualquer ponto do mapa para posicionar o novo Pin (ESC para cancelar)
@@ -14200,6 +14417,8 @@ body.mode-modern .story-intro-badge {
               <li><strong>Estilo da História:</strong> ao criar ou editar um mapa, escolha entre <strong>RPG / Fantasia</strong> (Ouro, Poções, Combate, Livro) ou <strong>Modo Moderno</strong> (R$, Kits Médicos, Executar Tarefa, Dossiê e visual grafite/aço).</li>
               <li><strong>Capa e Apresentação da História:</strong> defina uma capa para a tela inicial e um card introdutório (com <strong>Editor Amplo de formatação</strong> e botão de leitura em <strong>Card Grande</strong>) que abre antes da criação do personagem no Modo Exploração (e pode ser reaberto clicando no título do mapa).</li>
               <li><strong>Senha no Mapa Inicial:</strong> proteja a entrada do mapa com senha. Toda vez que o jogador sair para o Início ou recarregar o app, a senha será pedida novamente.</li>
+              <li><strong>Loja de Jogos:</strong> botão em destaque na tela inicial que abre a vitrine de aventuras e projetos compartilhados pela comunidade (separados em <em>Jogos para Exploração</em> e <em>Mapas em Criação</em>), com busca e abertura direta no app ou download em <strong>.json</strong>.</li>
+              <li><strong>Modo Claro / Modo Escuro:</strong> alterne o visual completo do aplicativo a qualquer momento pelo botão na tela inicial ou no topo do editor (sua preferência fica salva automaticamente).</li>
             </ul>
           </div>
 
@@ -14214,7 +14433,8 @@ body.mode-modern .story-intro-badge {
               <li><strong>Mover e Dar Zoom:</strong> arraste o mapa livremente; use a roda do mouse, pinça com dois dedos ou os botões no canto inferior direito.</li>
               <li><strong>Adicionar / Mover Pins e Trocar Fundo:</strong> clique em <strong>Adicionar Pin</strong> (atalho <span class="tutorial-kbd">P</span>) e toque no mapa, ative <strong>Mover Pins</strong> para reposicionar arrastando e use <strong>Trocar Fundo</strong> para substituir a imagem com compressão automática WebP.</li>
               <li><strong>Área Atual (Modo Exploração):</strong> o token do Explorador destaca o quadradão atual no mapa; você só interage com pins dentro dessa área (clicar fora apenas centraliza a câmera e pede para se aproximar).</li>
-              <li><strong>Barra Lateral Anti-Spoiler:</strong> no Modo Criação, busca e filtra todos os pins; no Modo Exploração, só exibe e mostra prévia (hover) dos pontos com os quais você já interagiu.</li>
+              <li><strong>Barra Lateral Anti-Spoiler e Recolhível:</strong> no Modo Criação, busca e filtra todos os pins; no Modo Exploração, só exibe e mostra prévia (hover) dos pontos já descobertos. Toque na seta <strong>◀</strong> no topo da aba (ou no botão de menu) para recolher a barra e ganhar a tela inteira; a aba flutuante <strong>Pins ▶</strong> no canto esquerdo reabre a lista com um toque.</li>
+              <li><strong>Lista de PIN (Modelos Reutilizáveis):</strong> salve qualquer pin pronto clicando em <strong>Salvar na Lista</strong> no card dele (guarda diálogos, desafios, lojas, loot e submapas) e abra <strong>Lista de PIN</strong> na barra superior para arrastar cópias independentes em outros mapas do projeto.</li>
             </ul>
           </div>
 
@@ -14236,9 +14456,10 @@ body.mode-modern .story-intro-badge {
                 <br/>• <strong>Místico:</strong> soma <strong>+1 extra</strong> em cada item/arma mágico ou lendário equipado e <strong>−1 extra de dano</strong> em cada armadura mágica (acumulando por item).
                 <br/>• <strong>Caçador:</strong> ganha <strong>+1D6</strong> em desafios fora de combate (incluindo Perigo) e <strong>nunca é surpreendido</strong> em zonas de combate automático (ataca primeiro).
               </li>
-<li><strong>Árvore de Atributos / Habilidades (10 Nós):</strong> ative na Ficha do Explorador para montar uma constelação conectada de <strong>10 formas geométricas</strong> (Círculo, Hexágono, Losango, Escudo, Estrela, etc.) com imagem de fundo e <strong>19 tipos de power-ups</strong> (dados extras, ataque, crítico, defesa, resistência elemental, HP máximo, regeneração, segunda chance, bônus em desafios, fuga, poções, ouro, desconto em loja, XP e aliados). No Modo Criação, use os <strong>4 modelos prontos</strong>, arraste os nós livremente, clique em <strong>Ligar Conexões</strong>, defina custo (1 a 5 pts), pontos por marco (+1 a +3), Nó Raiz / exigir todos os anteriores e teste com <strong>Teste: Ativar no Explorador</strong>.</li>
+              <li><strong>Árvore de Atributos / Habilidades (10 Nós):</strong> ative na Ficha do Explorador para montar uma constelação conectada de <strong>10 formas geométricas</strong> (Círculo, Hexágono, Losango, Escudo, Estrela, etc.) com imagem de fundo e <strong>19 tipos de power-ups</strong> (dados extras, ataque, crítico, defesa, resistência elemental, HP máximo, regeneração, segunda chance, bônus em desafios, fuga, poções, ouro, desconto em loja, XP e aliados). No Modo Criação, use os <strong>4 modelos prontos</strong>, arraste os nós livremente, clique em <strong>Ligar Conexões</strong>, defina custo (1 a 5 pts), pontos por marco (+1 a +3), Nó Raiz / exigir todos os anteriores e teste com <strong>Teste: Ativar no Explorador</strong>.</li>
               <li><strong>Ponto Inicial do Token (Modo Criação):</strong> posicione o Explorador no mapa ou submapa desejado e clique em <strong>Fixar Posição Atual como Início</strong> na Ficha para travar onde ele nasce na Exploração e nos resets.</li>
               <li><strong>Explorador Pronto para Jogar:</strong> no Modo Criação, marque essa opção na Ficha se quiser que o jogador já entre com o personagem pronto, pulando o guia inicial.</li>
+              <li><strong>Personagem Exclusivo do Mapa:</strong> ao editar um mapa ou submapa, configure um personagem jogável próprio ou vinculado a um NPC já criado (com HP, dados, modificador, defesa, ouro, equipamentos e afinidades 100% isolados do Explorador principal — ideal para capítulos especiais ou flashbacks). Em submapas internos você pode escolher <em>Voltar ao Explorador Principal</em>, e mortes reiniciam apenas aquele capítulo.</li>
             </ul>
           </div>
 
@@ -14306,8 +14527,9 @@ body.mode-modern .story-intro-badge {
             <ul class="tutorial-list">
               <li><strong>Equipamento do Personagem:</strong> disponível na categoria <em>Personagem</em>. Itens equipados nos 5 espaços (inclusive Armas Lendárias) somam automaticamente ataque, dados extras, elemento, defesa e HP tanto em Combate quanto como Aliado.</li>
               <li><strong>Afinidade Elemental do NPC:</strong> na categoria <em>Personagem</em>, marque 1 ou mais elementos em <strong>Resistência (÷2)</strong> para reduzir pela metade o dano recebido daquele elemento, ou em <strong>Fraqueza (×2)</strong> para dobrar o dano sofrido. Também vale quando o NPC vira Aliado.</li>
-              <li><strong>Função "Entrar" (Mapa Interno):</strong> transforma o pin em um portal para outro mapa interno (com escala própria <em>Normal, Maior ou Grande</em>), suportando vários níveis de profundidade e barra de navegação no topo.</li>
+              <li><strong>Função "Entrar" (Mapa Interno) e Reset Independente:</strong> transforma o pin em um portal para outro mapa interno (com escala própria <em>Normal, Maior ou Grande</em>, trilha sonora própria e opção de <em>Personagem Exclusivo</em>), suportando vários níveis de profundidade. Marque <strong>Reset Independente (Mapa Pai)</strong> para que o submapa não seja reiniciado quando o mapa de fora for resetado.</li>
               <li><strong>Proteger Pin com Senha:</strong> exibe uma pergunta, enigma ou aviso ao clicar e bloqueia descrição, imagem, submapa, loja e loot até o jogador acertar (sem diferenciar maiúsculas/minúsculas).</li>
+              <li><strong>Salvar na Lista (Reaproveitar Pin):</strong> no Modo Criação, o botão <strong>Salvar na Lista</strong> no card do pin guarda uma cópia completa dele na <em>Lista de PIN</em> para arrastar e reutilizar em outros mapas do projeto.</li>
             </ul>
           </div>
 
@@ -20845,9 +21067,7 @@ body.mode-modern .story-intro-badge {
 
         $('view-home').classList.add('hidden');
         $('view-editor').classList.remove('hidden');
-        if (window.innerWidth <= 820) {
-          $('editor-sidebar').classList.add('collapsed');
-        }
+        setSidebarCollapsed(window.innerWidth <= 820);
         $('editor-map-title').textContent = currentMap.name;
         $('pin-search').value = '';
         $('pin-category-filter').value = 'all';
@@ -22590,15 +22810,15 @@ body.mode-modern .story-intro-badge {
             listIconEl.addEventListener('pointerleave', hidePinHoverPopup);
           }
 
-          item.addEventListener('click', () => {
-            if (window.innerWidth <= 820) $('editor-sidebar').classList.add('collapsed');
+            item.addEventListener('click', () => {
+            if (window.innerWidth <= 820) setSidebarCollapsed(true);
             selectPin(pin.id, true);
           });
           const editListBtn = item.querySelector('.pin-list-edit-btn');
           if (editListBtn) {
             editListBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              if (window.innerWidth <= 820) $('editor-sidebar').classList.add('collapsed');
+              if (window.innerWidth <= 820) setSidebarCollapsed(true);
               selectPin(pin.id, true);
               openPinModal(pin);
             });
@@ -22611,6 +22831,8 @@ body.mode-modern .story-intro-badge {
         $('pin-count-badge').textContent = readOnlyNow && sidebarCount === totalForSidebar
           ? String(sidebarCount)
           : `${sidebarCount}/${totalForSidebar}`;
+        const edgeCountEl = $('sidebar-edge-count');
+        if (edgeCountEl) edgeCountEl.textContent = String(sidebarCount);
 
         layer.appendChild(layerFrag);
         if (sidebarCount) {
@@ -33971,7 +34193,7 @@ body.mode-modern .story-intro-badge {
 
         vp.addEventListener('pointerdown', (e) => {
           hidePinHoverPopup();
-          if (e.target.closest('#pin-card') || e.target.closest('#story-book-dock') || e.target.closest('.zoom-controls')) return;
+          if (e.target.closest('#pin-card') || e.target.closest('#story-book-dock') || e.target.closest('.zoom-controls') || e.target.closest('#btn-sidebar-edge-tab')) return;
           if (e.pointerType === 'mouse' && e.button !== 0) return;
 
           if (isAddingPin && e.button === 0) {
@@ -34205,6 +34427,15 @@ body.mode-modern .story-intro-badge {
         });
       }
 
+      function setSidebarCollapsed(collapsed) {
+        const sidebar = $('editor-sidebar');
+        if (!sidebar) return;
+        const isCollapsed = Boolean(collapsed);
+        sidebar.classList.toggle('collapsed', isCollapsed);
+        $('btn-sidebar-edge-tab')?.classList.toggle('hidden', !isCollapsed);
+        $('btn-toggle-sidebar')?.classList.toggle('btn-active', !isCollapsed);
+      }
+
       function setupUIEvents() {
         // Home
         $('btn-home-new').addEventListener('click', openCreateMapModal);
@@ -34275,7 +34506,12 @@ body.mode-modern .story-intro-badge {
           renderHome();
         });
         $('btn-toggle-sidebar').addEventListener('click', () => {
-          $('editor-sidebar').classList.toggle('collapsed');
+          setSidebarCollapsed(!$('editor-sidebar').classList.contains('collapsed'));
+        });
+        $('btn-collapse-sidebar')?.addEventListener('click', () => setSidebarCollapsed(true));
+        $('btn-sidebar-edge-tab')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSidebarCollapsed(false);
         });
         $('editor-map-title').addEventListener('click', () => {
           if (isExplorationMode()) {
