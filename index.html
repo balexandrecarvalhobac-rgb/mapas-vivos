@@ -736,6 +736,8 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 4px 16px rgba(15, 38, 78, 0.06), inset 0 1px 0 #ffffff;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 280px;
       transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
@@ -1790,6 +1792,10 @@
       margin-top: 10px;
       object-fit: contain;
       box-shadow: var(--shadow-sm);
+    }
+
+    .is-flipped-x {
+      transform: scaleX(-1);
     }
 
     .compression-note {
@@ -3622,6 +3628,8 @@
       backdrop-filter: blur(10px);
       border: 1.2px solid rgba(37, 99, 235, 0.14);
       box-shadow: 0 2px 10px rgba(15, 38, 78, 0.05);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 128px;
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
       cursor: grab;
       user-select: none;
@@ -9109,16 +9117,110 @@ body.mode-modern .story-intro-badge {
       overflow: hidden;
     }
 
+        .tutorial-search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .tutorial-search-bar .input-field {
+      padding: 9px 36px 9px 13px;
+      font-size: 0.83rem;
+    }
+
+    .tutorial-search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(148, 163, 184, 0.22);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tutorial-search-clear:hover {
+      background: rgba(37, 99, 235, 0.18);
+      color: var(--accent-hover);
+    }
+
+    .tutorial-search-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      margin: -4px 0 8px 2px;
+      flex-shrink: 0;
+    }
+
+    .tutorial-empty-search {
+      text-align: center;
+      padding: 32px 16px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.78);
+      border: 1.3px dashed rgba(148, 163, 184, 0.45);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    body.theme-dark .tutorial-empty-search {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(212, 175, 55, 0.26);
+    }
+
     .tutorial-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      align-items: center;
       gap: 6px;
       padding: 5px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border-radius: 13px;
       background: rgba(239, 246, 255, 0.85);
       border: 1px solid rgba(37, 99, 235, 0.16);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
       flex-shrink: 0;
+    }
+
+    .tutorial-tabs .pin-tab-btn {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      font-size: 0.77rem;
+      white-space: nowrap;
+    }
+
+    .tutorial-tabs.is-searching {
+      opacity: 0.62;
+    }
+
+    .tutorial-pane-banner {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      width: fit-content;
+    }
+
+    body.theme-dark .tutorial-pane-banner {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(212, 175, 55, 0.42);
+      color: #f2d57c;
     }
 
     .tutorial-body {
@@ -9222,11 +9324,11 @@ body.mode-modern .story-intro-badge {
         padding: 14px;
       }
       .tutorial-tabs {
-        gap: 4px;
+        gap: 5px;
       }
       .tutorial-tabs .pin-tab-btn {
-        font-size: 0.72rem;
-        padding: 7px 4px;
+        font-size: 0.74rem;
+        padding: 7px 10px;
       }
     }
 
@@ -11395,7 +11497,156 @@ body.mode-modern .story-intro-badge {
       color: #0f172a;
     }
 
-    body.theme-dark .sidebar-edge-tab {
+        body.theme-dark .sidebar-edge-tab {
+      background: linear-gradient(145deg, #211d15, #16161b);
+      border-color: rgba(212, 175, 55, 0.62);
+      color: #f2d57c;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ===== ROLAGEM COM SETAS E RECOLHIMENTO DA BARRA SUPERIOR ===== */
+    .editor-topbar-shell {
+      position: relative;
+      width: 100%;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .editor-topbar-shell.collapsed {
+      height: 0;
+      overflow: hidden;
+    }
+
+    .editor-topbar-shell.collapsed .editor-topbar {
+      border-bottom: none;
+      box-shadow: none;
+    }
+
+    .topbar-scroll-arrow {
+      position: absolute;
+      top: 0;
+      bottom: 1px;
+      width: 36px;
+      border: none;
+      padding: 0;
+      z-index: 35;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: opacity 0.16s ease;
+    }
+
+    .topbar-scroll-arrow.left {
+      left: 0;
+      justify-content: flex-start;
+      padding-left: 4px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 54%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .topbar-scroll-arrow.right {
+      right: 0;
+      justify-content: flex-end;
+      padding-right: 4px;
+      background: linear-gradient(270deg, rgba(255, 255, 255, 0.96) 54%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .topbar-scroll-chip {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff, #eff6ff);
+      border: 1.35px solid rgba(212, 175, 55, 0.88);
+      color: #1e3a8a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 38, 78, 0.18), inset 0 1px 0 #ffffff;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .topbar-scroll-arrow:hover .topbar-scroll-chip {
+      transform: scale(1.1);
+      background: #ffffff;
+      color: var(--accent);
+    }
+
+    .topbar-scroll-chip svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .topbar-edge-tab {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px 5px;
+      border-radius: 0 0 12px 12px;
+      border: 1.4px solid rgba(212, 175, 55, 0.88);
+      border-top: none;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(239, 246, 255, 0.94));
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      color: #1e3a8a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 38, 78, 0.16), inset 0 -1px 0 #ffffff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .topbar-edge-tab:hover {
+      transform: translateX(-50%) translateY(1px);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+    }
+
+    .topbar-edge-tab .ui-icon-sm {
+      width: 17px;
+      height: 17px;
+      padding: 1.5px;
+    }
+
+    #view-editor.topbar-collapsed #mode-banner {
+      top: 40px;
+    }
+
+    body.mode-modern:not(.theme-dark) .topbar-scroll-chip {
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border-color: rgba(71, 85, 105, 0.52);
+      color: #0f172a;
+    }
+
+    body.mode-modern:not(.theme-dark) .topbar-edge-tab {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(226, 232, 240, 0.9));
+      border-color: rgba(71, 85, 105, 0.48);
+      color: #0f172a;
+    }
+
+    body.theme-dark .topbar-scroll-arrow.left {
+      background: linear-gradient(90deg, rgba(14, 14, 17, 0.97) 54%, rgba(14, 14, 17, 0) 100%);
+    }
+
+    body.theme-dark .topbar-scroll-arrow.right {
+      background: linear-gradient(270deg, rgba(14, 14, 17, 0.97) 54%, rgba(14, 14, 17, 0) 100%);
+    }
+
+    body.theme-dark .topbar-scroll-chip {
+      background: linear-gradient(145deg, #252016, #16161b);
+      border-color: rgba(212, 175, 55, 0.68);
+      color: #f2d57c;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-dark .topbar-edge-tab {
       background: linear-gradient(145deg, #211d15, #16161b);
       border-color: rgba(212, 175, 55, 0.62);
       color: #f2d57c;
@@ -12013,9 +12264,14 @@ body.mode-modern .story-intro-badge {
     </div>
   </section>
 
-  <!-- ================= EDITOR DE MAPA ================= -->
+    <!-- ================= EDITOR DE MAPA ================= -->
   <section id="view-editor" class="hidden">
-    <header class="editor-topbar">
+    <div id="editor-topbar-shell" class="editor-topbar-shell">
+      <button type="button" id="btn-topbar-scroll-left" class="topbar-scroll-arrow left hidden" title="Rolar menu para a esquerda" aria-label="Rolar menu para a esquerda">
+        <span class="topbar-scroll-chip"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+      </button>
+
+      <header id="editor-topbar" class="editor-topbar">
       <div class="topbar-left">
         <!-- Card: Menu / Navegação -->
         <div class="topbar-group group-nav" id="topbar-group-nav">
@@ -12033,6 +12289,9 @@ body.mode-modern .story-intro-badge {
           </button>
           <button id="btn-theme-toggle-editor" class="btn btn-icon btn-sm" title="Alternar Modo Escuro / Claro">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" id="btn-collapse-topbar" class="btn btn-icon btn-sm" title="Recolher barra superior">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
           </button>
         </div>
 
@@ -12131,7 +12390,12 @@ body.mode-modern .story-intro-badge {
           </button>
         </div>
       </div>
-    </header>
+      </header>
+
+      <button type="button" id="btn-topbar-scroll-right" class="topbar-scroll-arrow right hidden" title="Rolar menu para a direita" aria-label="Rolar menu para a direita">
+        <span class="topbar-scroll-chip"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </button>
+    </div>
 
     <div id="map-breadcrumb-bar" class="map-breadcrumb-bar hidden">
       <div class="breadcrumb-left">
@@ -12175,11 +12439,16 @@ body.mode-modern .story-intro-badge {
 
       </aside>
 
-      <main id="map-viewport">
+        <main id="map-viewport">
         <button type="button" id="btn-sidebar-edge-tab" class="sidebar-edge-tab hidden" title="Expandir lista de locais e NPCs do mapa">
           <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           <span>Pins</span>
           <span id="sidebar-edge-count" class="badge-count">0</span>
+        </button>
+
+        <button type="button" id="btn-topbar-edge-tab" class="topbar-edge-tab hidden" title="Expandir barra superior">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span>Menu</span>
         </button>
 
         <div id="mode-banner" class="hidden">
@@ -12470,7 +12739,7 @@ body.mode-modern .story-intro-badge {
               </div>
             </div>
 
-                        <div class="form-group" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                 <label for="map-intro-text-input" style="margin:0;">Texto de Apresentação (clique para escrever em tela ampla)</label>
                 <button type="button" id="btn-open-map-intro-editor" class="btn btn-sm btn-primary" style="padding:4px 10px; font-size:0.74rem;">
@@ -12623,6 +12892,20 @@ body.mode-modern .story-intro-badge {
             </div>
 
             <div class="form-group" style="margin-bottom:0;">
+              <label>Imagem exclusiva para Conversa (opcional — vazio usa o token ou herda do NPC)</label>
+              <div class="upload-box">
+                <input id="map-hero-dlg-img-input" type="file" accept="image/*" style="max-width:100%;" />
+                <div id="map-hero-dlg-img-preview-wrap" class="hidden" style="margin-top:8px;">
+                  <img id="map-hero-dlg-img-preview" class="upload-preview" alt="Prévia da imagem de conversa" />
+                  <div style="margin-top:8px;">
+                    <button type="button" id="btn-remove-map-hero-dlg-img" class="btn btn-sm btn-danger">Remover imagem de conversa</button>
+                  </div>
+                </div>
+                <div id="map-hero-dlg-img-info" class="compression-note"></div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
               <label>Afinidade Elemental (opcional — vazio herda do NPC se vinculado)</label>
               <div class="npc-affinity-grid">
                 <button type="button" id="btn-toggle-map-hero-resist" class="npc-affinity-btn is-resist" aria-expanded="false">
@@ -12752,9 +13035,10 @@ body.mode-modern .story-intro-badge {
           <label>Imagem do Pin (opcional — comprimida automaticamente)</label>
           <div class="upload-box">
             <input id="pin-img-input" type="file" accept="image/*" style="max-width:100%;" />
-            <div id="pin-img-preview-wrap" class="hidden" style="margin-top:8px;">
+          <div id="pin-img-preview-wrap" class="hidden" style="margin-top:8px;">
               <img id="pin-img-preview" class="upload-preview" alt="Prévia do pin" />
-              <div style="margin-top:8px;">
+              <div style="margin-top:8px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btn-flip-pin-img" class="btn btn-sm" aria-pressed="false" title="Espelhar a imagem horizontalmente no mapa">Espelhar ↔</button>
                 <button type="button" id="btn-remove-pin-img" class="btn btn-sm btn-danger">Remover imagem</button>
               </div>
             </div>
@@ -13299,13 +13583,14 @@ body.mode-modern .story-intro-badge {
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label for="pin-complete-source-cond-input">Condição no Pin X *</label>
-                <select id="pin-complete-source-cond-input" class="select-field">
+               <select id="pin-complete-source-cond-input" class="select-field">
                   <option value="interact">Interação (clicar/abrir ou conversar no Pin X)</option>
                   <option value="victory">Vitória (vencer combate ou superar desafio)</option>
                   <option value="defeat">Derrota / Falha (perder combate ou falhar no desafio)</option>
                   <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                   <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
                   <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
                 </select>
               </div>
             </div>
@@ -13531,11 +13816,25 @@ body.mode-modern .story-intro-badge {
             <span><strong>Habilitar "Diálogo" (Blocos Numerados)</strong> — conversa interativa com escolhas e ações</span>
           </label>
 
-          <div id="pin-dialogue-config" class="submap-config-box hidden">
+                    <div id="pin-dialogue-config" class="submap-config-box hidden">
             <label class="checkbox-row">
               <input id="pin-dialogue-auto-open-input" type="checkbox" checked />
               <span>Abrir diálogo inicial automaticamente ao clicar no pin no mapa</span>
             </label>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Imagem exclusiva para Conversa (opcional — vazio usa a imagem do Pin)</label>
+              <div class="upload-box" style="padding:10px;">
+                <input id="pin-dialogue-img-input" type="file" accept="image/*" style="max-width:100%;" />
+                <div id="pin-dialogue-img-preview-wrap" class="hidden" style="margin-top:8px;">
+                  <img id="pin-dialogue-img-preview" class="upload-preview" alt="Prévia da imagem de conversa" />
+                  <div style="margin-top:8px;">
+                    <button type="button" id="btn-remove-pin-dialogue-img" class="btn btn-sm btn-danger">Remover imagem de conversa</button>
+                  </div>
+                </div>
+                <div id="pin-dialogue-img-info" class="compression-note"></div>
+              </div>
+            </div>
 
                         <div id="pin-dialogue-tree-tabs" class="dialogue-tree-tabs" role="tablist"></div>
 
@@ -13571,6 +13870,7 @@ body.mode-modern .story-intro-badge {
                   <option value="challenge_complete">Cumprimento de Desafio (concluir desafio do Pin X)</option>
                   <option value="any_result">Qualquer resultado no Desafio (vitória ou derrota)</option>
                   <option value="pin_complete">Pin X estiver Completo (sumiu do mapa)</option>
+                  <option value="story_collected">Página do Livro / História coletada (Pin X)</option>
                 </select>
               </div>
 
@@ -13687,13 +13987,23 @@ body.mode-modern .story-intro-badge {
           </div>
           <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
             <input id="explorer-name-input" class="input-field" type="text" placeholder="Nome do Explorador" />
-            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button type="button" id="btn-explorer-upload-img" class="btn btn-sm">
                 <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 Imagem
               </button>
               <button type="button" id="btn-explorer-remove-img" class="btn btn-sm btn-danger hidden">Remover</button>
+              <button type="button" id="btn-explorer-upload-dlg-img" class="btn btn-sm" title="Imagem exclusiva que aparece apenas nas conversas (opcional)">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Img. Conversa
+              </button>
+              <button type="button" id="btn-explorer-remove-dlg-img" class="btn btn-sm btn-danger hidden" title="Voltar a usar o token nas conversas">Remover Conv.</button>
               <input id="explorer-img-input" type="file" accept="image/*" class="hidden" />
+              <input id="explorer-dlg-img-input" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="explorer-dlg-img-preview-row" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+              <img id="explorer-dlg-img-preview" alt="Imagem de conversa" style="width:36px; height:36px; border-radius:9px; object-fit:contain; border:1.25px solid rgba(212,175,55,0.85); background:rgba(255,255,255,0.85); padding:2px;" />
+              <span style="font-size:0.73rem; font-weight:700; color:var(--accent-hover);">Imagem exclusiva para conversa ativa</span>
             </div>
             <div id="explorer-img-info" class="compression-note" style="margin-top:0;"></div>
           </div>
@@ -13727,13 +14037,13 @@ body.mode-modern .story-intro-badge {
           </div>
         </div>
 
-        <div class="hp-card">
+          <div class="hp-card">
           <div class="xp-header-row">
             <div>
               <strong style="font-size:0.88rem; color:#991b1b;">Vida (HP)</strong>
               <div id="explorer-hp-text" style="font-size:0.78rem; color:var(--text-secondary);">20 / 20 HP</div>
             </div>
-            <span class="challenge-stat-pill danger">Cálculo Automático</span>
+            <button type="button" id="btn-explorer-auto-hp" class="challenge-stat-pill danger" title="Recalcular e restaurar para a vida máxima (Modo Criação)">Cálculo Automático</button>
           </div>
           <div class="hp-bar-track">
             <div id="explorer-hp-bar-fill" class="hp-bar-fill"></div>
@@ -13872,6 +14182,16 @@ body.mode-modern .story-intro-badge {
               <label for="creator-max-xp-input">Limite de XP (até 10.000) *</label>
               <input id="creator-max-xp-input" class="input-field" type="number" min="10" max="10000" value="300" />
             </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="creator-starting-xp-input">Marco de XP Inicial do Jogador</label>
+            <select id="creator-starting-xp-input" class="select-field">
+              <option value="0">Início padrão (0 XP • 1D6)</option>
+            </select>
+            <span id="creator-starting-xp-hint" style="font-size:0.71rem; color:var(--text-muted);">
+              O jogador já inicia com o XP, os dados e o poder deste marco (sem rolar HP dos marcos pulados).
+            </span>
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -14289,7 +14609,7 @@ body.mode-modern .story-intro-badge {
 <div id="modal-audio-library" class="modal-backdrop hidden">
   <div class="modal-box audio-modal-box">
     <div class="modal-header" style="margin-bottom:12px;">
-      <h3>Biblioteca de Áudio (56 Faixas Originais)</h3>
+      <h3>Biblioteca de Áudio (57 Faixas Originais)</h3>
       <button type="button" id="btn-close-audio-x" class="btn btn-icon btn-sm" title="Fechar">
         <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -14381,10 +14701,10 @@ body.mode-modern .story-intro-badge {
       </div>
     </div>
   </div>
-  <!-- ================= MODAL: TUTORIAL COMPLETO ================= -->
+    <!-- ================= MODAL: TUTORIAL COMPLETO ================= -->
   <div id="modal-tutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box tutorial-modal-box">
-      <div class="modal-header" style="margin-bottom:12px; flex-shrink:0;">
+      <div class="modal-header" style="margin-bottom:10px; flex-shrink:0;">
         <h3 style="display:flex; align-items:center; gap:9px;">
           <svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           Guia Completo — Mapas Vivos
@@ -14394,225 +14714,325 @@ body.mode-modern .story-intro-badge {
         </button>
       </div>
 
-      <div class="tutorial-tabs" role="tablist">
-        <button type="button" class="pin-tab-btn active" data-tut-tab="app" role="tab" aria-selected="true">
-          Funções do App
-        </button>
-        <button type="button" class="pin-tab-btn" data-tut-tab="pin" role="tab" aria-selected="false">
-          Funções do Pin
-        </button>
-        <button type="button" class="pin-tab-btn" data-tut-tab="dialogue" role="tab" aria-selected="false">
-          Diálogos &amp; Dicas
-        </button>
+      <div class="tutorial-search-bar">
+        <input id="tutorial-search-input" class="input-field" type="search" placeholder="Buscar no guia (ex: espelhar, img. conversa, fuga, livro, árvore, morte)..." />
+        <button type="button" id="btn-tutorial-search-clear" class="tutorial-search-clear hidden" title="Limpar busca">×</button>
+      </div>
+      <div id="tutorial-search-status" class="tutorial-search-status hidden"></div>
+
+      <div id="tutorial-tabs-bar" class="tutorial-tabs" role="tablist">
+        <button type="button" class="pin-tab-btn active" data-tut-tab="inicio" role="tab" aria-selected="true">Início &amp; Mapas</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="personagem" role="tab" aria-selected="false">Personagem &amp; XP</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="pins" role="tab" aria-selected="false">Pins &amp; Mapa</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="regras" role="tab" aria-selected="false">Regras &amp; Progressão</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="combate" role="tab" aria-selected="false">Combate &amp; Desafios</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="itens" role="tab" aria-selected="false">Itens, Lojas &amp; Livro</button>
+        <button type="button" class="pin-tab-btn" data-tut-tab="dialogo" role="tab" aria-selected="false">Diálogos &amp; Atalhos</button>
       </div>
 
       <div id="tutorial-scroll-body" class="tutorial-body">
+        <div id="tutorial-search-empty" class="tutorial-empty-search hidden">
+          Nenhum tópico encontrado para esta busca.<br/>Tente outra palavra-chave ou limpe o filtro acima.
+        </div>
 
-        <!-- ABA 1: FUNÇÕES DO APP -->
-        <div class="tutorial-pane" data-tut-pane="app">
+        <!-- ABA 1: INÍCIO & MAPAS -->
+        <div class="tutorial-pane" data-tut-pane="inicio" data-tut-label="Início &amp; Mapas">
+          <span class="tutorial-pane-banner hidden">Início &amp; Mapas</span>
+
           <div class="tutorial-card highlight">
             <div class="tutorial-card-head">
-              <h4>1. Tela Inicial e Catálogos</h4>
+              <h4>1. Tela Inicial, Catálogos e Loja de Jogos</h4>
               <span class="tutorial-pill">Criação vs. Exploração</span>
             </div>
             <ul class="tutorial-list">
               <li><strong>Projetos em Criação:</strong> reúne seus mapas editáveis. Clique no cabeçalho de qualquer catálogo para recolher ou expandir.</li>
               <li><strong>Jogando / Explorando:</strong> exibe mapas bloqueados para jogar sem spoilers, mostrando HP, dados, XP e saldo atuais no card.</li>
+              <li><strong>Loja de Jogos:</strong> vitrine comunitária na tela inicial com aventuras e projetos compartilhados (<em>Jogos para Exploração</em> e <em>Mapas em Criação</em>), busca rápida, abertura direta no app ou download em <strong>.json</strong>.</li>
               <li><strong>Estilo da História:</strong> ao criar ou editar um mapa, escolha entre <strong>RPG / Fantasia</strong> (Ouro, Poções, Combate, Livro) ou <strong>Modo Moderno</strong> (R$, Kits Médicos, Executar Tarefa, Dossiê e visual grafite/aço).</li>
-              <li><strong>Capa e Apresentação da História:</strong> defina uma capa para a tela inicial e um card introdutório (com <strong>Editor Amplo de formatação</strong> e botão de leitura em <strong>Card Grande</strong>) que abre antes da criação do personagem no Modo Exploração (e pode ser reaberto clicando no título do mapa).</li>
-              <li><strong>Senha no Mapa Inicial:</strong> proteja a entrada do mapa com senha. Toda vez que o jogador sair para o Início ou recarregar o app, a senha será pedida novamente.</li>
-              <li><strong>Loja de Jogos:</strong> botão em destaque na tela inicial que abre a vitrine de aventuras e projetos compartilhados pela comunidade (separados em <em>Jogos para Exploração</em> e <em>Mapas em Criação</em>), com busca e abertura direta no app ou download em <strong>.json</strong>.</li>
-              <li><strong>Modo Claro / Modo Escuro:</strong> alterne o visual completo do aplicativo a qualquer momento pelo botão na tela inicial ou no topo do editor (sua preferência fica salva automaticamente).</li>
+              <li><strong>Capa e Apresentação da História:</strong> defina uma capa para a tela inicial e um card introdutório (com <strong>Editor Amplo</strong> e leitura em <strong>Card Grande</strong>) que abre antes da criação do personagem no Modo Exploração e pode ser reaberto clicando no título do mapa.</li>
+              <li><strong>Senha no Mapa Inicial:</strong> proteja a entrada do mapa com senha. Sempre que o jogador sair para o Início ou recarregar o app, a senha será pedida novamente.</li>
+              <li><strong>Modo Claro / Modo Escuro:</strong> alterne o visual completo do aplicativo na tela inicial ou no topo do editor (preferência salva automaticamente).</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>2. Navegação, Escala e Barra Superior</h4>
-              <span class="tutorial-pill">Cards • 1x / 1,5x / 2x • Área Atual</span>
+              <h4>2. Navegação, Escala, Barra Superior e Áudio</h4>
+              <span class="tutorial-pill">1x / 1,5x / 2x • 57 Faixas</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Barra Organizada em Cards:</strong> as funções ficam separadas em grupos visuais — <em>Menu</em>, <em>Mapa</em> (nome, editar e trocar fundo juntos), <em>Pins &amp; Itens</em>, <em>Áudio</em>, <em>Ficha</em> e <em>Salvar</em>.</li>
-              <li><strong>Tamanho do Mapa (Escala):</strong> ao criar ou editar um mapa (clicando no nome ou no ícone de lápis), escolha entre <strong>Normal (1x)</strong>, <strong>Maior (+50%)</strong> e <strong>Grande (2x)</strong>. A área do mapa cresce mantendo os pins no tamanho padrão e nas posições proporcionais — ideal para mapas com muitos pontos.</li>
-              <li><strong>Mover e Dar Zoom:</strong> arraste o mapa livremente; use a roda do mouse, pinça com dois dedos ou os botões no canto inferior direito.</li>
-              <li><strong>Adicionar / Mover Pins e Trocar Fundo:</strong> clique em <strong>Adicionar Pin</strong> (atalho <span class="tutorial-kbd">P</span>) e toque no mapa, ative <strong>Mover Pins</strong> para reposicionar arrastando e use <strong>Trocar Fundo</strong> para substituir a imagem com compressão automática WebP.</li>
-              <li><strong>Área Atual (Modo Exploração):</strong> o token do Explorador destaca o quadradão atual no mapa; você só interage com pins dentro dessa área (clicar fora apenas centraliza a câmera e pede para se aproximar).</li>
-              <li><strong>Barra Lateral Anti-Spoiler e Recolhível:</strong> no Modo Criação, busca e filtra todos os pins; no Modo Exploração, só exibe e mostra prévia (hover) dos pontos já descobertos. Toque na seta <strong>◀</strong> no topo da aba (ou no botão de menu) para recolher a barra e ganhar a tela inteira; a aba flutuante <strong>Pins ▶</strong> no canto esquerdo reabre a lista com um toque.</li>
-              <li><strong>Lista de PIN (Modelos Reutilizáveis):</strong> salve qualquer pin pronto clicando em <strong>Salvar na Lista</strong> no card dele (guarda diálogos, desafios, lojas, loot e submapas) e abra <strong>Lista de PIN</strong> na barra superior para arrastar cópias independentes em outros mapas do projeto.</li>
+              <li><strong>Barra Organizada em Cards:</strong> funções agrupadas em <em>Menu</em>, <em>Mapa</em> (nome, editar e trocar fundo juntos), <em>Pins &amp; Itens</em>, <em>Áudio</em>, <em>Ficha</em> e <em>Salvar</em>.</li>
+              <li><strong>Tamanho do Mapa (Escala):</strong> clique no nome ou no lápis do mapa para alternar entre <strong>Normal (1x)</strong>, <strong>Maior (+50%)</strong> e <strong>Grande (2x)</strong>. O cenário cresce mantendo os pins proporcionais e criando mais espaço entre eles.</li>
+              <li><strong>Mover, Zoom e Trocar Fundo:</strong> arraste o mapa livremente; use a roda do mouse, pinça com dois dedos ou os botões no canto inferior direito. Use <strong>Trocar Fundo</strong> para substituir a imagem com compressão automática WebP.</li>
+              <li><strong>Biblioteca de Áudio (57 faixas originais):</strong> escolha trilhas por tema (<em>Ação, Combate, Mistério, Exploração, Melancolia, Emoção, Felicidade, Tristeza, Surpresa, Chuva e Vento</em>), configuráveis individualmente por mapa e mapa interno.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>3. Ficha do Explorador / Protagonista</h4>
-              <span class="tutorial-pill">HP • XP até 10k • Corpo • Reset</span>
-            </div>
-            <ul class="tutorial-list">
-              <li><strong>Token no Mapa:</strong> arraste o personagem pelo cenário para explorar. Os itens equipados nas mãos aparecem como mini ícones flutuantes ao lado dele.</li>
-              <li><strong>Vida Inicial e Escala de XP (Modo Criação):</strong> na seção <em>Regras do Personagem</em> da Ficha, o criador define a <strong>Vida Inicial</strong> (1 a 1.000 HP), o <strong>Limite de XP</strong> (até <strong>10.000 XP</strong>) e até <strong>12 marcos de desbloqueio</strong>, escolhendo os Dados (até 10D6), Bônus de Poder (+0 a +10) e o ganho de HP por marco (<em>Sem HP</em>, <em>+1D6</em>, <em>+2D6</em> ou <em>Valor Fixo</em>).</li>
-              <li><strong>Corpo (5 espaços) e Mochila (5 espaços):</strong> equipe itens na Cabeça, Corpo, Pés/Pernas e nas duas Mãos. Itens de <strong>2 mãos</strong> ocupam as duas mãos e 2 espaços na mochila.</li>
-              <li><strong>Arraste Universal:</strong> com a Ficha aberta, arraste itens entre Mochila, Corpo, Mapa, Lojas e Desafios de Item — e arraste também o próprio saldo de <strong>Ouro/Dinheiro</strong> direto para pagar na Loja ou entregar em Desafios. No celular/tablet, segure pelo ícone do item ou pelo marcador <strong>⋮⋮</strong>.</li>
-              <li><strong>Resetar Mapa Atual:</strong> reinicia apenas o mapa em que o jogador está — devolve pins coletados ou concluídos (<em>Completo</em>), reverte ouro, XP (recalculando pontos da Árvore se necessário), elixires, desafios, itens/equipamentos obtidos ali e itens de outros mapas gastos nele, revive aliados mortos naquele mapa e restaura a posição e o HP de entrada.</li>
-              <li><strong>Cor dos Dados 3D:</strong> escolha o estilo visual dos seus dados na Ficha (Clássico, Azul Safira, Rubi, Esmeralda, Ametista, Obsidiana, Quartzo Rosa ou Ouro Real) e teste a rolagem na hora. Dados extras de Armas Lendárias mantêm as cores e efeitos do elemento.</li>
-              <li><strong>Perfis / Classes (4 Estilos):</strong> no Modo Criação, ative <em>Habilitar Perfis / Classes</em> na Ficha para liberar a escolha (ou pré-definir um perfil se o personagem já estiver pronto). No Modo Exploração, o jogador escolhe 1 perfil antes de começar e ele fica <strong>fixo na aventura</strong>:
-                <br/>• <strong>Furtivo:</strong> rola <strong>2D6</strong> na fuga mantendo o <strong>maior</strong> (sem somar) e ganha <strong>+1D6 somado</strong> no 1º ataque sempre que inicia o combate.
-                <br/>• <strong>Combatente:</strong> rola <strong>+1 dado bônus dourado</strong> em todo ataque; se for maior que qualquer dado de dano rolado (base ou arma), <strong>substitui o menor</strong>.
-                <br/>• <strong>Místico:</strong> soma <strong>+1 extra</strong> em cada item/arma mágico ou lendário equipado e <strong>−1 extra de dano</strong> em cada armadura mágica (acumulando por item).
-                <br/>• <strong>Caçador:</strong> ganha <strong>+1D6</strong> em desafios fora de combate (incluindo Perigo) e <strong>nunca é surpreendido</strong> em zonas de combate automático (ataca primeiro).
-              </li>
-              <li><strong>Árvore de Atributos / Habilidades (10 Nós):</strong> ative na Ficha do Explorador para montar uma constelação conectada de <strong>10 formas geométricas</strong> (Círculo, Hexágono, Losango, Escudo, Estrela, etc.) com imagem de fundo e <strong>19 tipos de power-ups</strong> (dados extras, ataque, crítico, defesa, resistência elemental, HP máximo, regeneração, segunda chance, bônus em desafios, fuga, poções, ouro, desconto em loja, XP e aliados). No Modo Criação, use os <strong>4 modelos prontos</strong>, arraste os nós livremente, clique em <strong>Ligar Conexões</strong>, defina custo (1 a 5 pts), pontos por marco (+1 a +3), Nó Raiz / exigir todos os anteriores e teste com <strong>Teste: Ativar no Explorador</strong>.</li>
-              <li><strong>Ponto Inicial do Token (Modo Criação):</strong> posicione o Explorador no mapa ou submapa desejado e clique em <strong>Fixar Posição Atual como Início</strong> na Ficha para travar onde ele nasce na Exploração e nos resets.</li>
-              <li><strong>Explorador Pronto para Jogar:</strong> no Modo Criação, marque essa opção na Ficha se quiser que o jogador já entre com o personagem pronto, pulando o guia inicial.</li>
-              <li><strong>Personagem Exclusivo do Mapa:</strong> ao editar um mapa ou submapa, configure um personagem jogável próprio ou vinculado a um NPC já criado (com HP, dados, modificador, defesa, ouro, equipamentos e afinidades 100% isolados do Explorador principal — ideal para capítulos especiais ou flashbacks). Em submapas internos você pode escolher <em>Voltar ao Explorador Principal</em>, e mortes reiniciam apenas aquele capítulo.</li>
-            </ul>
-          </div>
-
-          <div class="tutorial-card">
-            <div class="tutorial-card-head">
-              <h4>4. Catálogo de Itens, Lendárias, Áudio e Livro</h4>
-              <span class="tutorial-pill">Imersão Completa</span>
-            </div>
-            <ul class="tutorial-list">
-              <li><strong>Catálogo Flutuante de Itens:</strong> janela arrastável com busca e filtro por tipo — crie armas, armaduras, itens mágicos/dispositivos, moedas/dinheiro, itens comuns, poções/kits médicos (1D6 a 3D6 HP), elixires de vitalidade (+HP máx.) e equipamentos com <strong>Bônus de HP Máximo</strong>. Arraste um card para o mapa (ou use <strong>Mapa</strong>) para deixá-lo no chão, ou clique em <strong>Ficha</strong> (ou arraste para a Ficha/Token) para entregá-lo como <strong>item inicial</strong>.</li>
-              <li><strong>Armas Lendárias (8 Elementos):</strong> categoria especial com bônus de ataque (<strong>+1 a +3</strong>), dados extras de dano (<strong>0 a +3D6</strong>) e elemento à escolha (<em>Fogo, Água, Vento, Terra, Veneno, Luz, Escuridão</em> ou <em>Eletricidade</em>), cada um com cor e efeito visual próprios nos dados 3D.</li>
-              <li><strong>Biblioteca de Áudio (56 faixas):</strong> escolha trilhas originais por tema (Ação, Combate, Mistério, Exploração, Emoção, Chuva, Vento, etc.) individuais para cada mapa e mapa interno.</li>
-              <li><strong>Livro da Jornada / Dossiê:</strong> aba fixa à direita que reúne todas as páginas de História coletadas por Capítulo e Subcapítulo — clique em <strong>Expandir</strong> para ler em <strong>Card Grande</strong> centralizado.</li>
-            </ul>
-          </div>
-
-          <div class="tutorial-card">
-            <div class="tutorial-card-head">
-              <h4>5. Salvamento Local e Arquivos .JSON</h4>
+              <h4>3. Salvamento Local e Arquivos .JSON</h4>
               <span class="tutorial-pill">4 Tipos de Exportação</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Salvamento Automático:</strong> tudo é salvo localmente no navegador (IndexedDB) sem precisar de internet.</li>
-              <li><strong>Salvar Mapa (.json):</strong> exporta o projeto editável completo (submapas, regras de XP/HP, itens, diálogos e áudio) para continuar em outro dispositivo.</li>
-              <li><strong>Mapa para Exploração (.json):</strong> gera uma versão bloqueada para enviar a jogadores — limpa automaticamente todo o progresso de testes do criador (preservando os itens e saldo iniciais da Ficha) e descarta rascunhos vazios de Nova Conversa, mantém pins 80% invisíveis e desbloqueios condicionais, protege senhas em hash e inicia o jogador com a Vida Inicial e a escala de XP configuradas.</li>
+              <li><strong>Salvamento Automático (100% Offline):</strong> tudo é salvo localmente no navegador (IndexedDB) sem precisar de internet.</li>
+              <li><strong>Salvar Mapa (.json):</strong> exporta o projeto editável completo (submapas, regras de XP/HP, Árvore, itens, diálogos, imagens e áudio) para continuar em outro dispositivo.</li>
+              <li><strong>Mapa para Exploração (.json):</strong> gera uma versão bloqueada para jogadores — zera automaticamente todo progresso de testes do criador (preservando itens/saldo iniciais, Marco de XP Inicial e Habilidades Iniciais), descarta rascunhos vazios de conversa, protege senhas em hash e mantém pins furtivos/condicionais ocultos.</li>
               <li><strong>Salvar Progresso (.json):</strong> disponível no Modo Exploração para o jogador guardar seu avanço (HP, XP, inventário, livro e posição) e retomar depois.</li>
               <li><strong>App Completo / Restaurar Backup:</strong> salva ou restaura todos os seus mapas de uma vez (com opção de mesclar ou substituir tudo).</li>
             </ul>
           </div>
         </div>
 
-        <!-- ABA 2: FUNÇÕES DENTRO DO PIN -->
-        <div class="tutorial-pane hidden" data-tut-pane="pin">
+        <!-- ABA 2: PERSONAGEM & XP -->
+        <div class="tutorial-pane hidden" data-tut-pane="personagem" data-tut-label="Personagem &amp; XP">
+          <span class="tutorial-pane-banner hidden">Personagem &amp; XP</span>
+
           <div class="tutorial-card highlight">
             <div class="tutorial-card-head">
-              <h4>Aba Personalização do Pin</h4>
-              <span class="tutorial-pill">Visual &amp; Furtividade</span>
+              <h4>Ficha do Explorador / Protagonista</h4>
+              <span class="tutorial-pill">Token • Img. Conversa • Dados 3D</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Categoria e Efeito Vivo:</strong> organize o pin e escolha animações (Estático, Pulso, Radar, Brilho ou Flutuar). A categoria <strong>Personagem</strong> libera Equipamentos e Combate/Executar Tarefa.</li>
-              <li><strong>Tamanho do Pin:</strong> defina entre <strong>Normal (1x)</strong>, <strong>Maior (2x)</strong> e <strong>Gigante (3x)</strong> — o nome continua legível e proporcional.</li>
-              <li><strong>Imagem / Token PNG:</strong> se você enviar um <strong>PNG sem fundo</strong>, o pin deixa de ser uma gota e vira um token em pé no mapa, nos diálogos e na arena.</li>
-              <li><strong>Pin 80% Invisível (Furtivo):</strong> desmarque <em>Pin visível no mapa</em> para que ele fique 80% transparente no Modo Exploração, oculto da barra lateral e sem prévia ao passar o mouse. Ele continua clicável, dispara radar de combate automático e fica <strong>100% visível</strong> assim que é descoberto.</li>
+              <li><strong>Token no Mapa:</strong> arraste o personagem pelo cenário para explorar. Itens equipados nas mãos aparecem como mini ícones flutuantes ao lado dele.</li>
+              <li><strong>Imagem Exclusiva para Conversa (Img. Conversa):</strong> na Ficha, além da foto/token do mapa, você pode enviar uma arte exclusiva para o palco de diálogo (como busto ou expressão). Se ficar vazia, o app usa a imagem do token normalmente.</li>
+              <li><strong>Cor dos Dados 3D:</strong> escolha o estilo visual dos seus dados na Ficha (<em>Clássico, Azul Safira, Rubi, Esmeralda, Ametista, Obsidiana, Quartzo Rosa</em> ou <em>Ouro Real</em>) e teste com <strong>Testar 1D6</strong>. Dados extras de Armas Lendárias mantêm as cores e efeitos do elemento.</li>
+              <li><strong>Ponto Inicial do Token (Modo Criação):</strong> posicione o personagem no mapa ou submapa e clique em <strong>Fixar Posição Atual como Início</strong> na Ficha para travar onde ele nasce na Exploração e nos resets.</li>
+              <li><strong>Explorador Pronto para Jogar:</strong> marque essa opção no Modo Criação para que o jogador entre direto com o personagem configurado, pulando o guia inicial.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>Desbloqueio Condicional &amp; Função "Completo"</h4>
-              <span class="tutorial-pill">Revelação Progressiva</span>
+              <h4>Vida (HP), Marcos de XP e Marco Inicial</h4>
+              <span class="tutorial-pill">Até 10.000 XP • 10D6</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>100% Oculto até Cumprir a Regra:</strong> na aba <em>Funções</em>, marque <strong>Desbloqueio Condicional</strong> para esconder totalmente o Pin Y (inclusive sua área de emboscada e sua entrada na barra lateral) no Modo Exploração até o jogador cumprir uma ação em outro pin (Pin X) — mesmo em outro mapa ou submapa.</li>
-              <li><strong>6 Condições Disponíveis:</strong> <em>Interação</em> (clicar/abrir ou conversar no Pin X), <em>Vitória</em>, <em>Derrota / Falha</em>, <em>Cumprimento de Desafio</em>, <em>Qualquer resultado no Desafio</em> ou <em>Pin X estiver Completo</em>.</li>
-              <li><strong>Habilitar "Completo" (Sumir do Mapa):</strong> faz o pin sair do mapa e da barra lateral no Modo Exploração assim que cumprir o gatilho escolhido (interação, diálogo, escolha no diálogo, vitória/derrota, loot, aliado, história ou outro Pin X) — ideal para NPCs que vão embora e destravam um novo pin em outro lugar.</li>
-              <li><strong>Revelação Instantânea:</strong> assim que a condição é atendida, o Pin Y surge no mapa com animação e um aviso discreto sem spoiler. Se o mapa for resetado, tudo volta ao estado inicial.</li>
+              <li><strong>Regras do Personagem (Modo Criação):</strong> defina a <strong>Vida Inicial</strong> (1 a 1.000 HP), o <strong>Limite de XP</strong> (até <strong>10.000 XP</strong>) e até <strong>12 marcos de desbloqueio</strong>, escolhendo os Dados (até 10D6), Bônus de Poder (+0 a +10) e ganho de HP por marco (<em>Sem ganho, +1D6, +2D6</em> ou <em>Valor Fixo</em>).</li>
+              <li><strong>Marco de XP Inicial do Jogador:</strong> escolha um marco pronto para que o jogador já comece a aventura com aquele XP, dados e bônus de poder (sem rolar HP dos marcos pulados). Se a Árvore de Atributos estiver ativa, esses marcos iniciais também geram pontos para pré-definir <strong>Habilidades Iniciais</strong>.</li>
+              <li><strong>Encher HP Máx. ↻ (Modo Criação):</strong> clique no botão vermelho ao lado da vida na Ficha para recalcular e restaurar imediatamente o HP para o máximo definido após editar regras, itens ou Árvore.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>Personagem, Afinidade Elemental &amp; Entrar (Submapas)</h4>
-              <span class="tutorial-pill">Aba Funções</span>
+              <h4>Perfis / Classes e Árvore de Atributos</h4>
+              <span class="tutorial-pill">4 Classes • 10 Nós</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Equipamento do Personagem:</strong> disponível na categoria <em>Personagem</em>. Itens equipados nos 5 espaços (inclusive Armas Lendárias) somam automaticamente ataque, dados extras, elemento, defesa e HP tanto em Combate quanto como Aliado.</li>
-              <li><strong>Afinidade Elemental do NPC:</strong> na categoria <em>Personagem</em>, marque 1 ou mais elementos em <strong>Resistência (÷2)</strong> para reduzir pela metade o dano recebido daquele elemento, ou em <strong>Fraqueza (×2)</strong> para dobrar o dano sofrido. Também vale quando o NPC vira Aliado.</li>
-              <li><strong>Função "Entrar" (Mapa Interno) e Reset Independente:</strong> transforma o pin em um portal para outro mapa interno (com escala própria <em>Normal, Maior ou Grande</em>, trilha sonora própria e opção de <em>Personagem Exclusivo</em>), suportando vários níveis de profundidade. Marque <strong>Reset Independente (Mapa Pai)</strong> para que o submapa não seja reiniciado quando o mapa de fora for resetado.</li>
-              <li><strong>Proteger Pin com Senha:</strong> exibe uma pergunta, enigma ou aviso ao clicar e bloqueia descrição, imagem, submapa, loja e loot até o jogador acertar (sem diferenciar maiúsculas/minúsculas).</li>
-              <li><strong>Salvar na Lista (Reaproveitar Pin):</strong> no Modo Criação, o botão <strong>Salvar na Lista</strong> no card do pin guarda uma cópia completa dele na <em>Lista de PIN</em> para arrastar e reutilizar em outros mapas do projeto.</li>
+              <li><strong>Perfis / Classes (4 Estilos):</strong> ative <em>Habilitar Perfis / Classes</em> na Ficha no Modo Criação (o jogador escolhe 1 antes de iniciar e ele fica fixo na aventura):
+                <br/>• <strong>Furtivo:</strong> rola <strong>2D6</strong> na fuga mantendo o <strong>maior</strong> e ganha <strong>+1D6 somado</strong> no 1º ataque sempre que inicia o combate.
+                <br/>• <strong>Combatente:</strong> rola <strong>+1 dado bônus dourado</strong> em todo ataque; se for maior que qualquer dado rolado, <strong>substitui o menor</strong>.
+                <br/>• <strong>Místico:</strong> soma <strong>+1 extra</strong> em cada item/arma mágico ou lendário equipado e <strong>−1 extra de dano</strong> em cada armadura mágica.
+                <br/>• <strong>Caçador:</strong> ganha <strong>+1D6</strong> em desafios fora de combate (incluindo Perigo) e <strong>nunca é surpreendido</strong> em zonas de combate automático (ataca primeiro).
+              </li>
+              <li><strong>Árvore de Atributos / Habilidades (10 Nós):</strong> monte uma constelação conectada de <strong>10 formas geométricas</strong> com imagem de fundo (e controle de escurecimento) e <strong>19 power-ups</strong> (dados, ataque, crítico, elemento inato, defesa, resistência elemental, barreira, HP máximo, regeneração, poções, segunda chance, desafios, armadilhas, fuga, ouro, desconto em loja, XP e aliados).</li>
+              <li><strong>Editor da Árvore e Habilidades Iniciais:</strong> use os <strong>4 modelos prontos</strong>, arraste os nós, clique em <strong>Ligar Conexões</strong>, ajuste custo (1–5 pts), pontos por marco (+1 a +3) e Nó Raiz / exigir todos os anteriores. Com um <em>Marco de XP Inicial</em> ativo, use <strong>Definir como Habilidade Inicial</strong> para travar nós que o jogador já traz desbloqueados; para testar qualquer nó, use <strong>Teste: Ativar no Explorador</strong>.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>Desafios, Armadilhas e Morte</h4>
-              <span class="tutorial-pill">Aba Desafios</span>
+              <h4>Personagem Exclusivo do Mapa &amp; Resetar Mapa Atual</h4>
+              <span class="tutorial-pill">Capítulos Isolados • Cascata</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Desafio Comum e Armadilhas:</strong> o jogador rola seus dados + Bônus de Poder para superar a dificuldade e ganhar XP. Configure <strong>Dano de HP ao falhar</strong> para criar armadilhas ou testes perigosos que tiram vida a cada erro.</li>
-              <li><strong>Combate / Executar Tarefa:</strong> abre a arena por turnos transparente sobre o cenário. Configure HP, dados (0 = não ataca), modificador, até <strong>4 inimigos/etapas</strong>, mensagens de vitória/derrota e limite de tentativas. Em combates em grupo, clique diretamente no inimigo na arena para escolher o alvo.</li>
-             <li><strong>Habilitar "Morte" e "Morte para Aliado" (0 HP):</strong> no Desafio Comum e no Combate/Tarefa, ativar <strong>Morte</strong> exige <strong>Reiniciar Tudo</strong> se o jogador zerar a vida (desativada = volta com <strong>1 HP</strong>). Em Combate, você também pode marcar <strong>Morte para Aliado</strong>: se um aliado chegar a 0 HP, ele morre definitivamente mesmo se você vencer a luta.</li>
-              <li><strong>Dificuldade para Fugir / Desistir (0 a 6):</strong> o teste de fuga usa sempre <strong>1D6</strong> (dificuldade de <strong>1 a 6</strong>, somando <strong>+1</strong> por inimigo extra vivo até o teto de 6), ou digite <strong>0</strong> para <strong>fuga/desistência automática</strong> sem rolagem. Com o perfil <strong>Furtivo</strong>, o jogador rola <strong>2D6</strong> e considera o <strong>maior</strong> resultado.</li>
-              <li><strong>Gatilho por Aproximação (Emboscada e Perigo):</strong> disponível em Combate/Tarefa e também na categoria <strong>Perigo</strong>. Cria um quadradão ajustável (8% a 45%, com borda opcional): ao arrastar o Explorador para dentro, o combate abre com o inimigo atacando primeiro (emboscadas sobrepostas disparam juntas) ou o desafio de Perigo dispara automaticamente.</li>
-              <li><strong>Resolver com Item:</strong> exige que o jogador arraste até 3 itens específicos e/ou uma quantia de ouro/dinheiro até o pin (com opção de consumir ou apenas apresentar o item).</li>
-              <li><strong>Múltiplos Desafios (+ Novo Desafio):</strong> adicione até <strong>4 desafios sequenciais</strong> no mesmo Pin (misturando Comum, Combate/Tarefa e Item — ex.: entregar uma chave no Desafio 1 e enfrentar um chefe no Desafio 2). Nos desafios extras, você também pode escolher <strong>qual conversa libera</strong> aquela etapa.</li>
-            </ul>
-          </div>
-
-          <div class="tutorial-card">
-            <div class="tutorial-card-head">
-              <h4>Inventário (Loot), Loja, Aliado e História</h4>
-              <span class="tutorial-pill">Aba Funções</span>
-            </div>
-            <ul class="tutorial-list">
-              <li><strong>Inventário do Pin (3 Espaços):</strong> entrega itens diretamente ou por <strong>sorteio aleatório</strong>. Ao clicar em <em>Pegar</em>, o item nasce no mapa para ser arrastado até o Explorador. Você também pode definir quando o menu libera: <em>Sempre aberto</em>, <em>Após conversar (Diálogo)</em>, <em>Somente via escolha no Diálogo</em> ou <em>Após ação em outro Pin (Pin X)</em>.</li>
-              <li><strong>Loja:</strong> defina itens à venda e preços. O jogador compra clicando ou arrastando até o Explorador, vende arrastando para a área de venda (sempre <strong>preço de compra − 20%</strong>) e pode <strong>trocar</strong> um item por outro pagando ou recebendo a diferença. Assim como o Inventário do Pin, a Loja também pode ser liberada <em>após conversar</em>, <em>via escolha no Diálogo</em> ou <em>por outro Pin (Pin X)</em>.</li>
-              <li><strong>Aliado:</strong> permite recrutar até <strong>2 aliados</strong> (pelo botão do Pin ou via Diálogo) para lutar ao seu lado. Escolha papel (<em>Atacante</em>, <em>Protetor</em> ou <em>Curandeiro</em>), controle (<em>Manual</em> ou <em>IA</em>), usos de <strong>Pedir Ajuda</strong>, em quais mapas/submapas ele acompanha o grupo e a <strong>condição de liberação</strong> (sempre liberado, após conversar, via escolha no Diálogo ou por outro Pin X). Poções/Kits Médicos também podem curar aliados na Ficha ou na arena (e levantar nocauteados se <em>Morte para Aliado</em> estiver desligada).</li>
-              <li><strong>História, Editor Amplo e Final da História:</strong> registra uma página no Livro organizada por Capítulo, Subcapítulo e Ordem. Clique no campo de texto para abrir o <strong>Editor Amplo</strong> com formatação (negrito, itálico, sublinhado, subtítulo, citação, divisória), fontes, estilos de papel (<em>Claro, Pergaminho, Noturno</em>), letra <strong>Capitular</strong> e <strong>Prévia no Livro</strong>. Pode ser coletada ao clicar, <strong>somente via Diálogo</strong> ou ficar oculta no mapa. Marque <strong>Final da História</strong> para exibir o botão de <strong>Reiniciar Tudo</strong> no Pin e no Livro.</li>
+              <li><strong>Personagem Exclusivo do Mapa:</strong> ao editar um mapa ou submapa, crie um personagem jogável próprio ou vincule a um NPC já criado (herdando imagem, <strong>Img. Conversa</strong>, equipamentos e afinidades). HP, dados, ouro e itens ficam 100% isolados do Explorador principal (sem XP).</li>
+              <li><strong>Entrada e Proteção de Clone:</strong> na Exploração, entrar no mapa exibe a tela <strong>Assumir Controle</strong> e oculta automaticamente o pin original do NPC vinculado naquele cenário. Em submapas internos você pode escolher <em>Voltar ao Explorador Principal</em>, e mortes reiniciam apenas aquele capítulo.</li>
+              <li><strong>Resetar Mapa Atual (com Cascata):</strong> reinicia o mapa em que você está <strong>e todos os submapas internos dele</strong> (preservando apenas submapas marcados com <em>Reset Independente</em>) — devolve pins coletados/completos, reverte ouro, XP (recalculando a Árvore), elixires, desafios, itens obtidos ou gastos ali, revive aliados mortos naquele ramo e restaura posição e HP de entrada.</li>
             </ul>
           </div>
         </div>
 
-        <!-- ABA 3: DIÁLOGOS & DICAS -->
-        <div class="tutorial-pane hidden" data-tut-pane="dialogue">
+        <!-- ABA 3: PINS & MAPA -->
+        <div class="tutorial-pane hidden" data-tut-pane="pins" data-tut-label="Pins &amp; Mapa">
+          <span class="tutorial-pane-banner hidden">Pins &amp; Mapa</span>
+
           <div class="tutorial-card highlight">
             <div class="tutorial-card-head">
-              <h4>Aba Diálogo (Blocos Numerados)</h4>
-              <span class="tutorial-pill">Árvores + Conversas Condicionais</span>
+              <h4>Personalização Visual, Espelhar e Furtividade</h4>
+              <span class="tutorial-pill">Token PNG • Espelhar ↔ • 80% Oculto</span>
             </div>
             <ul class="tutorial-list">
-              <li><strong>Blocos de Fala (#1, #2, #3...):</strong> monte conversas ramificadas escolhendo quem fala em cada bloco (<em>Personagem do Pin</em>, <em>Explorador</em> ou <em>Narrador</em>). O histórico sobe em formato de chat.</li>
-              <li><strong>4 Ocasiões + Botão "+ Nova Conversa":</strong> crie árvores para <strong>Inicial</strong>, <strong>Pós-Vitória</strong>, <strong>Pós-Derrota</strong>, <strong>Pós-Negociação</strong> e adicione subabas extras (<em>Conversa 2, 3...</em>) com condição própria (após conversa anterior, após concluir um <strong>desafio específico</strong> ou todos deste pin — abrindo automaticamente ao vencer —, ação em outro Pin X, possuir um Item ou atingir XP mínimo).</li>
-              <li><strong>Vincular Conversa Específica às Funções:</strong> ao configurar <em>Itens (Loot)</em>, <em>Loja</em>, <em>Aliado</em>, <em>Completo</em>, <em>Ordem Obrigatória</em> ou um <em>Novo Desafio</em>, você pode escolher <strong>exatamente qual conversa</strong> (Inicial, Conversa 2, Pós-Vitória, etc.) libera a próxima etapa — criando sequências completas como <em>Conversa 1 → Desafio 1 → Conversa 2 → Desafio 2 → Loja/Completo</em>.</li>
-              <li><strong>Ações nos Botões de Escolha:</strong> além de ir para outro bloco (#), uma resposta pode encerrar, abrir Detalhes, <strong>Abrir Desafio do Pin</strong>, iniciar Combate/Tarefa, <strong>Liberar / Abrir Loja</strong> ou <strong>Liberar / Ver Itens (Loot)</strong>, Entrar no submapa, Recrutar/Dispensar Aliado, dar <strong>+3 HP Máx.</strong>, aplicar <strong>Cura Total</strong>, coletar História, <strong>Marcar Pin como Completo</strong> ou acionar <strong>Final da História (Reiniciar Tudo)</strong>.</li>
-              <li><strong>Desbloquear História por Bloco:</strong> qualquer bloco de fala pode desbloquear automaticamente a página do próprio pin ou de outro pin secreto no Livro.</li>
+              <li><strong>Categoria, Efeito Vivo e Tamanho:</strong> organize os pins, escolha animações (Estático, Pulso, Radar, Brilho ou Flutuar) e ajuste o tamanho entre <strong>Normal (1x)</strong>, <strong>Maior (2x)</strong> e <strong>Gigante (3x)</strong> mantendo o título legível. A categoria <strong>Personagem</strong> libera Equipamentos, Afinidade Elemental e Combate/Tarefa.</li>
+              <li><strong>Token PNG:</strong> imagens em <strong>PNG sem fundo</strong> deixam de ser uma gota e viram tokens em pé no mapa, nos diálogos e na arena de combate.</li>
+              <li><strong>Espelhar Imagem (Espelhar ↔):</strong> após enviar a imagem na aba <em>Personalização</em>, clique em <strong>Espelhar ↔</strong> para inverter horizontalmente o Token PNG ou Pin de Item no mapa — ideal para alinhar personagens e objetos em <strong>mapas isométricos</strong> sem editar fora do app.</li>
+              <li><strong>Pin Furtivo (80% Invisível):</strong> desmarque <em>Pin visível no mapa</em> para deixá-lo 80% transparente na Exploração, fora da barra lateral e sem prévia (hover). Ele continua clicável, dispara emboscadas e fica <strong>100% visível</strong> assim que é descoberto.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>Ordem Obrigatória (Sistema Anti-Spoiler)</h4>
-              <span class="tutorial-pill">Sem Spoilers</span>
+              <h4>Área Atual, Barra Lateral e Lista de PIN</h4>
+              <span class="tutorial-pill">Anti-Spoiler • Reaproveitamento</span>
             </div>
             <ul class="tutorial-list">
-              <li>Quando um pin possui <strong>Diálogo</strong> e <strong>Desafio/Combate</strong> ao mesmo tempo, aparece o seletor <strong>Ordem Obrigatória</strong> na aba Diálogo.</li>
-              <li><strong>Conversa primeiro:</strong> esconde completamente o ícone da espada/desafio no mapa e bloqueia emboscadas até o jogador concluir a conversa escolhida (qualquer conversa ou uma subaba específica).</li>
-              <li><strong>Desafio primeiro:</strong> esconde o ícone de diálogo até o jogador superar o desafio ou combate.</li>
-              <li><strong>Livre:</strong> permite interagir com qualquer uma das funções na ordem que o jogador preferir.</li>
+              <li><strong>Área Atual (Modo Exploração):</strong> o token do personagem destaca o quadradão atual; você só interage com pins dentro dessa área (clicar fora apenas centraliza a câmera e pede para aproximar o personagem).</li>
+              <li><strong>Barra Lateral Recolhível:</strong> no Modo Exploração, só lista e mostra prévia (hover) dos pontos já descobertos. Toque na seta <strong>◀</strong> (ou no botão de menu) para recolher e ganhar tela inteira; a aba flutuante <strong>Pins ▶</strong> reabre a lista com um toque.</li>
+              <li><strong>Lista de PIN (Modelos Reutilizáveis):</strong> clique em <strong>Salvar na Lista</strong> no card de qualquer pin para guardar uma cópia pronta (com diálogos, desafios, lojas, loot e submapas) e abra <strong>Lista de PIN</strong> no topo para arrastar cópias independentes em outros mapas do projeto.</li>
             </ul>
           </div>
 
           <div class="tutorial-card">
             <div class="tutorial-card-head">
-              <h4>Atalhos e Dicas de Ouro</h4>
+              <h4>Mapas Internos ("Entrar") e Senha no Pin</h4>
+              <span class="tutorial-pill">Submapas • Reset Independente</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Função "Entrar" (Mapa Interno):</strong> transforma o pin em portal para um submapa com escala própria (<em>1x, 1,5x ou 2x</em>), trilha sonora própria e opção de <em>Personagem Exclusivo</em>, suportando vários níveis de profundidade (clique duplo no pin entra direto).</li>
+              <li><strong>Reset Independente (Mapa Pai):</strong> marque essa opção no submapa para que ele <strong>não</strong> seja reiniciado quando o jogador resetar o mapa de fora — ele só reseta quando o jogador pedir reset estando dentro dele.</li>
+              <li><strong>Proteger Pin com Senha:</strong> exibe uma pergunta, enigma ou aviso ao clicar e bloqueia descrição, imagem, submapa, desafios, loja e loot até acertar (não diferencia maiúsculas/minúsculas).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ABA 4: REGRAS & PROGRESSÃO -->
+        <div class="tutorial-pane hidden" data-tut-pane="regras" data-tut-label="Regras &amp; Progressão">
+          <span class="tutorial-pane-banner hidden">Regras &amp; Progressão</span>
+
+          <div class="tutorial-card highlight">
+            <div class="tutorial-card-head">
+              <h4>Desbloqueio Condicional (Anti-Spoiler)</h4>
+              <span class="tutorial-pill">7 Condições • [Livro]</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>100% Oculto até Cumprir a Regra:</strong> na aba <em>Funções</em>, ative <strong>Desbloqueio Condicional</strong> para esconder totalmente o Pin Y (inclusive sua área de emboscada e entrada na barra lateral) no Modo Exploração até o jogador cumprir uma ação em outro pin (Pin X) — mesmo em outro mapa ou submapa.</li>
+              <li><strong>7 Condições Disponíveis:</strong> <em>Interação</em> (clicar/abrir ou conversar no Pin X), <em>Vitória</em>, <em>Derrota / Falha</em>, <em>Cumprimento de Desafio</em>, <em>Qualquer resultado no Desafio</em>, <em>Pin X estiver Completo</em> e <strong>Página do Livro / História coletada (Pin X)</strong>.</li>
+              <li><strong>Destaque [Livro] nos Seletores:</strong> pins com História ativada aparecem agrupados no topo com o selo <strong>[Livro]</strong>. A condição de página do Livro também funciona para liberar <em>Loot</em>, <em>Loja</em>, <em>Aliado</em>, <em>Completo</em> e <em>+ Nova Conversa</em>.</li>
+              <li><strong>Revelação Instantânea:</strong> assim que a condição acontece, o Pin Y surge no mapa com animação e aviso discreto sem spoiler.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Função "Completo" &amp; Ordem Obrigatória</h4>
+              <span class="tutorial-pill">Eventos Dinâmicos</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Habilitar "Completo" (Sumir do Mapa):</strong> faz o pin sair do mapa e da barra lateral no Modo Exploração ao cumprir o gatilho escolhido (interação, diálogo, escolha no diálogo, vitória/derrota, loot, aliado, história ou outro Pin X) — ideal para NPCs que partem e liberam outro pin em seguida (volta se o mapa for resetado).</li>
+              <li><strong>Ordem Obrigatória (Diálogo ↔ Desafio/Combate):</strong> aparece na aba <em>Diálogo</em> quando o pin tem conversa e desafio juntos:
+                <br/>• <strong>Conversa primeiro:</strong> esconde o ícone da espada/desafio e bloqueia emboscadas ou entrega de itens até concluir a conversa escolhida (qualquer conversa ou uma subaba específica).
+                <br/>• <strong>Desafio primeiro:</strong> oculta o diálogo até o jogador concluir o desafio/combate.
+                <br/>• <strong>Livre:</strong> permite interagir em qualquer ordem.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ABA 5: COMBATE & DESAFIOS -->
+        <div class="tutorial-pane hidden" data-tut-pane="combate" data-tut-label="Combate &amp; Desafios">
+          <span class="tutorial-pane-banner hidden">Combate &amp; Desafios</span>
+
+          <div class="tutorial-card highlight">
+            <div class="tutorial-card-head">
+              <h4>Desafios, Armadilhas e Múltiplas Etapas</h4>
+              <span class="tutorial-pill">Até 4 Desafios no Mesmo Pin</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Desafio Comum e Armadilhas:</strong> rola os dados do jogador + Bônus de Poder contra a dificuldade. Configure <strong>Dano de HP ao falhar</strong> para criar armadilhas e testes perigosos.</li>
+              <li><strong>Resolver com Item:</strong> exige arrastar até 3 itens específicos e/ou uma quantia de ouro/dinheiro até o pin (com opção de consumir ou apenas apresentar).</li>
+              <li><strong>Múltiplos Desafios (+ Novo Desafio):</strong> adicione até <strong>4 desafios sequenciais</strong> no mesmo Pin (misturando Comum, Combate/Tarefa e Item — ex.: entregar uma chave no Desafio 1 e enfrentar um chefe no Desafio 2) e escolha <strong>qual conversa libera</strong> cada etapa extra.</li>
+              <li><strong>Gatilho por Aproximação (Emboscada e Perigo):</strong> disponível em Combate/Tarefa e na categoria <strong>Perigo</strong>. Cria um quadradão ajustável (8% a 45%, com borda opcional): entrar nele abre o combate com o inimigo atacando primeiro (emboscadas sobrepostas disparam juntas) ou aciona o desafio de Perigo na hora.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Arena de Combate, Fuga e Regras de Morte</h4>
+              <span class="tutorial-pill">Até 4 Inimigos • 0 a 6 Fuga</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Combate / Executar Tarefa:</strong> arena por turnos transparente sobre o mapa. Configure HP, dados (0 = não ataca), modificador, até <strong>4 inimigos/etapas</strong>, mensagens de vitória/derrota e limite de tentativas. Em grupo, clique no inimigo na arena para escolher o alvo.</li>
+              <li><strong>Habilitar "Morte" e "Morte para Aliado":</strong> com <strong>Morte</strong> ativa, chegar a 0 HP exige <strong>Reiniciar Tudo</strong> (ou <em>Reiniciar Capítulo</em> em Personagem Exclusivo); desativada, você retorna com <strong>1 HP</strong>. Com <strong>Morte para Aliado</strong> ativa, aliados que zerarem o HP morrem definitivamente mesmo se você vencer.</li>
+              <li><strong>Dificuldade para Fugir / Desistir (0 a 6):</strong> usa <strong>1D6</strong> contra o alvo de <strong>1 a 6</strong> (somando <strong>+1</strong> por inimigo extra vivo até o teto 6), ou <strong>0</strong> para fuga automática sem rolagem. O perfil <em>Furtivo</em> rola <strong>2D6</strong> mantendo o maior.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Equipamento de NPC, Afinidade Elemental e Aliados</h4>
+              <span class="tutorial-pill">Resist. ÷2 • Fraq. ×2 • Grupo</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Equipamento do Personagem (NPC):</strong> na categoria <em>Personagem</em>, itens equipados nos 5 espaços (inclusive Armas Lendárias) somam ataque, dados extras, elemento, defesa e HP tanto em Combate quanto como Aliado.</li>
+              <li><strong>Afinidade Elemental do NPC:</strong> marque 1 ou mais elementos em <strong>Resistência (÷2)</strong> para cortar o dano pela metade ou em <strong>Fraqueza (×2)</strong> para dobrar o dano recebido (também vale como Aliado).</li>
+              <li><strong>Aliados no Grupo (Máx. 2):</strong> recrute pelo botão do Pin ou via Diálogo. Configure papel (<em>Atacante, Protetor</em> ou <em>Curandeiro</em>), controle (<em>Manual</em> ou <em>IA</em>), usos de <strong>Pedir Ajuda</strong>, mapas onde acompanha o grupo e condição de liberação (sempre, após conversa, via escolha no diálogo ou por Pin X / <em>[Livro]</em>). Poções/Kits também curam aliados na Ficha ou na arena.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ABA 6: ITENS, LOJAS & LIVRO -->
+        <div class="tutorial-pane hidden" data-tut-pane="itens" data-tut-label="Itens, Lojas &amp; Livro">
+          <span class="tutorial-pane-banner hidden">Itens, Lojas &amp; Livro</span>
+
+          <div class="tutorial-card highlight">
+            <div class="tutorial-card-head">
+              <h4>Catálogo de Itens, Armas Lendárias e Arraste</h4>
+              <span class="tutorial-pill">8 Elementos • Corpo &amp; Mochila</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Catálogo Flutuante de Itens:</strong> janela arrastável com busca e filtro — crie armas, armaduras, itens mágicos/dispositivos, moedas/R$, comuns, poções/kits (1D6 a 3D6 HP), elixires de vitalidade (+HP máx.) e equipamentos com <strong>Bônus de HP Máximo</strong>. Use <strong>Mapa</strong> (ou arraste) para jogar no chão, ou <strong>Ficha</strong> (ou arraste para a Ficha/Token) para dar como <strong>item inicial</strong>.</li>
+              <li><strong>Armas Lendárias (8 Elementos):</strong> bônus de ataque (+1 a +3), dados extras (0 a +3D6) e elemento à escolha (<em>Fogo, Água, Vento, Terra, Veneno, Luz, Escuridão</em> ou <em>Eletricidade</em>) com cor e efeito visual próprios nos dados 3D.</li>
+              <li><strong>Corpo (5 espaços), Mochila (5 espaços) e Arraste Universal:</strong> equipe Cabeça, Corpo, Pés e as 2 Mãos (itens de <strong>2 mãos</strong> ocupam as 2 mãos e 2 espaços na mochila). Arraste itens e até o saldo de <strong>Ouro/Dinheiro</strong> entre Mochila, Corpo, Mapa, Lojas e Desafios. No celular/tablet, segure pelo ícone do item ou por <strong>⋮⋮</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Inventário do Pin (Loot) e Lojas</h4>
+              <span class="tutorial-pill">Sorteio • Compra, Venda &amp; Troca</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Inventário do Pin (3 Espaços):</strong> entrega itens diretamente ou por <strong>sorteio aleatório</strong>. Ao clicar em <em>Pegar</em>, o item surge no mapa para ser arrastado até o personagem. Pode ser liberado sempre, após conversa, via escolha no Diálogo ou por outro Pin X / <em>[Livro]</em>.</li>
+              <li><strong>Loja:</strong> defina itens e preços. O jogador compra clicando ou arrastando até o personagem, vende arrastando para a área de venda (<strong>preço de compra − 20%</strong>) e pode <strong>trocar</strong> um item por outro pagando ou recebendo a diferença. Também aceita liberação condicional.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Livro da Jornada / Dossiê e Editor Amplo</h4>
+              <span class="tutorial-pill">Capítulos • Card Grande</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Páginas de História:</strong> organize por Capítulo, Subcapítulo e Ordem no painel fixo à direita. Clique em <strong>Expandir</strong> para ler em <strong>Card Grande</strong> centralizado.</li>
+              <li><strong>Editor Amplo de Texto:</strong> clique no campo de texto da História (ou da Apresentação do Mapa) para formatar com negrito, itálico, sublinhado, subtítulo, citação, divisória, 4 fontes, 3 tamanhos, alinhamento, estilos de papel (<em>Claro, Pergaminho, Noturno</em>), letra <strong>Capitular</strong> e <strong>Prévia no Livro</strong>.</li>
+              <li><strong>Coleta Secreta e Final da História:</strong> configure para coletar somente via Diálogo ou ficar oculto no mapa. Marque <strong>Final da História</strong> para exibir o botão de <strong>Reiniciar Tudo</strong> no Pin e no Livro.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ABA 7: DIÁLOGOS & ATALHOS -->
+        <div class="tutorial-pane hidden" data-tut-pane="dialogo" data-tut-label="Diálogos &amp; Atalhos">
+          <span class="tutorial-pane-banner hidden">Diálogos &amp; Atalhos</span>
+
+          <div class="tutorial-card highlight">
+            <div class="tutorial-card-head">
+              <h4>Diálogos (Blocos Numerados) e Img. Conversa</h4>
+              <span class="tutorial-pill">Árvores • Conversas Condicionais</span>
+            </div>
+            <ul class="tutorial-list">
+              <li><strong>Blocos de Fala (#1, #2...):</strong> monte conversas ramificadas escolhendo quem fala (<em>Personagem do Pin, Explorador</em> ou <em>Narrador</em>) com histórico em formato de chat.</li>
+              <li><strong>Imagem Exclusiva para Conversa:</strong> na aba <em>Diálogo</em> de qualquer Pin/NPC (além da Ficha do Explorador e do Personagem Exclusivo do Mapa), você pode subir uma arte exclusiva que aparece somente durante as conversas — ideal para bustos, retratos ou expressões diferentes do token no mapa.</li>
+              <li><strong>4 Ocasiões + Botão "+ Nova Conversa":</strong> crie árvores para <strong>Inicial</strong>, <strong>Pós-Vitória</strong>, <strong>Pós-Derrota</strong>, <strong>Pós-Negociação</strong> e adicione subabas extras condicionais (após conversa anterior, após concluir um desafio específico ou todos deste pin, ação em outro Pin X / <em>[Livro]</em>, possuir um Item ou atingir XP mínimo).</li>
+              <li><strong>Vincular Conversa Específica às Funções:</strong> ao configurar <em>Loot, Loja, Aliado, Completo, Ordem Obrigatória</em> ou <em>Novo Desafio</em>, escolha <strong>qual conversa exata</strong> libera a próxima etapa.</li>
+              <li><strong>Ações nas Escolhas e História por Bloco:</strong> além de saltar para outro bloco (#), escolhas podem abrir Detalhes, Desafio, Combate/Tarefa, liberar Loja/Loot, Entrar no submapa, Recrutar/Dispensar Aliado, conceder <strong>+3 HP Máx.</strong> ou <strong>Cura Total</strong>, coletar História, marcar <strong>Completo</strong> ou acionar <strong>Final da História</strong>. Cada bloco também pode desbloquear uma página no Livro automaticamente.</li>
+            </ul>
+          </div>
+
+          <div class="tutorial-card">
+            <div class="tutorial-card-head">
+              <h4>Atalhos de Teclado e Dicas de Ouro</h4>
               <span class="tutorial-pill">Produtividade</span>
             </div>
             <ul class="tutorial-list">
               <li><strong>Atalhos no PC:</strong> <span class="tutorial-kbd">P</span> ativa/desativa Adicionar Pin • <span class="tutorial-kbd">ESC</span> fecha modais ou cancela ações • <span class="tutorial-kbd">1</span> a <span class="tutorial-kbd">9</span> escolhem opções no Diálogo • <span class="tutorial-kbd">Espaço</span> ou <span class="tutorial-kbd">Enter</span> acelera a fala • <span class="tutorial-kbd">←</span> / <span class="tutorial-kbd">→</span> viram páginas no Livro expandido • <span class="tutorial-kbd">Ctrl+B</span> / <span class="tutorial-kbd">I</span> / <span class="tutorial-kbd">U</span> formatam no Editor de História.</li>
-              <li><strong>Mapas Muito Cheios:</strong> se os pins ficarem apertados, clique no nome ou no lápis do mapa na barra superior e mude o <strong>Tamanho do Mapa</strong> para <em>Maior (+50%)</em> ou <em>Grande (2x)</em> sem perder nenhuma coordenada.</li>
-              <li><strong>Estratégia Elemental:</strong> combine <strong>Armas Lendárias</strong> com as <em>Fraquezas (×2)</em> dos chefes e evite atacar inimigos com <em>Resistência (÷2)</em> ao elemento equipado.</li>
-              <li><strong>Clique Duplo no Pin:</strong> se o pin tiver mapa interno liberado, dar clique duplo entra direto nele.</li>
-              <li><strong>Ampliar Imagens:</strong> toque ou clique em qualquer imagem de pin, item, personagem ou página do Livro para abrir o visualizador ampliado.</li>
-              <li><strong>Missões em Etapas no Mesmo Pin:</strong> combine <em>+ Nova Conversa</em>, <em>+ Novo Desafio</em> e <em>Completo</em> para criar sequências completas em um único NPC (ex.: <em>Conversa 1 → entregar item no Desafio 1 → Conversa 2 → combate no Desafio 2 → Loja ou sumir do mapa</em>).</li>
-              <li><strong>Testar sem Medo no Modo Criação:</strong> você pode jogar e testar lutas, diálogos e desafios direto no Modo Criação — use <strong>Resetar Mapa Atual</strong> na Ficha para refazer um cenário ou exporte <strong>Mapa para Exploração</strong> sabendo que todo o progresso de teste será zerado automaticamente para os jogadores.</li>
+              <li><strong>Clique Duplo e Zoom nas Imagens:</strong> clique duplo entra direto em mapas internos liberados; clique em qualquer imagem de pin, item, personagem ou página do Livro para abrir o visualizador ampliado.</li>
+              <li><strong>Missões em Etapas no Mesmo Pin:</strong> combine <em>+ Nova Conversa</em>, <em>+ Novo Desafio</em> e <em>Completo</em> em um único NPC (ex.: Conversa 1 → entregar item no Desafio 1 → Conversa 2 → combate no Desafio 2 → abrir Loja ou sumir do mapa).</li>
+              <li><strong>Testar sem Medo no Modo Criação:</strong> jogue e teste lutas, diálogos e desafios direto no Modo Criação — use <strong>Encher HP Máx. ↻</strong> ou <strong>Resetar Mapa Atual</strong> na Ficha para refazer testes, e exporte <strong>Mapa para Exploração</strong> sabendo que todo progresso de teste é limpo automaticamente.</li>
             </ul>
           </div>
         </div>
       </div>
+
       <div class="modal-footer" style="margin-top:12px; flex-shrink:0;">
         <button type="button" id="btn-close-tutorial-done" class="btn btn-primary">Entendi</button>
       </div>
@@ -15519,9 +15939,24 @@ body.mode-modern .story-intro-badge {
       let pendingMapPasswordId = null;
       let tempPinImageData = '';
       let tempPinImageIsPng = false;
+      let tempPinImageFlipX = false;
+
+      function syncPinImageFlipUI() {
+        $('pin-img-preview')?.classList.toggle('is-flipped-x', tempPinImageFlipX);
+        const btn = $('btn-flip-pin-img');
+        if (btn) {
+          btn.classList.toggle('btn-active', tempPinImageFlipX);
+          btn.setAttribute('aria-pressed', String(tempPinImageFlipX));
+          btn.textContent = tempPinImageFlipX ? 'Espelhada ↔' : 'Espelhar ↔';
+        }
+      }
       let tempSubmapImageData = '';
       let tempExplorerImageData = '';
       let tempExplorerImageIsPng = false;
+      let tempExplorerDialogueImageData = '';
+      let tempExplorerDialogueImageIsPng = false;
+      let tempPinDialogueImageData = '';
+      let tempPinDialogueImageIsPng = false;
       let tempExplorerDiceColor = 'default';
       let tempExplorerProfile = '';
       let previewDiceColor = null;
@@ -16720,9 +17155,10 @@ body.mode-modern .story-intro-badge {
       const MAX_EXPLORER_XP = 10000;
       const DEFAULT_MAX_XP = 300;
 
-      function createDefaultProgression(startingHp = 20) {
+            function createDefaultProgression(startingHp = 20) {
         return {
           startingHp: Math.max(1, Math.min(1000, parseInt(startingHp, 10) || 20)),
+          startingXp: 0,
           maxXp: DEFAULT_MAX_XP,
           profilesEnabled: false,
           milestones: [
@@ -16767,7 +17203,12 @@ body.mode-modern .story-intro-badge {
           milestones = def.milestones.filter(m => m.xp <= maxXp);
         }
 
-        return { startingHp, maxXp, profilesEnabled: Boolean(raw.profilesEnabled), milestones };
+        const rawStartXp = Math.max(0, Math.min(maxXp, parseInt(raw.startingXp, 10) || 0));
+        const startingXp = (rawStartXp > 0 && milestones.some(m => m.xp === rawStartXp))
+          ? rawStartXp
+          : 0;
+
+        return { startingHp, startingXp, maxXp, profilesEnabled: Boolean(raw.profilesEnabled), milestones };
       }
 
       function getMapProgression(mapOverride = null) {
@@ -16785,6 +17226,16 @@ body.mode-modern .story-intro-badge {
 
       function getMapStartingHp(mapOverride = null) {
         return getMapProgression(mapOverride).startingHp;
+      }
+
+      function getMapStartingXp(mapOverride = null) {
+        return Math.max(0, Number(getMapProgression(mapOverride)?.startingXp) || 0);
+      }
+
+      function getInitialClaimedHpMilestones(prog) {
+        const startXp = Math.max(0, Number(prog?.startingXp) || 0);
+        if (startXp <= 0) return [];
+        return (prog?.milestones || []).filter(m => m.xp <= startXp).map(m => m.xp);
       }
 
       function getExplorerPowerBonus(xpValue, progOverride = null) {
@@ -16833,6 +17284,8 @@ body.mode-modern .story-intro-badge {
           name: 'Explorador',
           image: '',
           imageIsPng: false,
+          dialogueImage: '',
+          dialogueImageIsPng: false,
           diceColor: 'default',
           profile: '',
           baseMaxHp: 20,
@@ -16919,7 +17372,7 @@ body.mode-modern .story-intro-badge {
           controlMode: src.controlMode === 'auto_ai' ? 'auto_ai' : 'player',
                     role: ['protector', 'healer'].includes(src.role) ? src.role : 'attacker',
                               helpUses: src.helpUses === undefined || src.helpUses === null ? 2 : Math.max(0, Math.min(99, parseInt(src.helpUses, 10) || 0)),
-                    image: imgUrl,
+          image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng)),
           icon: String(src.icon || 'user'),
           equipment: normalizePinEquipment(src.equipment),
@@ -16965,11 +17418,14 @@ body.mode-modern .story-intro-badge {
         const rawHp = raw.hp === undefined || raw.hp === null ? maxHp : parseInt(raw.hp, 10);
         const hp = Number.isNaN(rawHp) ? maxHp : Math.max(0, Math.min(9999, rawHp));
         const imgUrl = sanitizeImageDataUrl(raw.image);
+        const dlgImgUrl = sanitizeImageDataUrl(raw.dialogueImage);
 
         return {
           name: String(raw.name || 'Explorador'),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
+          dialogueImage: dlgImgUrl,
+          dialogueImageIsPng: Boolean(dlgImgUrl && isPngTokenImage(dlgImgUrl, raw.dialogueImageIsPng)),
           diceColor: DICE_COLOR_OPTIONS.some(c => c.id === raw.diceColor) ? raw.diceColor : 'default',
           profile: EXPLORER_PROFILES[raw.profile] ? raw.profile : '',
           baseMaxHp,
@@ -17206,8 +17662,7 @@ body.mode-modern .story-intro-badge {
       }
 
             const HERO_ISOLATED_KEYS = new Set([
-        'isLocalHero', 'ownerMapId',
-        'name', 'description', 'image', 'imageIsPng', 'diceColor', 'profile',
+        'isLocalHero', 'ownerMapId','name', 'description', 'image', 'imageIsPng', 'dialogueImage', 'dialogueImageIsPng', 'diceColor', 'profile',
         'baseMaxHp', 'xpHpBonus', 'permHpBonus', 'hp', 'maxHp',
         'xp', 'gold',
         'claimedHpMilestones', 'pendingHpMilestones', 'hpMilestoneRolls', 'unlockedAttributeIds',
@@ -17228,6 +17683,8 @@ body.mode-modern .story-intro-badge {
           description: '',
           image: '',
           imageIsPng: false,
+          dialogueImage: '',
+          dialogueImageIsPng: false,
           hp: 20,
           dice: 1,
           mod: 0,
@@ -17263,6 +17720,8 @@ body.mode-modern .story-intro-badge {
           description: String(raw.description || '').trim(),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
+          dialogueImage: sanitizeImageDataUrl(raw.dialogueImage),
+          dialogueImageIsPng: Boolean(sanitizeImageDataUrl(raw.dialogueImage) && isPngTokenImage(sanitizeImageDataUrl(raw.dialogueImage), raw.dialogueImageIsPng)),
           hp: Math.max(1, Math.min(500, parseInt(raw.hp, 10) || 20)),
           dice: Math.max(1, Math.min(6, parseInt(raw.dice, 10) || 1)),
           mod: Math.max(0, Math.min(3, parseInt(raw.mod, 10) || 0)),
@@ -17317,6 +17776,10 @@ body.mode-modern .story-intro-badge {
         const imageIsPng = cfg.image
           ? Boolean(isPngTokenImage(cfg.image, cfg.imageIsPng))
           : Boolean(hasNpc && linkedPin.image && isPngTokenImage(linkedPin.image, linkedPin.imageIsPng));
+        const dialogueImage = cfg.dialogueImage || (hasNpc ? (linkedPin.dialogueImage || '') : '');
+        const dialogueImageIsPng = cfg.dialogueImage
+          ? Boolean(isPngTokenImage(cfg.dialogueImage, cfg.dialogueImageIsPng))
+          : Boolean(hasNpc && linkedPin.dialogueImage && isPngTokenImage(linkedPin.dialogueImage, linkedPin.dialogueImageIsPng));
 
         let eq = normalizeEquipmentObject(cfg.equipment);
         const hasManualEquip = ['head', 'hand1', 'hand2', 'body', 'feet'].some(k => Boolean(eq[k]));
@@ -17340,6 +17803,8 @@ body.mode-modern .story-intro-badge {
           description: cfg.description || (hasNpc ? (linkedPin.description || '') : ''),
           image,
           imageIsPng,
+          dialogueImage,
+          dialogueImageIsPng,
           hp: cfg.hp,
           dice: cfg.dice,
           mod: cfg.mod,
@@ -17365,6 +17830,8 @@ body.mode-modern .story-intro-badge {
           description: bp.description,
           image: bp.image,
           imageIsPng: bp.imageIsPng,
+          dialogueImage: bp.dialogueImage,
+          dialogueImageIsPng: bp.dialogueImageIsPng,
           diceColor: 'default',
           profile: '',
           baseMaxHp: bp.hp,
@@ -17420,7 +17887,7 @@ body.mode-modern .story-intro-badge {
         while (invOrigins.length < 5) invOrigins.push('');
         sanitizeBackpackContinuations(inv, invIds);
 
-        const baseMaxHp = Math.max(1, Math.min(500, parseInt(raw.baseMaxHp, 10) || bp.hp || 20));
+        const baseMaxHp = Math.max(1, Math.min(500, bp.hp || parseInt(raw.baseMaxHp, 10) || 20));
         const permHpBonus = Math.max(0, Math.min(2000, parseInt(raw.permHpBonus, 10) || 0));
         const rawHp = raw.hp === undefined || raw.hp === null ? baseMaxHp : parseInt(raw.hp, 10);
 
@@ -17431,6 +17898,8 @@ body.mode-modern .story-intro-badge {
           description: bp.description,
           image: bp.image,
           imageIsPng: bp.imageIsPng,
+          dialogueImage: bp.dialogueImage,
+          dialogueImageIsPng: bp.dialogueImageIsPng,
           diceColor: DICE_COLOR_OPTIONS.some(c => c.id === raw.diceColor) ? raw.diceColor : 'default',
           baseMaxHp,
           permHpBonus,
@@ -17743,6 +18212,8 @@ body.mode-modern .story-intro-badge {
         st.description = bp.description;
         st.image = bp.image;
         st.imageIsPng = bp.imageIsPng;
+        st.dialogueImage = bp.dialogueImage;
+        st.dialogueImageIsPng = bp.dialogueImageIsPng;
       }
 
       function ensureLocalHeroState(ownerMap, root) {
@@ -17858,6 +18329,19 @@ body.mode-modern .story-intro-badge {
 
         if (hpText) hpText.textContent = `${hp} / ${maxHp} HP`;
         if (hpFill) hpFill.style.width = `${Math.min(100, (hp / maxHp) * 100)}%`;
+
+        const autoHpBtn = $('btn-explorer-auto-hp');
+        if (autoHpBtn) {
+          const isExplore = isExplorationMode();
+          autoHpBtn.disabled = isExplore;
+          autoHpBtn.style.cursor = isExplore ? 'default' : 'pointer';
+          autoHpBtn.textContent = isExplore
+            ? 'Cálculo Automático'
+            : (hp < maxHp ? 'Encher HP Máx. ↻' : 'Cálculo Automático ↻');
+          autoHpBtn.title = isExplore
+            ? 'Calculado automaticamente pelas regras do mapa'
+            : `Clique para recalcular e restaurar a vida para o máximo definido (${maxHp} HP)`;
+        }
 
         if (breakdownEl) {
           const parts = [`Base: ${exp.baseMaxHp || 20}`];
@@ -18683,6 +19167,7 @@ body.mode-modern .story-intro-badge {
           description: String(raw.description || ''),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
+          imageFlipX: Boolean(imgUrl && raw.imageFlipX),
           visible: raw.visible !== false,
           hasSubmap: hasSub,
           submap: hasSub ? normalizeMapObject(raw.submap, { forceReadOnly: locked, isRoot: false, depth: depth + 1 }) : null,
@@ -18776,6 +19261,8 @@ body.mode-modern .story-intro-badge {
             : [],
           dialogueEnabled: Boolean(raw.dialogueEnabled),
           dialogueAutoOpen: raw.dialogueAutoOpen !== false,
+          dialogueImage: sanitizeImageDataUrl(raw.dialogueImage),
+          dialogueImageIsPng: Boolean(sanitizeImageDataUrl(raw.dialogueImage) && isPngTokenImage(sanitizeImageDataUrl(raw.dialogueImage), raw.dialogueImageIsPng)),
           dialogueNodes: normalizeDialogueNodes(raw.dialogueNodes),
           dialogueAfterWin: normalizeDialogueNodes(raw.dialogueAfterWin),
           dialogueAfterLoss: normalizeDialogueNodes(raw.dialogueAfterLoss),
@@ -19083,12 +19570,29 @@ body.mode-modern .story-intro-badge {
             : src.progression;
           normalized.progression = normalizeProgressionObject(progSource, normalized.explorer.baseMaxHp);
           normalized.attributeTree = normalizeAttributeTreeObject(src.attributeTree);
+          reconcileStartingAttributeNodes(normalized, false);
           normalized.pinTemplates = Array.isArray(src.pinTemplates)
             ? src.pinTemplates
                 .filter(p => p && typeof p === 'object' && !Array.isArray(p))
                 .map(p => normalizePinObject(p, false, 0))
             : [];
-          normalized.explorer.xp = Math.min(normalized.progression.maxXp, normalized.explorer.xp);
+          const normStartXp = Math.max(0, Number(normalized.progression.startingXp) || 0);
+          normalized.explorer.xp = Math.max(normStartXp, Math.min(normalized.progression.maxXp, normalized.explorer.xp));
+          if (normStartXp > 0) {
+            getInitialClaimedHpMilestones(normalized.progression).forEach(msXp => {
+              if (!normalized.explorer.claimedHpMilestones.includes(msXp)) {
+                normalized.explorer.claimedHpMilestones.push(msXp);
+              }
+            });
+            normalized.explorer.pendingHpMilestones = normalized.explorer.pendingHpMilestones.filter(msXp => msXp > normStartXp);
+          }
+          if (normalized.attributeTree.enabled && normalized.attributeTree.startingNodeIds.length) {
+            normalized.attributeTree.startingNodeIds.forEach(id => {
+              if (!normalized.explorer.unlockedAttributeIds.includes(id)) {
+                normalized.explorer.unlockedAttributeIds.push(id);
+              }
+            });
+          }
           recalculateExplorerMaxHp(normalized.explorer, { itemsList: normalized.items, attrTree: normalized.attributeTree });
           ensureTreeIdIntegrity(normalized);
           normalized.localHeroStates = normalizeAllLocalHeroStates(src.localHeroStates, normalized);
@@ -19197,7 +19701,8 @@ body.mode-modern .story-intro-badge {
         let bytes = estimateDataUrlBytes(mapObj?.image || '')
           + estimateDataUrlBytes(mapObj?.coverImage || '')
           + estimateDataUrlBytes(mapObj?.introImage || '')
-          + estimateDataUrlBytes(mapObj?.customHero?.image || '');
+          + estimateDataUrlBytes(mapObj?.customHero?.image || '')
+          + estimateDataUrlBytes(mapObj?.customHero?.dialogueImage || '');
 
         (mapObj?.pins || []).forEach(p => {
           pins += 1;
@@ -19206,6 +19711,7 @@ body.mode-modern .story-intro-badge {
           }
           if (p.hasPassword) passwords += 1;
           bytes += estimateDataUrlBytes(p.image || '');
+          bytes += estimateDataUrlBytes(p.dialogueImage || '');
           bytes += estimateDataUrlBytes(p.storyImage || '');
           if (Array.isArray(p.challengeExtraEnemies)) {
             p.challengeExtraEnemies.forEach(e => { bytes += estimateDataUrlBytes(e?.image || ''); });
@@ -19229,6 +19735,7 @@ body.mode-modern .story-intro-badge {
         });
 
         if (mapObj?.explorer?.image) bytes += estimateDataUrlBytes(mapObj.explorer.image);
+        if (mapObj?.explorer?.dialogueImage) bytes += estimateDataUrlBytes(mapObj.explorer.dialogueImage);
         if (mapObj?.attributeTree?.backgroundImage) bytes += estimateDataUrlBytes(mapObj.attributeTree.backgroundImage);
         if (Array.isArray(mapObj?.items)) {
           mapObj.items.forEach(it => { bytes += estimateDataUrlBytes(it.image || ''); });
@@ -19402,20 +19909,26 @@ body.mode-modern .story-intro-badge {
             .reduce((acc, v) => acc + (Number(v) || 0), 0);
           const cleanStartingGold = Math.max(0, (Number(exp.gold) || 0) - totalMapGoldDelta);
 
+                    cloned.attributeTree = normalizeAttributeTreeObject(cloned.attributeTree);
+          reconcileStartingAttributeNodes(cloned, false);
+          const exportStartXp = Math.max(0, Number(prog.startingXp) || 0);
+          const exportInitialAttrs = cloned.attributeTree.enabled
+            ? [...cloned.attributeTree.startingNodeIds]
+            : [];
           const freshExp = {
             ...exp,
             baseMaxHp: prog.startingHp,
             xpHpBonus: 0,
             permHpBonus: 0,
-            claimedHpMilestones: [],
+            claimedHpMilestones: getInitialClaimedHpMilestones(prog),
             pendingHpMilestones: [],
             claimedBlessings: [],
-            unlockedAttributeIds: [],
+            unlockedAttributeIds: exportInitialAttrs,
             equipment: cleanStartingEquip,
             inventory: cleanStartingInv,
             inventoryItemIds: cleanStartingInvIds,
             inventoryOriginMapIds: ['', '', '', '', ''],
-            xp: 0,
+            xp: exportStartXp,
             gold: cleanStartingGold,
             completedChallenges: [],
             challengeAttempts: {},
@@ -19913,10 +20426,10 @@ body.mode-modern .story-intro-badge {
       /* =========================================================
          7. RENDERIZAÇÃO DA TELA INICIAL
       ========================================================= */
-      function createMapCardElement(map) {
+        function createMapCardElement(map, precomputedStats = null) {
         const card = document.createElement('article');
         card.className = 'map-card';
-        const mapStats = countMapStatsRecursive(map);
+        const mapStats = precomputedStats || countMapStatsRecursive(map);
         const readOnlyBadge = map.readOnly
           ? `<span class="map-card-readonly-pill"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Exploração</span>`
           : '';
@@ -19958,7 +20471,7 @@ body.mode-modern .story-intro-badge {
 
         card.innerHTML = `
           <div class="map-card-thumb" data-open="${map.id}">
-            <img src="${map.coverImage || map.image}" alt="${escapeHtml(map.name)}" loading="lazy" ${blurLockedThumb ? 'style="filter:blur(14px) scale(1.1);"' : ''} />
+          <img src="${map.coverImage || map.image}" alt="${escapeHtml(map.name)}" loading="lazy" decoding="async" ${blurLockedThumb ? 'style="filter:blur(14px) scale(1.1);"' : ''} />
             ${readOnlyBadge}
             ${modernBadge}
             <span class="map-card-pill">${getPinIconSvg('pin', 'ui-icon ui-icon-sm')} ${pillText}</span>
@@ -20954,6 +21467,7 @@ body.mode-modern .story-intro-badge {
         if ($('item-catalog-list')) $('item-catalog-list').innerHTML = '';
         if ($('story-book-toc')) $('story-book-toc').innerHTML = '';
         if ($('story-book-reader')) $('story-book-reader').innerHTML = '';
+        setTopbarCollapsed(false);
         $('view-editor').classList.add('hidden');
         $('view-home').classList.remove('hidden');
         mapStack = [];
@@ -20984,8 +21498,10 @@ body.mode-modern .story-intro-badge {
         $('creating-count-badge').textContent = String(creatingMaps.length);
         $('playing-count-badge').textContent = String(playingMaps.length);
 
+        const statsByMapId = new Map();
         const totals = allMaps.reduce((acc, m) => {
           const s = countMapStatsRecursive(m);
+          statsByMapId.set(m.id, s);
           acc.pins += s.pins;
           acc.submaps += s.submaps;
           acc.bytes += s.bytes;
@@ -21013,8 +21529,8 @@ body.mode-modern .story-intro-badge {
         catalogsWrap.classList.remove('hidden');
         emptyAll.classList.add('hidden');
 
-        creatingMaps.forEach(map => creatingGrid.appendChild(createMapCardElement(map)));
-        playingMaps.forEach(map => playingGrid.appendChild(createMapCardElement(map)));
+        creatingMaps.forEach(map => creatingGrid.appendChild(createMapCardElement(map, statsByMapId.get(map.id))));
+        playingMaps.forEach(map => playingGrid.appendChild(createMapCardElement(map, statsByMapId.get(map.id))));
 
         emptyCreating.classList.toggle('hidden', creatingMaps.length > 0);
         emptyPlaying.classList.toggle('hidden', playingMaps.length > 0);
@@ -21072,6 +21588,7 @@ body.mode-modern .story-intro-badge {
         $('view-home').classList.add('hidden');
         $('view-editor').classList.remove('hidden');
         setSidebarCollapsed(window.innerWidth <= 820);
+        requestAnimationFrame(updateTopbarScrollButtons);
         $('editor-map-title').textContent = currentMap.name;
         $('pin-search').value = '';
         $('pin-category-filter').value = 'all';
@@ -22024,7 +22541,7 @@ body.mode-modern .story-intro-badge {
           const cfg = ITEM_TYPE_CONFIG[item.type] || ITEM_TYPE_CONFIG.common;
           const badgeText = formatItemModifierBadge(item);
           const thumbHtml = item.image
-            ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" draggable="false" />`
+            ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" draggable="false" />`
             : getItemTypeSvg(item.type);
 
           const slotCfg = EQUIP_SLOT_CONFIG[item.equipSlot] || EQUIP_SLOT_CONFIG.none;
@@ -22510,7 +23027,7 @@ body.mode-modern .story-intro-badge {
           if (pin.id === justSpawnedPinId) pinEl.classList.add('item-spawn-pop');
 
           const markerInnerHtml = (pin.category === 'Itens' && pin.image)
-            ? `<img class="pin-item-thumb" src="${pin.image}" alt="${escapeHtml(pin.title)}" draggable="false" />`
+            ? `<img class="pin-item-thumb${pin.imageFlipX ? ' is-flipped-x' : ''}" src="${pin.image}" alt="${escapeHtml(pin.title)}" draggable="false" />`
             : getPinIconSvg(pin.icon, 'ui-icon');
 
           const showShopDot = Boolean(
@@ -22559,7 +23076,7 @@ body.mode-modern .story-intro-badge {
             pinEl.innerHTML = `
               <div class="pin-token-body">
                 <span class="pin-token-base" aria-hidden="true"></span>
-                <img class="pin-token-img" src="${pin.image}" alt="${hideStealthDetails ? '' : escapeHtml(pin.title)}" draggable="false" />
+          <img class="pin-token-img${pin.imageFlipX ? ' is-flipped-x' : ''}" src="${pin.image}" alt="${hideStealthDetails ? '' : escapeHtml(pin.title)}" decoding="async" draggable="false" />
               </div>
               ${dialogueBadge}
               ${lockBadge}
@@ -22790,7 +23307,7 @@ body.mode-modern .story-intro-badge {
           );
           const sidebarImgIsPng = showSidebarImg && isPngTokenImage(pin.image, pin.imageIsPng);
           const sidebarThumbHtml = showSidebarImg
-            ? `<img class="pin-list-thumb ${sidebarImgIsPng ? 'is-png' : ''}" src="${pin.image}" alt="${escapeHtml(pin.title)}" loading="lazy" draggable="false" />`
+          ? `<img class="pin-list-thumb ${sidebarImgIsPng ? 'is-png' : ''}" src="${pin.image}" alt="${escapeHtml(pin.title)}" loading="lazy" decoding="async" draggable="false" />`
             : getPinIconSvg(pin.icon, 'ui-icon');
           const sidebarIconStyle = showSidebarImg
             ? (sidebarImgIsPng
@@ -25099,9 +25616,10 @@ body.mode-modern .story-intro-badge {
           }
         });
 
-        if (xpToRevert > 0) {
-          exp.xp = Math.max(0, exp.xp - xpToRevert);
-          exp.pendingHpMilestones = (exp.pendingHpMilestones || []).filter(m => m <= exp.xp);
+         if (xpToRevert > 0) {
+          const minStartXp = getMapStartingXp(rootMap);
+          exp.xp = Math.max(minStartXp, exp.xp - xpToRevert);
+          exp.pendingHpMilestones = (exp.pendingHpMilestones || []).filter(m => m <= exp.xp && m > minStartXp);
           const keptClaimed = [];
           (exp.claimedHpMilestones || []).forEach(m => {
             if (m > exp.xp) {
@@ -25453,13 +25971,19 @@ body.mode-modern .story-intro-badge {
         removeSpawnedLootPinsRecursive(rootMap);
         restoreRemovedMapPinsRecursive(rootMap, exp.removedMapPins);
 
-        exp.baseMaxHp = getMapStartingHp();
+        const resetProg = getMapProgression(rootMap);
+        const resetStartXp = getMapStartingXp(rootMap);
+        const resetAttrTree = getMapAttributeTree(rootMap);
+        reconcileStartingAttributeNodes(rootMap, false);
+        exp.baseMaxHp = resetProg.startingHp;
         exp.xpHpBonus = 0;
         exp.permHpBonus = 0;
-        exp.claimedHpMilestones = [];
+        exp.claimedHpMilestones = getInitialClaimedHpMilestones(resetProg);
         exp.pendingHpMilestones = [];
         exp.claimedBlessings = [];
-        exp.unlockedAttributeIds = [];
+        exp.unlockedAttributeIds = (resetAttrTree?.enabled && Array.isArray(resetAttrTree.startingNodeIds))
+          ? [...resetAttrTree.startingNodeIds]
+          : [];
         const startSnap = exp.startingSnapshot && typeof exp.startingSnapshot === 'object' ? exp.startingSnapshot : null;
         if (startSnap) {
           exp.equipment = normalizeEquipmentObject(deepCloneData(startSnap.equipment));
@@ -25503,7 +26027,7 @@ body.mode-modern .story-intro-badge {
         exp.mapLostForeignItems = {};
         recalculateExplorerMaxHp(exp);
         exp.hp = exp.maxHp;
-        exp.xp = 0;
+        exp.xp = resetStartXp;
         exp.completedChallenges = [];
         exp.challengeAttempts = {};
         exp.challengeDeliveries = {};
@@ -28928,18 +29452,22 @@ body.mode-modern .story-intro-badge {
           ? nodes.find(n => n.id === saved.nodeId)
           : ((startNodeId && nodes.find(n => n.id === startNodeId)) || nodes[0]);
 
+                const expDlgImg = exp?.dialogueImage || exp?.image || '';
+        const expDlgIsPng = exp?.dialogueImage ? exp.dialogueImageIsPng : exp?.imageIsPng;
         renderDialogueActorAvatar(
           $('dialogue-explorer-avatar'),
-          exp?.image || '',
-          exp?.imageIsPng,
+          expDlgImg,
+          expDlgIsPng,
           exp?.name || 'Explorador',
           `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
         );
 
+        const pinDlgImg = pin.dialogueImage || pin.image || '';
+        const pinDlgIsPng = pin.dialogueImage ? pin.dialogueImageIsPng : pin.imageIsPng;
         renderDialogueActorAvatar(
           $('dialogue-npc-avatar'),
-          pin.image || '',
-          pin.imageIsPng,
+          pinDlgImg,
+          pinDlgIsPng,
           pin.title || 'Personagem',
           getPinIconSvg(pin.icon || 'user', 'ui-icon ui-icon-lg')
         );
@@ -29821,7 +30349,7 @@ body.mode-modern .story-intro-badge {
         }
         updateAllyMapsPickerUI();
       }
-             function populatePinUnlockSourceSelect(selectedPinIdVal = '') {
+            function populatePinUnlockSourceSelect(selectedPinIdVal = '') {
         fillOtherPinSourceSelect($('pin-unlock-source-input'), selectedPinIdVal);
       }
 
@@ -29881,114 +30409,6 @@ body.mode-modern .story-intro-badge {
 
       function populatePinAllyUnlockSourceSelect(selectedPinIdVal = '') {
         fillOtherPinSourceSelect($('pin-ally-unlock-source-input'), selectedPinIdVal);
-      }
-
-      function updatePinCompleteUI() {
-        const enabled = Boolean($('pin-complete-enabled-input')?.checked);
-        $('pin-complete-config')?.classList.toggle('hidden', !enabled);
-        const trig = $('pin-complete-trigger-input')?.value || 'interact';
-        $('pin-complete-other-wrap')?.classList.toggle('hidden', trig !== 'other_pin');
-        $('pin-complete-dlg-wrap')?.classList.toggle('hidden', trig !== 'dialogue_any');
-      }
-
-      function populatePinLootUnlockSourceSelect(selectedPinIdVal = '') {
-        const sel = $('pin-loot-unlock-source-input');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
-
-        const root = getRootMap();
-        if (!root) return;
-        const allEntries = collectAllPinsWithMapInfo(root)
-          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
-
-        allEntries.forEach(entry => {
-          const opt = document.createElement('option');
-          opt.value = entry.pin.id;
-          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-          opt.textContent = `${entry.pin.title} (${where})`;
-          sel.appendChild(opt);
-        });
-
-        const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
-        sel.value = hasMatch ? selectedPinIdVal : '';
-      }
-
-      function updatePinLootUnlockUI() {
-        const mode = $('pin-loot-unlock-mode-input')?.value || 'always';
-        $('pin-loot-unlock-other-wrap')?.classList.toggle('hidden', mode !== 'other_pin');
-        $('pin-loot-unlock-dlg-wrap')?.classList.toggle('hidden', mode !== 'dialogue_any');
-        const hintEl = $('pin-loot-unlock-hint');
-        if (!hintEl) return;
-        if (mode === 'dialogue_any') {
-          hintEl.textContent = 'Os itens ficam ocultos até o jogador concluir a conversa (aba Diálogo) com este pin.';
-        } else if (mode === 'dialogue_choice') {
-          hintEl.textContent = 'Os itens só liberam quando o jogador clicar numa escolha configurada com a ação "Liberar / Ver Itens (Loot)" na aba Diálogo.';
-        } else if (mode === 'other_pin') {
-          hintEl.textContent = 'Os itens ficam ocultos até o jogador cumprir a condição escolhida no Pin X.';
-        } else {
-          hintEl.textContent = 'Se o pin tiver Desafio, este menu de itens aparece automaticamente após superar o desafio.';
-        }
-      }
-
-            function populatePinShopUnlockSourceSelect(selectedPinIdVal = '') {
-        const sel = $('pin-shop-unlock-source-input');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
-
-        const root = getRootMap();
-        if (!root) return;
-        const allEntries = collectAllPinsWithMapInfo(root)
-          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
-
-        allEntries.forEach(entry => {
-          const opt = document.createElement('option');
-          opt.value = entry.pin.id;
-          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-          opt.textContent = `${entry.pin.title} (${where})`;
-          sel.appendChild(opt);
-        });
-
-        const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
-        sel.value = hasMatch ? selectedPinIdVal : '';
-      }
-
-      function updatePinShopUnlockUI() {
-        const mode = $('pin-shop-unlock-mode-input')?.value || 'always';
-        $('pin-shop-unlock-other-wrap')?.classList.toggle('hidden', mode !== 'other_pin');
-        $('pin-shop-unlock-dlg-wrap')?.classList.toggle('hidden', mode !== 'dialogue_any');
-        const hintEl = $('pin-shop-unlock-hint');
-        if (!hintEl) return;
-        if (mode === 'dialogue_any') {
-          hintEl.textContent = 'A Loja fica oculta até o jogador concluir a conversa (aba Diálogo) com este pin.';
-        } else if (mode === 'dialogue_choice') {
-          hintEl.textContent = 'A Loja só libera quando o jogador clicar numa escolha configurada com a ação "Liberar / Abrir Loja" na aba Diálogo.';
-        } else if (mode === 'other_pin') {
-          hintEl.textContent = 'A Loja fica oculta até o jogador cumprir a condição escolhida no Pin X.';
-        } else {
-          hintEl.innerHTML = 'Itens vendidos pelo jogador valem sempre <strong>20% a menos</strong> que o preço de compra. Se o pin tiver Senha ou Desafio, a Loja abre após liberá-los.';
-        }
-      }
-
-      function populatePinAllyUnlockSourceSelect(selectedPinIdVal = '') {
-        const sel = $('pin-ally-unlock-source-input');
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Escolha o Pin X —</option>';
-
-        const root = getRootMap();
-        if (!root) return;
-        const allEntries = collectAllPinsWithMapInfo(root)
-          .filter(e => !e.pin.spawnedFromLoot && (!editingPinId || e.pin.id !== editingPinId));
-
-        allEntries.forEach(entry => {
-          const opt = document.createElement('option');
-          opt.value = entry.pin.id;
-          const where = entry.mapId === currentMap?.id ? 'Mapa atual' : entry.mapName;
-          opt.textContent = `${entry.pin.title} (${where})`;
-          sel.appendChild(opt);
-        });
-
-        const hasMatch = Array.from(sel.options).some(o => o.value === selectedPinIdVal);
-        sel.value = hasMatch ? selectedPinIdVal : '';
       }
 
       function updatePinAllyUnlockUI() {
@@ -30167,6 +30587,8 @@ body.mode-modern .story-intro-badge {
 
         tempPinImageData = pinToEdit?.image || '';
         tempPinImageIsPng = Boolean(tempPinImageData && isPngTokenImage(tempPinImageData, pinToEdit?.imageIsPng));
+        tempPinImageFlipX = Boolean(tempPinImageData && pinToEdit?.imageFlipX);
+        syncPinImageFlipUI();
         if (tempPinImageData) {
           $('pin-img-preview').src = tempPinImageData;
           $('pin-img-preview-wrap').classList.remove('hidden');
@@ -30337,6 +30759,16 @@ body.mode-modern .story-intro-badge {
         $('pin-dialogue-enabled-input').checked = hasDialogue;
         $('pin-dialogue-auto-open-input').checked = pinToEdit ? pinToEdit.dialogueAutoOpen !== false : true;
         $('pin-dialogue-config').classList.toggle('hidden', !hasDialogue);
+        if ($('pin-dialogue-img-input')) $('pin-dialogue-img-input').value = '';
+        if ($('pin-dialogue-img-info')) $('pin-dialogue-img-info').textContent = '';
+        tempPinDialogueImageData = pinToEdit?.dialogueImage || '';
+        tempPinDialogueImageIsPng = Boolean(tempPinDialogueImageData && isPngTokenImage(tempPinDialogueImageData, pinToEdit?.dialogueImageIsPng));
+        if (tempPinDialogueImageData) {
+          $('pin-dialogue-img-preview').src = tempPinDialogueImageData;
+          $('pin-dialogue-img-preview-wrap')?.classList.remove('hidden');
+        } else {
+          $('pin-dialogue-img-preview-wrap')?.classList.add('hidden');
+        }
         tempPinDialogueTrees = {
           default: deepCloneData(pinToEdit?.dialogueNodes || []),
           win: deepCloneData(pinToEdit?.dialogueAfterWin || []),
@@ -30690,7 +31122,7 @@ body.mode-modern .story-intro-badge {
         $('item-name-input').focus();
       }
 
-      function renderExplorerAvatarInModal(dataUrl) {
+        function renderExplorerAvatarInModal(dataUrl) {
         const box = $('explorer-avatar-preview');
         if (dataUrl) {
           box.innerHTML = `<img src="${dataUrl}" alt="Avatar do Explorador" />`;
@@ -30700,6 +31132,21 @@ body.mode-modern .story-intro-badge {
           $('btn-explorer-remove-img').classList.add('hidden');
         }
         updateExplorerOnboardingGuide();
+      }
+
+      function renderExplorerDialogueImageInModal(dataUrl, hideRemoveBtn = false) {
+        const row = $('explorer-dlg-img-preview-row');
+        const img = $('explorer-dlg-img-preview');
+        const rmBtn = $('btn-explorer-remove-dlg-img');
+        if (dataUrl) {
+          if (img) img.src = dataUrl;
+          row?.classList.remove('hidden');
+          rmBtn?.classList.toggle('hidden', Boolean(hideRemoveBtn));
+        } else {
+          img?.removeAttribute('src');
+          row?.classList.add('hidden');
+          rmBtn?.classList.add('hidden');
+        }
       }
 
       function renderExplorerBodyEquipment() {
@@ -31345,13 +31792,121 @@ body.mode-modern .story-intro-badge {
           </div>
         `;
 
-        const hpTypeSel = row.querySelector('.prog-ms-hp-type');
+                const hpTypeSel = row.querySelector('.prog-ms-hp-type');
         const hpFixedInput = row.querySelector('.prog-ms-hp-fixed');
         hpTypeSel.addEventListener('change', () => {
           hpFixedInput.classList.toggle('hidden', hpTypeSel.value !== 'fixed');
         });
-        row.querySelector('.prog-ms-del').addEventListener('click', () => row.remove());
+        row.querySelectorAll('.prog-ms-xp, .prog-ms-dice, .prog-ms-power').forEach(el => {
+          el.addEventListener('input', () => refreshCreatorStartingXpSelect());
+          el.addEventListener('change', () => refreshCreatorStartingXpSelect());
+        });
+        row.querySelector('.prog-ms-del').addEventListener('click', () => {
+          row.remove();
+          refreshCreatorStartingXpSelect();
+        });
         listEl.appendChild(row);
+        if (!data) refreshCreatorStartingXpSelect();
+      }
+
+      function refreshCreatorStartingXpSelect(preferredXp = null) {
+        const sel = $('creator-starting-xp-input');
+        const hintEl = $('creator-starting-xp-hint');
+        if (!sel) return;
+
+        const desired = preferredXp !== null
+          ? Number(preferredXp) || 0
+          : (parseInt(sel.value, 10) || 0);
+        const maxXp = Math.max(10, Math.min(MAX_EXPLORER_XP, parseInt($('creator-max-xp-input')?.value, 10) || DEFAULT_MAX_XP));
+
+        const list = [];
+        const seen = new Set();
+        $('creator-prog-milestones-list')?.querySelectorAll('.prog-milestone-row').forEach(row => {
+          const xp = Math.max(1, Math.min(maxXp, parseInt(row.querySelector('.prog-ms-xp')?.value, 10) || 0));
+          if (!xp || seen.has(xp)) return;
+          seen.add(xp);
+          list.push({
+            xp,
+            dice: Math.max(1, Math.min(10, parseInt(row.querySelector('.prog-ms-dice')?.value, 10) || 1)),
+            powerBonus: Math.max(0, Math.min(20, parseInt(row.querySelector('.prog-ms-power')?.value, 10) || 0))
+          });
+        });
+        list.sort((a, b) => a.xp - b.xp);
+
+        sel.innerHTML = '<option value="0">Início padrão (0 XP • 1D6)</option>';
+        let maxDice = 1;
+        let powerSum = 0;
+        list.forEach((m, idx) => {
+          if (m.dice > maxDice) maxDice = m.dice;
+          powerSum += m.powerBonus;
+          const opt = document.createElement('option');
+          opt.value = String(m.xp);
+          opt.textContent = `Marco ${idx + 1} (${m.xp} XP • ${maxDice}D6${powerSum > 0 ? ` +${powerSum} Pod.` : ''})`;
+          sel.appendChild(opt);
+        });
+
+        const hasMatch = list.some(m => m.xp === desired);
+        sel.value = hasMatch ? String(desired) : '0';
+
+        if (hintEl) {
+          const chosenXp = parseInt(sel.value, 10) || 0;
+          const tree = getMapAttributeTree();
+          const chosenCount = list.filter(m => m.xp <= chosenXp).length;
+          if (chosenXp > 0 && tree?.enabled) {
+            const perMs = Math.max(1, parseInt(tree.pointsPerMilestone, 10) || 1);
+            const initPts = chosenCount * perMs;
+            hintEl.textContent = `Começa no Marco ${chosenCount} (${chosenXp} XP, sem rolar HP pulado). Árvore ativa: você tem ${initPts} ponto(s) inicial(is) para pré-definir na Árvore.`;
+          } else if (chosenXp > 0) {
+            hintEl.textContent = `O jogador já inicia no Marco ${chosenCount} (${chosenXp} XP) com esses dados e poder, sem rolar HP dos marcos pulados.`;
+          } else {
+            hintEl.textContent = 'O jogador já inicia com o XP, os dados e o poder deste marco (sem rolar HP dos marcos pulados).';
+          }
+        }
+      }
+
+      function applyCreatorProgressionDraft(persistNow = false) {
+        if (isExplorationMode() || isCustomHeroActive()) return false;
+        const rootMap = getRootMap();
+        const exp = getExplorer();
+        if (!rootMap || !exp) return false;
+
+        const prevStartXp = Math.max(0, Number(rootMap.progression?.startingXp) || 0);
+        const prevBase = Number(exp.baseMaxHp) || 20;
+        const wasFullHp = exp.hp >= exp.maxHp;
+        const nextProg = readProgressionEditorFromForm();
+
+        rootMap.progression = nextProg;
+        exp.baseMaxHp = nextProg.startingHp;
+
+        if (exp.xp === prevStartXp || exp.xp < nextProg.startingXp) {
+          exp.xp = nextProg.startingXp;
+        }
+        exp.xp = Math.min(nextProg.maxXp, exp.xp);
+
+        // Marca marcos <= startingXp como já concluídos (sem rolar HP) e limpa marcos pulados antigos se recuou
+        const nextInitClaimed = getInitialClaimedHpMilestones(nextProg);
+        exp.claimedHpMilestones = (exp.claimedHpMilestones || []).filter(
+          m => m <= exp.xp && (m <= nextProg.startingXp || Boolean(exp.hpMilestoneRolls?.[m]))
+        );
+        nextInitClaimed.forEach(m => {
+          if (!exp.claimedHpMilestones.includes(m)) exp.claimedHpMilestones.push(m);
+        });
+        const validHpSet = new Set(nextProg.milestones.filter(m => m.hpType === '1d6' || m.hpType === '2d6').map(m => m.xp));
+        exp.pendingHpMilestones = (exp.pendingHpMilestones || []).filter(
+          m => validHpSet.has(m) && m <= exp.xp && m > nextProg.startingXp && !exp.claimedHpMilestones.includes(m)
+        );
+
+        reconcileStartingAttributeNodes(rootMap, true);
+        reconcileExplorerAttributePoints(exp);
+        recalculateExplorerMaxHp(exp);
+
+        if (prevBase !== nextProg.startingHp && (wasFullHp || exp.xp === nextProg.startingXp)) {
+          exp.hp = exp.maxHp;
+          if (currentMap && exp.mapEntryHp) exp.mapEntryHp[currentMap.id] = exp.hp;
+        }
+
+        if (persistNow) persistCurrentMap();
+        return true;
       }
 
       function populateProgressionEditor(prog) {
@@ -31369,11 +31924,13 @@ body.mode-modern .story-intro-badge {
         const listEl = $('creator-prog-milestones-list');
         listEl.innerHTML = '';
         (prog.milestones || []).forEach(m => addProgressionMilestoneRow(m));
+        refreshCreatorStartingXpSelect(prog.startingXp || 0);
       }
 
       function readProgressionEditorFromForm() {
         const startingHp = Math.max(1, Math.min(1000, parseInt($('creator-starting-hp-input')?.value, 10) || 20));
         const maxXp = Math.max(10, Math.min(MAX_EXPLORER_XP, parseInt($('creator-max-xp-input')?.value, 10) || DEFAULT_MAX_XP));
+        const startingXp = Math.max(0, Math.min(maxXp, parseInt($('creator-starting-xp-input')?.value, 10) || 0));
         const rawMilestones = [];
         $('creator-prog-milestones-list')?.querySelectorAll('.prog-milestone-row').forEach(row => {
           const xp = parseInt(row.querySelector('.prog-ms-xp')?.value, 10);
@@ -31389,7 +31946,7 @@ body.mode-modern .story-intro-badge {
           });
         });
         const profilesEnabled = Boolean($('creator-profiles-enabled-input')?.checked);
-        return normalizeProgressionObject({ startingHp, maxXp, profilesEnabled, milestones: rawMilestones }, startingHp);
+        return normalizeProgressionObject({ startingHp, startingXp, maxXp, profilesEnabled, milestones: rawMilestones }, startingHp);
       }
       function renderExplorerDiceColorPicker(selectedId = 'default') {
         const container = $('explorer-dice-color-picker');
@@ -31490,6 +32047,8 @@ body.mode-modern .story-intro-badge {
 
         tempExplorerImageData = exp.image || '';
         tempExplorerImageIsPng = Boolean(tempExplorerImageData && isPngTokenImage(tempExplorerImageData, exp.imageIsPng));
+        tempExplorerDialogueImageData = exp.dialogueImage || '';
+        tempExplorerDialogueImageIsPng = Boolean(tempExplorerDialogueImageData && isPngTokenImage(tempExplorerDialogueImageData, exp.dialogueImageIsPng));
         tempExplorerDiceColor = DICE_COLOR_OPTIONS.some(c => c.id === exp.diceColor) ? exp.diceColor : 'default';
         renderExplorerDiceColorPicker(tempExplorerDiceColor);
 
@@ -31525,7 +32084,10 @@ body.mode-modern .story-intro-badge {
           $('explorer-preset-ready-input').checked = Boolean(exp.presetReady);
         }
         renderExplorerAvatarInModal(tempExplorerImageData);
+        if ($('explorer-dlg-img-input')) $('explorer-dlg-img-input').value = '';
+        renderExplorerDialogueImageInModal(tempExplorerDialogueImageData, isCustomHero);
         $('btn-explorer-upload-img')?.classList.toggle('hidden', isCustomHero);
+        $('btn-explorer-upload-dlg-img')?.classList.toggle('hidden', isCustomHero);
         if (isCustomHero) $('btn-explorer-remove-img')?.classList.add('hidden');
 
         renderExplorerCustomHeroBanner(heroCtx);
@@ -31569,9 +32131,11 @@ body.mode-modern .story-intro-badge {
 
         const onboardNote = document.querySelector('.explorer-onboarding-combat-note');
         if (onboardNote) {
+          const startDice = getExplorerDiceCount(prog.startingXp || 0, prog);
+          const startXpTxt = prog.startingXp > 0 ? ` (${prog.startingXp} XP iniciais)` : '';
           onboardNote.innerHTML = prog.milestones.length
-            ? `<strong>Dica de combate:</strong> você começa com <strong>${prog.startingHp} HP</strong> e <strong>1D6</strong>. Ganhe XP (até ${prog.maxXp} XP) para desbloquear novos dados, poder e HP nos ${prog.milestones.length} marco(s) configurados.`
-            : `<strong>Dica de combate:</strong> você começa com <strong>${prog.startingHp} HP</strong> e <strong>1D6</strong>.`;
+            ? `<strong>Dica de combate:</strong> você começa com <strong>${prog.startingHp} HP</strong> e <strong>${startDice}D6</strong>${startXpTxt}. Ganhe XP (até ${prog.maxXp} XP) para desbloquear novos dados, poder e HP nos marcos configurados.`
+            : `<strong>Dica de combate:</strong> você começa com <strong>${prog.startingHp} HP</strong> e <strong>${startDice}D6</strong>${startXpTxt}.`;
         }
 
         renderExplorerAttributeTreeCard();
@@ -34246,7 +34810,7 @@ body.mode-modern .story-intro-badge {
 
         vp.addEventListener('pointerdown', (e) => {
           hidePinHoverPopup();
-          if (e.target.closest('#pin-card') || e.target.closest('#story-book-dock') || e.target.closest('.zoom-controls') || e.target.closest('#btn-sidebar-edge-tab')) return;
+          if (e.target.closest('#pin-card') || e.target.closest('#story-book-dock') || e.target.closest('.zoom-controls') || e.target.closest('#btn-sidebar-edge-tab') || e.target.closest('#btn-topbar-edge-tab')) return;
           if (e.pointerType === 'mouse' && e.button !== 0) return;
 
           if (isAddingPin && e.button === 0) {
@@ -34480,13 +35044,85 @@ body.mode-modern .story-intro-badge {
         });
       }
 
-      function setSidebarCollapsed(collapsed) {
+            function setSidebarCollapsed(collapsed) {
         const sidebar = $('editor-sidebar');
         if (!sidebar) return;
         const isCollapsed = Boolean(collapsed);
         sidebar.classList.toggle('collapsed', isCollapsed);
         $('btn-sidebar-edge-tab')?.classList.toggle('hidden', !isCollapsed);
         $('btn-toggle-sidebar')?.classList.toggle('btn-active', !isCollapsed);
+      }
+
+      function updateTopbarScrollButtons() {
+        const shell = $('editor-topbar-shell');
+        const bar = $('editor-topbar');
+        const leftBtn = $('btn-topbar-scroll-left');
+        const rightBtn = $('btn-topbar-scroll-right');
+        if (!bar || !leftBtn || !rightBtn) return;
+
+        if (shell?.classList.contains('collapsed') || $('view-editor')?.classList.contains('hidden')) {
+          leftBtn.classList.add('hidden');
+          rightBtn.classList.add('hidden');
+          return;
+        }
+
+        const maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+        const hasOverflow = maxScroll > 4;
+        leftBtn.classList.toggle('hidden', !hasOverflow || bar.scrollLeft <= 4);
+        rightBtn.classList.toggle('hidden', !hasOverflow || bar.scrollLeft >= maxScroll - 4);
+      }
+
+      function setTopbarCollapsed(collapsed) {
+        const shell = $('editor-topbar-shell');
+        if (!shell) return;
+        const isCollapsed = Boolean(collapsed);
+        shell.classList.toggle('collapsed', isCollapsed);
+        $('view-editor')?.classList.toggle('topbar-collapsed', isCollapsed);
+        $('btn-topbar-edge-tab')?.classList.toggle('hidden', !isCollapsed);
+        if (!isCollapsed) {
+          requestAnimationFrame(updateTopbarScrollButtons);
+        } else {
+          $('btn-topbar-scroll-left')?.classList.add('hidden');
+          $('btn-topbar-scroll-right')?.classList.add('hidden');
+        }
+      }
+
+      function setupTopbarNavigation() {
+        const bar = $('editor-topbar');
+        const leftBtn = $('btn-topbar-scroll-left');
+        const rightBtn = $('btn-topbar-scroll-right');
+        if (!bar) return;
+
+        const scrollByStep = (dir) => {
+          const step = Math.max(180, Math.round(bar.clientWidth * 0.48));
+          bar.scrollBy({ left: dir * step, behavior: 'smooth' });
+        };
+
+        leftBtn?.addEventListener('click', () => scrollByStep(-1));
+        rightBtn?.addEventListener('click', () => scrollByStep(1));
+
+        bar.addEventListener('scroll', updateTopbarScrollButtons, { passive: true });
+        bar.addEventListener('wheel', (e) => {
+          if (bar.scrollWidth <= bar.clientWidth + 4) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            bar.scrollLeft += e.deltaY;
+            updateTopbarScrollButtons();
+          }
+        }, { passive: false });
+
+        $('btn-collapse-topbar')?.addEventListener('click', () => setTopbarCollapsed(true));
+        $('btn-topbar-edge-tab')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setTopbarCollapsed(false);
+        });
+
+        window.addEventListener('resize', updateTopbarScrollButtons);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(updateTopbarScrollButtons);
+          ro.observe(bar);
+          bar.querySelectorAll('.topbar-left, .topbar-center, .topbar-right').forEach(el => ro.observe(el));
+        }
       }
 
       function setupUIEvents() {
@@ -34512,30 +35148,129 @@ body.mode-modern .story-intro-badge {
           $('input-json-file').value = '';
           $('input-json-file').click();
         });
-        const openTutorialModal = (tabKey = 'app') => {
+                let activeTutorialTab = 'inicio';
+        const normalizeTutSearch = (str = '') => String(str)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+
+        const renderTutorialView = () => {
+          const searchInput = $('tutorial-search-input');
+          const clearBtn = $('btn-tutorial-search-clear');
+          const statusEl = $('tutorial-search-status');
+          const emptyEl = $('tutorial-search-empty');
+          const tabsBar = $('tutorial-tabs-bar');
+          const rawQuery = (searchInput?.value || '').trim();
+          const tokens = normalizeTutSearch(rawQuery).split(/\s+/).filter(Boolean);
+          const isSearching = tokens.length > 0;
+
+          clearBtn?.classList.toggle('hidden', !isSearching);
+          tabsBar?.classList.toggle('is-searching', isSearching);
+
           document.querySelectorAll('#modal-tutorial [data-tut-tab]').forEach(btn => {
-            const active = btn.dataset.tutTab === tabKey;
+            const active = !isSearching && btn.dataset.tutTab === activeTutorialTab;
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-selected', String(active));
           });
+
+          let totalMatches = 0;
           document.querySelectorAll('#modal-tutorial [data-tut-pane]').forEach(pane => {
-            pane.classList.toggle('hidden', pane.dataset.tutPane !== tabKey);
+            const banner = pane.querySelector('.tutorial-pane-banner');
+            const cards = Array.from(pane.querySelectorAll('.tutorial-card'));
+
+            if (!isSearching) {
+              banner?.classList.add('hidden');
+              cards.forEach(card => {
+                card.classList.remove('hidden');
+                card.querySelectorAll('.tutorial-list li').forEach(li => li.classList.remove('hidden'));
+              });
+              pane.classList.toggle('hidden', pane.dataset.tutPane !== activeTutorialTab);
+              return;
+            }
+
+            let paneHits = 0;
+            const paneNorm = normalizeTutSearch(pane.dataset.tutLabel || '');
+            cards.forEach(card => {
+              const headNorm = normalizeTutSearch(card.querySelector('.tutorial-card-head')?.textContent || '');
+              const cardHeaderMatches = tokens.every(tk => headNorm.includes(tk) || paneNorm.includes(tk));
+              const items = Array.from(card.querySelectorAll('.tutorial-list li'));
+              let cardHits = 0;
+
+              items.forEach(li => {
+                const combined = `${paneNorm} ${headNorm} ${normalizeTutSearch(li.textContent || '')}`;
+                const matched = cardHeaderMatches || tokens.every(tk => combined.includes(tk));
+                li.classList.toggle('hidden', !matched);
+                if (matched) cardHits += 1;
+              });
+
+              card.classList.toggle('hidden', cardHits === 0);
+              paneHits += cardHits;
+            });
+
+            banner?.classList.toggle('hidden', paneHits === 0);
+            pane.classList.toggle('hidden', paneHits === 0);
+            totalMatches += paneHits;
           });
+
+          if (isSearching) {
+            if (statusEl) {
+              statusEl.textContent = totalMatches > 0
+                ? `${totalMatches} tópico(s) encontrado(s) em todas as abas`
+                : 'Nenhum resultado encontrado';
+              statusEl.classList.remove('hidden');
+            }
+            emptyEl?.classList.toggle('hidden', totalMatches > 0);
+          } else {
+            statusEl?.classList.add('hidden');
+            emptyEl?.classList.add('hidden');
+          }
+        };
+
+        const openTutorialModal = (tabKey = 'inicio') => {
+          activeTutorialTab = tabKey || 'inicio';
+          if ($('tutorial-search-input')) $('tutorial-search-input').value = '';
+          renderTutorialView();
+          const activeBtn = document.querySelector(`#modal-tutorial [data-tut-tab="${escapeCssAttr(activeTutorialTab)}"]`);
+          activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
           const body = $('tutorial-scroll-body');
           if (body) body.scrollTop = 0;
           $('modal-tutorial')?.classList.remove('hidden');
         };
         const closeTutorialModal = () => $('modal-tutorial')?.classList.add('hidden');
 
-        $('btn-home-tutorial')?.addEventListener('click', () => openTutorialModal('app'));
-        $('btn-editor-tutorial')?.addEventListener('click', () => openTutorialModal('pin'));
+        $('btn-home-tutorial')?.addEventListener('click', () => openTutorialModal('inicio'));
+        $('btn-editor-tutorial')?.addEventListener('click', () => openTutorialModal('pins'));
         $('btn-close-tutorial-x')?.addEventListener('click', closeTutorialModal);
         $('btn-close-tutorial-done')?.addEventListener('click', closeTutorialModal);
         $('modal-tutorial')?.addEventListener('click', (e) => {
           if (e.target === $('modal-tutorial')) closeTutorialModal();
         });
         document.querySelectorAll('#modal-tutorial [data-tut-tab]').forEach(btn => {
-          btn.addEventListener('click', () => openTutorialModal(btn.dataset.tutTab));
+          btn.addEventListener('click', () => {
+            activeTutorialTab = btn.dataset.tutTab || 'inicio';
+            if ($('tutorial-search-input')) $('tutorial-search-input').value = '';
+            renderTutorialView();
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            const body = $('tutorial-scroll-body');
+            if (body) body.scrollTop = 0;
+          });
+        });
+        let tutSearchTimer = null;
+        $('tutorial-search-input')?.addEventListener('input', () => {
+          clearTimeout(tutSearchTimer);
+          tutSearchTimer = setTimeout(() => {
+            renderTutorialView();
+            const body = $('tutorial-scroll-body');
+            if (body) body.scrollTop = 0;
+          }, 140);
+        });
+        $('btn-tutorial-search-clear')?.addEventListener('click', () => {
+          const inp = $('tutorial-search-input');
+          if (inp) {
+            inp.value = '';
+            inp.focus();
+          }
+          renderTutorialView();
         });
         $('btn-home-export-all').addEventListener('click', exportFullAppJson);
         $('btn-home-import-all').addEventListener('click', () => {
@@ -34566,6 +35301,7 @@ body.mode-modern .story-intro-badge {
           e.stopPropagation();
           setSidebarCollapsed(false);
         });
+        setupTopbarNavigation();
         $('editor-map-title').addEventListener('click', () => {
           if (isExplorationMode()) {
             const root = getRootMap();
@@ -34716,12 +35452,20 @@ body.mode-modern .story-intro-badge {
         $('btn-open-items-catalog').addEventListener('click', () => toggleItemsCatalogPopup());
         $('btn-close-items-catalog-x').addEventListener('click', () => toggleItemsCatalogPopup(false));
         $('btn-new-item').addEventListener('click', () => openItemModal(null));
-        $('item-search').addEventListener('input', renderItemCatalog);
+        let itemSearchTimer = null;
+        $('item-search').addEventListener('input', () => {
+          clearTimeout(itemSearchTimer);
+          itemSearchTimer = setTimeout(renderItemCatalog, 140);
+        });
         $('item-type-filter').addEventListener('change', renderItemCatalog);
 
         $('btn-open-pin-templates')?.addEventListener('click', () => togglePinTemplatesPopup());
         $('btn-close-pin-templates-x')?.addEventListener('click', () => togglePinTemplatesPopup(false));
-        $('pin-tpl-search')?.addEventListener('input', renderPinTemplatesCatalog);
+        let pinTplSearchTimer = null;
+        $('pin-tpl-search')?.addEventListener('input', () => {
+          clearTimeout(pinTplSearchTimer);
+          pinTplSearchTimer = setTimeout(renderPinTemplatesCatalog, 140);
+        });
         $('pin-tpl-category-filter')?.addEventListener('change', renderPinTemplatesCatalog);
 
         // Modal Personalizar/Criar Item
@@ -35093,10 +35837,13 @@ body.mode-modern .story-intro-badge {
               return;
             }
           }
-        nextUploadSeq('explorer-img');
+          nextUploadSeq('explorer-img');
+          nextUploadSeq('explorer-dlg-img');
           $('modal-explorer').classList.add('hidden');
           tempExplorerImageData = '';
           tempExplorerImageIsPng = false;
+          tempExplorerDialogueImageData = '';
+          tempExplorerDialogueImageIsPng = false;
         };
         $('btn-cancel-explorer').addEventListener('click', closeExplorerModal);
         $('btn-close-explorer-x').addEventListener('click', closeExplorerModal);
@@ -35130,6 +35877,37 @@ body.mode-modern .story-intro-badge {
           tempExplorerImageIsPng = false;
           $('explorer-img-info').textContent = '';
           renderExplorerAvatarInModal('');
+        });
+
+        $('btn-explorer-upload-dlg-img')?.addEventListener('click', () => {
+          $('explorer-dlg-img-input').value = '';
+          $('explorer-dlg-img-input').click();
+        });
+
+        $('explorer-dlg-img-input')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const seq = nextUploadSeq('explorer-dlg-img');
+          try {
+            $('explorer-img-info').textContent = 'Comprimindo imagem de conversa...';
+            const res = await compressImageFile(file, { maxDimension: 768, quality: 0.84 });
+            if (seq !== uploadSeqMap['explorer-dlg-img'] || $('modal-explorer').classList.contains('hidden')) return;
+            tempExplorerDialogueImageData = res.dataUrl;
+            tempExplorerDialogueImageIsPng = Boolean(res.isPng);
+            renderExplorerDialogueImageInModal(tempExplorerDialogueImageData, false);
+            $('explorer-img-info').textContent = `Img. Conversa (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Token PNG!' : ''}`;
+          } catch (err) {
+            if (seq === uploadSeqMap['explorer-dlg-img']) $('explorer-img-info').textContent = '';
+            showToast(err.message, 'error');
+          }
+        });
+
+        $('btn-explorer-remove-dlg-img')?.addEventListener('click', () => {
+          nextUploadSeq('explorer-dlg-img');
+          tempExplorerDialogueImageData = '';
+          tempExplorerDialogueImageIsPng = false;
+          $('explorer-img-info').textContent = '';
+          renderExplorerDialogueImageInModal('', false);
         });
 
         $('btn-test-explorer-dice')?.addEventListener('click', () => {
@@ -35186,6 +35964,31 @@ body.mode-modern .story-intro-badge {
             e.preventDefault();
             dropGoldFromExplorerToMap($('explorer-drop-gold-amount').value);
           }
+        });
+
+        $('btn-explorer-auto-hp')?.addEventListener('click', async () => {
+          if (isExplorationMode()) return;
+          const exp = getExplorer();
+          if (!exp) return;
+
+          if (isCustomHeroActive()) {
+            const heroCtx = getActiveHeroContext();
+            if (heroCtx?.hp) exp.baseMaxHp = Math.max(1, Math.min(500, parseInt(heroCtx.hp, 10) || 20));
+          } else {
+            exp.baseMaxHp = getMapStartingHp();
+          }
+
+          recalculateExplorerMaxHp(exp);
+          exp.hp = exp.maxHp;
+          if (currentMap?.id) {
+            if (!exp.mapEntryHp || typeof exp.mapEntryHp !== 'object') exp.mapEntryHp = {};
+            exp.mapEntryHp[currentMap.id] = exp.hp;
+          }
+
+          await persistExplorerProgress();
+          renderExplorerHpCard();
+          renderPins();
+          showToast(`Vida atualizada para o máximo definido (${exp.hp}/${exp.maxHp} HP)!`, 'success');
         });
 
         $('btn-explorer-pending-hp-roll').addEventListener('click', openPendingHpLevelUpModal);
@@ -35266,6 +36069,13 @@ body.mode-modern .story-intro-badge {
           );
         });
         $('btn-add-prog-milestone')?.addEventListener('click', () => addProgressionMilestoneRow());
+        $('creator-max-xp-input')?.addEventListener('input', () => refreshCreatorStartingXpSelect());
+        $('creator-starting-xp-input')?.addEventListener('change', () => {
+          applyCreatorProgressionDraft(false);
+          refreshCreatorStartingXpSelect();
+          updateExplorerHud();
+          renderExplorerAttributeTreeCard();
+        });
         $('creator-profiles-enabled-input')?.addEventListener('change', () => renderExplorerProfilePicker());
         $('explorer-name-input').addEventListener('input', () => updateExplorerOnboardingGuide());
         $('explorer-visible-input').addEventListener('change', () => updateExplorerOnboardingGuide());
@@ -35312,14 +36122,19 @@ body.mode-modern .story-intro-badge {
             return;
           }
 
-          const rootMapForRollback = getRootMap();
+                    const rootMapForRollback = getRootMap();
           const prevProg = rootMapForRollback?.progression
             ? deepCloneData(rootMapForRollback.progression)
+            : null;
+          const prevAttrTree = rootMapForRollback?.attributeTree
+            ? deepCloneData(rootMapForRollback.attributeTree)
             : null;
           const prevExpState = {
             name: exp.name,
             image: exp.image,
             imageIsPng: exp.imageIsPng,
+            dialogueImage: exp.dialogueImage,
+            dialogueImageIsPng: exp.dialogueImageIsPng,
             diceColor: exp.diceColor,
             profile: exp.profile,
             visibleOnMap: exp.visibleOnMap,
@@ -35329,6 +36144,7 @@ body.mode-modern .story-intro-badge {
             hp: exp.hp,
             maxHp: exp.maxHp,
             xp: exp.xp,
+            claimedHpMilestones: Array.isArray(exp.claimedHpMilestones) ? [...exp.claimedHpMilestones] : [],
             pendingHpMilestones: Array.isArray(exp.pendingHpMilestones) ? [...exp.pendingHpMilestones] : [],
             unlockedAttributeIds: Array.isArray(exp.unlockedAttributeIds) ? [...exp.unlockedAttributeIds] : [],
             mapEntryHp: exp.mapEntryHp ? deepCloneData(exp.mapEntryHp) : {}
@@ -35337,6 +36153,8 @@ body.mode-modern .story-intro-badge {
           exp.name = typedName || (isModernMode() ? 'Protagonista' : 'Explorador');
           exp.image = tempExplorerImageData;
           exp.imageIsPng = tempExplorerImageData ? tempExplorerImageIsPng : false;
+          exp.dialogueImage = tempExplorerDialogueImageData;
+          exp.dialogueImageIsPng = tempExplorerDialogueImageData ? tempExplorerDialogueImageIsPng : false;
           exp.diceColor = tempExplorerDiceColor || 'default';
           if (isExplorationMode()) {
             if (needsProfileChoice) exp.profile = tempExplorerProfile;
@@ -35351,21 +36169,7 @@ body.mode-modern .story-intro-badge {
               exp.presetReady = $('explorer-preset-ready-input').checked;
             }
             if (rootMap) {
-              const nextProg = readProgressionEditorFromForm();
-              const prevBase = Number(exp.baseMaxHp) || 20;
-              const wasFullHp = exp.hp >= exp.maxHp;
-              rootMap.progression = nextProg;
-              exp.baseMaxHp = nextProg.startingHp;
-              exp.xp = Math.min(nextProg.maxXp, exp.xp);
-              recalculateExplorerMaxHp(exp);
-              if (prevBase !== nextProg.startingHp && (wasFullHp || exp.xp === 0)) {
-                exp.hp = exp.maxHp;
-                if (currentMap && exp.mapEntryHp) exp.mapEntryHp[currentMap.id] = exp.hp;
-              }
-              const validHpSet = new Set(nextProg.milestones.filter(m => m.hpType === '1d6' || m.hpType === '2d6').map(m => m.xp));
-              exp.pendingHpMilestones = (exp.pendingHpMilestones || []).filter(m => validHpSet.has(m) && m <= exp.xp && !exp.claimedHpMilestones.includes(m));
-              reconcileExplorerAttributePoints(exp);
-              recalculateExplorerMaxHp(exp);
+              applyCreatorProgressionDraft(false);
               renderExplorerAttributeTreeCard();
             }
           }
@@ -35377,6 +36181,9 @@ body.mode-modern .story-intro-badge {
             Object.assign(exp, prevExpState);
             if (rootMapForRollback && prevProg) {
               rootMapForRollback.progression = prevProg;
+            }
+            if (rootMapForRollback && prevAttrTree) {
+              rootMapForRollback.attributeTree = prevAttrTree;
             }
             recalculateExplorerMaxHp(exp);
             exp.hp = prevExpState.hp;
@@ -35533,6 +36340,7 @@ body.mode-modern .story-intro-badge {
           nextUploadSeq('map-cover');
           nextUploadSeq('map-intro-img');
           nextUploadSeq('map-hero-img');
+          nextUploadSeq('map-hero-dlg-img');
           $('modal-map').classList.add('hidden');
           tempMapImageData = '';
           $('map-img-preview').removeAttribute('src');
@@ -35542,9 +36350,12 @@ body.mode-modern .story-intro-badge {
           if (storyEditorTarget === 'intro') closeStoryEditorModal(true);
           tempMapHeroImageData = '';
           tempMapHeroImageIsPng = false;
+          tempMapHeroDialogueImageData = '';
+          tempMapHeroDialogueImageIsPng = false;
           $('map-cover-preview')?.removeAttribute('src');
           $('map-intro-img-preview')?.removeAttribute('src');
           $('map-hero-img-preview')?.removeAttribute('src');
+          $('map-hero-dlg-img-preview')?.removeAttribute('src');
         };
         $('btn-cancel-map').addEventListener('click', closeMapModal);
         $('btn-close-map-x').addEventListener('click', closeMapModal);
@@ -35729,9 +36540,15 @@ body.mode-modern .story-intro-badge {
           nextUploadSeq('pin-img');
           nextUploadSeq('submap-img');
           nextUploadSeq('story-img');
+          nextUploadSeq('pin-dlg-img');
           $('modal-pin').classList.add('hidden');
+          tempPinDialogueImageData = '';
+          tempPinDialogueImageIsPng = false;
+          $('pin-dialogue-img-preview')?.removeAttribute('src');
           tempPinImageData = '';
           tempPinImageIsPng = false;
+          tempPinImageFlipX = false;
+          syncPinImageFlipUI();
           tempSubmapImageData = '';
           tempStoryImageData = '';
           tempStoryStyle = createDefaultStoryStyle();
@@ -35843,7 +36660,7 @@ body.mode-modern .story-intro-badge {
           btn.classList.toggle('is-open', willOpen);
           btn.setAttribute('aria-expanded', String(willOpen));
         });
-        $('pin-img-input').addEventListener('change', async (e) => {
+                $('pin-img-input').addEventListener('change', async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           const seq = nextUploadSeq('pin-img');
@@ -35853,6 +36670,8 @@ body.mode-modern .story-intro-badge {
             if (seq !== uploadSeqMap['pin-img'] || $('modal-pin').classList.contains('hidden')) return;
             tempPinImageData = res.dataUrl;
             tempPinImageIsPng = Boolean(res.isPng);
+            tempPinImageFlipX = false;
+            syncPinImageFlipUI();
             $('pin-img-preview').src = res.dataUrl;
             $('pin-img-preview-wrap').classList.remove('hidden');
             $('pin-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)} (-${res.savedPct}%)${res.isPng ? ' • Modo Token PNG ativo!' : ''}`;
@@ -35862,10 +36681,18 @@ body.mode-modern .story-intro-badge {
           }
         });
 
+        $('btn-flip-pin-img')?.addEventListener('click', () => {
+          if (!tempPinImageData) return;
+          tempPinImageFlipX = !tempPinImageFlipX;
+          syncPinImageFlipUI();
+        });
+
         $('btn-remove-pin-img').addEventListener('click', () => {
           nextUploadSeq('pin-img');
           tempPinImageData = '';
           tempPinImageIsPng = false;
+          tempPinImageFlipX = false;
+          syncPinImageFlipUI();
           $('pin-img-input').value = '';
           $('pin-img-preview-wrap').classList.add('hidden');
           $('pin-img-info').textContent = '';
@@ -36055,6 +36882,34 @@ body.mode-modern .story-intro-badge {
 
         $('btn-add-dialogue-node').addEventListener('click', () => addDialogueNodeEditorCard());
 
+        $('pin-dialogue-img-input')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const seq = nextUploadSeq('pin-dlg-img');
+          try {
+            $('pin-dialogue-img-info').textContent = 'Comprimindo imagem de conversa...';
+            const res = await compressImageFile(file, { maxDimension: 768, quality: 0.84 });
+            if (seq !== uploadSeqMap['pin-dlg-img'] || $('modal-pin').classList.contains('hidden')) return;
+            tempPinDialogueImageData = res.dataUrl;
+            tempPinDialogueImageIsPng = Boolean(res.isPng);
+            $('pin-dialogue-img-preview').src = res.dataUrl;
+            $('pin-dialogue-img-preview-wrap')?.classList.remove('hidden');
+            $('pin-dialogue-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)} (-${res.savedPct}%)${res.isPng ? ' • Token PNG' : ''}`;
+          } catch (err) {
+            if (seq === uploadSeqMap['pin-dlg-img']) $('pin-dialogue-img-info').textContent = '';
+            showToast(err.message, 'error');
+          }
+        });
+
+        $('btn-remove-pin-dialogue-img')?.addEventListener('click', () => {
+          nextUploadSeq('pin-dlg-img');
+          tempPinDialogueImageData = '';
+          tempPinDialogueImageIsPng = false;
+          if ($('pin-dialogue-img-input')) $('pin-dialogue-img-input').value = '';
+          $('pin-dialogue-img-preview-wrap')?.classList.add('hidden');
+          if ($('pin-dialogue-img-info')) $('pin-dialogue-img-info').textContent = '';
+        });
+
         // Arraste direto do Ouro da Ficha do Explorador
         attachFloatingDragSource($('explorer-gold-display'), () => {
           const exp = getExplorer();
@@ -36121,6 +36976,7 @@ body.mode-modern .story-intro-badge {
             description: $('pin-desc-input').value.trim(),
             image: tempPinImageData,
             imageIsPng: tempPinImageData ? tempPinImageIsPng : false,
+            imageFlipX: Boolean(tempPinImageData && tempPinImageFlipX),
             visible: $('pin-visible-input').checked
           };
 
@@ -36401,6 +37257,8 @@ body.mode-modern .story-intro-badge {
           }
           payload.dialogueEnabled = dialogueEnabled;
           payload.dialogueAutoOpen = dialogueEnabled ? dialogueAutoOpen : true;
+          payload.dialogueImage = dialogueEnabled ? tempPinDialogueImageData : '';
+          payload.dialogueImageIsPng = Boolean(dialogueEnabled && tempPinDialogueImageData && tempPinDialogueImageIsPng);
           payload.dialogueNodes = dialogueNodes;
           payload.dialogueAfterWin = dialogueAfterWin;
           payload.dialogueAfterLoss = dialogueAfterLoss;
@@ -36459,11 +37317,35 @@ body.mode-modern .story-intro-badge {
           const completeSourcePinId = $('pin-complete-source-input')?.value || '';
           const completeSourceCondition = $('pin-complete-source-cond-input')?.value || 'interact';
 
-          if (completeEnabled && completeTrigger === 'other_pin' && !completeSourcePinId) {
+                    if (completeEnabled && completeTrigger === 'other_pin' && !completeSourcePinId) {
             switchPinModalTab('funcoes');
             showToast('Escolha qual Pin (Pin X) faz este pin ficar Completo.', 'warning');
             $('pin-complete-source-input')?.focus();
             return;
+          }
+          const storyCondChecks = [
+            { active: lootEnabled && lootUnlockMode === 'other_pin' && lootUnlockCondition === 'story_collected', srcId: lootUnlockSourcePinId, tab: 'funcoes', focusId: 'pin-loot-unlock-source-input', label: 'Itens (Loot)' },
+            { active: shopEnabled && shopUnlockMode === 'other_pin' && shopUnlockCondition === 'story_collected', srcId: shopUnlockSourcePinId, tab: 'funcoes', focusId: 'pin-shop-unlock-source-input', label: 'Loja' },
+            { active: allyEnabled && allyUnlockMode === 'other_pin' && allyUnlockCondition === 'story_collected', srcId: allyUnlockSourcePinId, tab: 'funcoes', focusId: 'pin-ally-unlock-source-input', label: 'Aliado' },
+            { active: completeEnabled && completeTrigger === 'other_pin' && completeSourceCondition === 'story_collected', srcId: completeSourcePinId, tab: 'funcoes', focusId: 'pin-complete-source-input', label: 'Completo' }
+          ];
+          for (const chk of storyCondChecks) {
+            if (chk.active && !findPinByIdInTree(chk.srcId)?.storyEnabled) {
+              switchPinModalTab(chk.tab);
+              showToast(`Em "${chk.label}", escolha um Pin X marcado como [Livro] (com História ativada).`, 'warning');
+              $(chk.focusId)?.focus();
+              return;
+            }
+          }
+          if (dialogueEnabled) {
+            for (const ext of dialogueExtraTrees) {
+              if (ext.conditionType === 'other_pin' && ext.sourceCondition === 'story_collected' && !findPinByIdInTree(ext.sourcePinId)?.storyEnabled) {
+                switchPinModalTab('dialogo');
+                switchDialogueEditorTab(`extra:${ext.id}`, false);
+                showToast(`Na conversa "${ext.title}", escolha um Pin X marcado como [Livro] (com História ativada).`, 'warning');
+                return;
+              }
+            }
           }
 
           payload.completeEnabled = completeEnabled;
@@ -39895,7 +40777,7 @@ if (kind === 'subBoom') {
       let lastAttrDragEndAt = 0;
       let attrTextSaveTimer = null;
 
-      function createDefaultAttributeTree(presetKey = 'pyramid', defaultShape = 'hexagon') {
+            function createDefaultAttributeTree(presetKey = 'pyramid', defaultShape = 'hexagon') {
         const preset = ATTR_PRESETS[presetKey] || ATTR_PRESETS.pyramid;
         const shape = ATTR_SHAPES[defaultShape] ? defaultShape : 'hexagon';
         const nodes = preset.coords.map(([x, y], idx) => {
@@ -39928,7 +40810,8 @@ if (kind === 'subBoom') {
           pointsPerMilestone: 1,
           defaultShape: shape,
           nodes,
-          connections
+          connections,
+          startingNodeIds: []
         };
       }
 
@@ -39991,15 +40874,20 @@ if (kind === 'subBoom') {
               })
           : def.connections;
 
+        const startingNodeIds = Array.isArray(raw.startingNodeIds)
+          ? Array.from(new Set(raw.startingNodeIds.map(String).filter(id => validIds.has(id))))
+          : [];
+
         return {
           enabled: Boolean(raw.enabled),
           title: String(raw.title || 'Árvore de Atributos').trim() || 'Árvore de Atributos',
           backgroundImage: bgImg,
-         bgDim: Math.max(0, Math.min(80, Number.isFinite(parseInt(raw.bgDim, 10)) ? parseInt(raw.bgDim, 10) : 35)),
+          bgDim: Math.max(0, Math.min(80, Number.isFinite(parseInt(raw.bgDim, 10)) ? parseInt(raw.bgDim, 10) : 35)),
           pointsPerMilestone: Math.max(1, Math.min(3, parseInt(raw.pointsPerMilestone, 10) || 1)),
           defaultShape,
           nodes,
-          connections
+          connections,
+          startingNodeIds
         };
       }
 
@@ -40024,30 +40912,122 @@ if (kind === 'subBoom') {
         return cfg.desc(node.effectValue, node.effectElement);
       }
 
+            function pruneDisconnectedStartingNodes(tree) {
+        if (!tree || !Array.isArray(tree.startingNodeIds) || !tree.startingNodeIds.length) return [];
+        const byId = new Map((tree.nodes || []).map(n => [n.id, n]));
+        const valid = [];
+        let changed = true;
+        while (changed) {
+          changed = false;
+          tree.startingNodeIds.forEach(id => {
+            if (valid.includes(id)) return;
+            const n = byId.get(id);
+            if (!n) return;
+            if (isAttributeNodeReachable(n, tree, { unlockedAttributeIds: valid })) {
+              valid.push(id);
+              changed = true;
+            }
+          });
+        }
+        const removed = tree.startingNodeIds.filter(id => !valid.includes(id));
+        tree.startingNodeIds = valid;
+        return removed;
+      }
+
+      function reconcileStartingAttributeNodes(rootOverride = null, syncExplorer = true) {
+        const root = rootOverride || getRootMap();
+        if (!root) return false;
+        const tree = getMapAttributeTree(root);
+        const prog = getMapProgression(root);
+        if (!tree || !prog) return false;
+
+        const startXp = Math.max(0, Number(prog.startingXp) || 0);
+        const initMs = (prog.milestones || []).filter(m => m.xp <= startXp).length;
+        const perMs = Math.max(1, Math.min(3, parseInt(tree.pointsPerMilestone, 10) || 1));
+        const budget = initMs * perMs;
+
+        const byId = new Map((tree.nodes || []).map(n => [n.id, n]));
+        const prevIds = Array.isArray(tree.startingNodeIds) ? [...tree.startingNodeIds] : [];
+        tree.startingNodeIds = prevIds.filter(id => byId.has(id));
+        pruneDisconnectedStartingNodes(tree);
+
+        const kept = [];
+        let used = 0;
+        tree.startingNodeIds.forEach(id => {
+          const n = byId.get(id);
+          if (!n || kept.includes(id)) return;
+          const c = Math.max(1, parseInt(n.cost, 10) || 1);
+          if (used + c <= budget) {
+            kept.push(id);
+            used += c;
+          }
+        });
+        tree.startingNodeIds = kept;
+        pruneDisconnectedStartingNodes(tree);
+
+        const finalIds = tree.startingNodeIds;
+        const changed = finalIds.length !== prevIds.length || finalIds.some((id, i) => id !== prevIds[i]);
+
+        if (syncExplorer && root.explorer && !root.readOnly) {
+          const removedIds = prevIds.filter(id => !finalIds.includes(id));
+          const curUnlocked = Array.isArray(root.explorer.unlockedAttributeIds)
+            ? root.explorer.unlockedAttributeIds.filter(id => byId.has(id) && !removedIds.includes(id))
+            : [];
+          finalIds.forEach(id => {
+            if (!curUnlocked.includes(id)) curUnlocked.push(id);
+          });
+          root.explorer.unlockedAttributeIds = curUnlocked;
+          recalculateExplorerMaxHp(root.explorer, { itemsList: root.items, attrTree: tree });
+        }
+        return changed;
+      }
+
       function getExplorerAttributePointsInfo(expOverride = null, mapOverride = null) {
         const exp = expOverride || getExplorer();
         const prog = getMapProgression(mapOverride);
         const tree = getMapAttributeTree(mapOverride);
-        const xp = Math.max(0, Number(exp?.xp) || 0);
+        const startXp = Math.max(0, Number(prog.startingXp) || 0);
+        const xp = Math.max(startXp, Number(exp?.xp) || 0);
+        const initialMilestones = (prog.milestones || []).filter(m => m.xp <= startXp).length;
         const reachedMilestones = (prog.milestones || []).filter(m => xp >= m.xp).length;
+        const playerMilestones = Math.max(0, reachedMilestones - initialMilestones);
         const perMs = Math.max(1, Math.min(3, parseInt(tree.pointsPerMilestone, 10) || 1));
-        const earned = reachedMilestones * perMs;
+
+        const initialBudget = initialMilestones * perMs;
+        const earned = playerMilestones * perMs;
+
+        const byId = new Map((tree.nodes || []).map(n => [n.id, n]));
+        const startingIds = Array.isArray(tree.startingNodeIds)
+          ? tree.startingNodeIds.filter(id => byId.has(id))
+          : [];
+        const startingSet = new Set(startingIds);
+        let initialSpent = 0;
+        startingIds.forEach(id => {
+          const n = byId.get(id);
+          if (n) initialSpent += Math.max(1, parseInt(n.cost, 10) || 1);
+        });
 
         const unlockedIds = Array.isArray(exp?.unlockedAttributeIds) ? exp.unlockedAttributeIds : [];
-        const byId = new Map((tree.nodes || []).map(n => [n.id, n]));
         let spent = 0;
         let unlockedCount = 0;
         unlockedIds.forEach(id => {
           const n = byId.get(id);
-          if (n) {
+          if (!n) return;
+          unlockedCount += 1;
+          if (!startingSet.has(id)) {
             spent += Math.max(1, parseInt(n.cost, 10) || 1);
-            unlockedCount += 1;
           }
         });
 
         return {
+          initialMilestones,
           reachedMilestones,
+          playerMilestones,
           perMs,
+          initialBudget,
+          initialSpent,
+          initialAvailable: Math.max(0, initialBudget - initialSpent),
+          startingCount: startingIds.length,
           earned,
           spent,
           available: Math.max(0, earned - spent),
@@ -40058,9 +41038,19 @@ if (kind === 'subBoom') {
       function reconcileExplorerAttributePoints(exp, forceInCreator = false) {
         if (!exp || !Array.isArray(exp.unlockedAttributeIds) || !exp.unlockedAttributeIds.length) return;
         if (!isExplorationMode() && !forceInCreator) return;
+        const tree = getMapAttributeTree();
+        const startingSet = new Set(Array.isArray(tree?.startingNodeIds) ? tree.startingNodeIds : []);
         let info = getExplorerAttributePointsInfo(exp);
-        while (info.spent > info.earned && exp.unlockedAttributeIds.length > 0) {
-          exp.unlockedAttributeIds.pop();
+        while (info.spent > info.earned) {
+          let removeIdx = -1;
+          for (let i = exp.unlockedAttributeIds.length - 1; i >= 0; i--) {
+            if (!startingSet.has(exp.unlockedAttributeIds[i])) {
+              removeIdx = i;
+              break;
+            }
+          }
+          if (removeIdx === -1) break;
+          exp.unlockedAttributeIds.splice(removeIdx, 1);
           info = getExplorerAttributePointsInfo(exp);
         }
       }
@@ -40217,10 +41207,12 @@ if (kind === 'subBoom') {
         const pts = getExplorerAttributePointsInfo(exp);
         const defaultName = isModernMode() ? 'Árvore de Habilidades' : 'Árvore de Atributos';
         if (titleEl) titleEl.textContent = tree.title || defaultName;
-        if (metaEl) {
+                if (metaEl) {
           metaEl.textContent = isExplore
             ? `${pts.unlockedCount}/10 ativos • ${pts.available} ponto(s) disponível(is) (por Marcos de XP)`
-            : `10 nós • +${pts.perMs} ponto(s) por Marco de XP • ${tree.backgroundImage ? 'Com fundo' : 'Sem fundo'}`;
+            : (pts.initialBudget > 0
+              ? `Iniciais: ${pts.startingCount} (${pts.initialSpent}/${pts.initialBudget} pt) • +${pts.perMs} pt/Marco`
+              : `10 nós • +${pts.perMs} ponto(s) por Marco de XP • ${tree.backgroundImage ? 'Com fundo' : 'Sem fundo'}`);
         }
         if (btnLbl) btnLbl.textContent = isExplore ? 'Abrir Árvore' : 'Editar Árvore';
       }
@@ -40267,8 +41259,9 @@ if (kind === 'subBoom') {
         const existingIdx = (tree.connections || []).findIndex(
           c => (c.from === fromId && c.to === toId) || (c.from === toId && c.to === fromId)
         );
-        if (existingIdx !== -1) {
+                if (existingIdx !== -1) {
           tree.connections.splice(existingIdx, 1);
+          reconcileStartingAttributeNodes(getRootMap(), true);
           await persistCurrentMap();
           showToast('Conexão removida.', 'info');
         } else {
@@ -40278,6 +41271,76 @@ if (kind === 'subBoom') {
         }
         renderAttributeTreeStage();
         renderAttributeNodeInspector();
+        renderExplorerAttributeTreeCard();
+      }
+
+      async function toggleCreatorStartingAttributeNode(nodeId) {
+        if (isExplorationMode()) return;
+        const root = getRootMap();
+        const tree = getMapAttributeTree(root);
+        const exp = getExplorer();
+        const node = tree?.nodes.find(n => n.id === nodeId);
+        if (!root || !tree || !exp || !node) return;
+        if (!Array.isArray(tree.startingNodeIds)) tree.startingNodeIds = [];
+        if (!Array.isArray(exp.unlockedAttributeIds)) exp.unlockedAttributeIds = [];
+
+        const isStarting = tree.startingNodeIds.includes(node.id);
+        let cascadedNames = [];
+
+        if (isStarting) {
+          tree.startingNodeIds = tree.startingNodeIds.filter(id => id !== node.id);
+          const dropped = pruneDisconnectedStartingNodes(tree);
+          const allRemoved = [node.id, ...dropped];
+          cascadedNames = dropped
+            .map(id => tree.nodes.find(n => n.id === id)?.title)
+            .filter(Boolean);
+          exp.unlockedAttributeIds = exp.unlockedAttributeIds.filter(id => !allRemoved.includes(id));
+        } else {
+          const pts = getExplorerAttributePointsInfo(exp, root);
+          if (pts.initialBudget <= 0) {
+            showToast('Defina primeiro um Marco de XP Inicial na Ficha do Explorador.', 'warning');
+            return;
+          }
+          if (!isAttributeNodeReachable(node, tree, { unlockedAttributeIds: tree.startingNodeIds })) {
+            showToast(
+              node.requireAllParents
+                ? 'Marque primeiro todos os nós anteriores conectados como Habilidade Inicial.'
+                : 'Marque primeiro um Nó Inicial (Raiz) ou um nó anterior conectado.',
+              'warning'
+            );
+            return;
+          }
+          if (pts.initialAvailable < node.cost) {
+            showToast(`Pontos do marco inicial insuficientes (${pts.initialAvailable}/${node.cost}).`, 'warning');
+            return;
+          }
+          tree.startingNodeIds.push(node.id);
+          if (!exp.unlockedAttributeIds.includes(node.id)) {
+            exp.unlockedAttributeIds.push(node.id);
+          }
+        }
+
+        recalculateExplorerMaxHp(exp, { healDelta: !isStarting });
+        await persistCurrentMap();
+        updateExplorerHud();
+        renderAttributeTreeStage();
+        renderAttributeNodeInspector();
+        renderExplorerAttributeTreeCard();
+        if (!$('modal-explorer').classList.contains('hidden')) {
+          renderExplorerHpCard();
+          renderExplorerBodyEquipment();
+        }
+        renderPins();
+        if (selectedPinId && !$('pin-card').classList.contains('hidden')) {
+          const openPin = currentMap?.pins.find(p => p.id === selectedPinId);
+          if (openPin) openPinCard(openPin);
+        }
+        if (isStarting) {
+          const extraTxt = cascadedNames.length ? ` (também desconectou: ${cascadedNames.join(', ')})` : '';
+          showToast(`"${node.title}" removida das habilidades iniciais.${extraTxt}`, 'info');
+        } else {
+          showToast(`"${node.title}" definida como habilidade inicial do jogador!`, 'success');
+        }
       }
 
       function updateAttrLinesForDraggedNode(node) {
@@ -40387,7 +41450,9 @@ if (kind === 'subBoom') {
         $('attr-tree-modal-title').textContent = tree.title || (isModernMode() ? 'Árvore de Habilidades' : 'Árvore de Atributos');
         $('attr-tree-points-pill').textContent = isExplore
           ? `${pts.available} ponto(s) disponível(is)`
-          : `+${pts.perMs} pt / Marco XP`;
+          : (pts.initialBudget > 0
+            ? `Início: ${pts.initialSpent}/${pts.initialBudget} pt(s) • +${pts.perMs}/Marco`
+            : `+${pts.perMs} pt / Marco XP`);
         $('attr-tree-unlocked-pill').textContent = `${pts.unlockedCount} / 10 ativos`;
 
         if (tree.backgroundImage) {
@@ -40540,14 +41605,19 @@ if (kind === 'subBoom') {
             })
             .filter(Boolean);
 
-          const statusPill = isUnlocked
-            ? '<span class="challenge-stat-pill" style="background:rgba(5,150,105,0.14);color:#047857;border-color:rgba(5,150,105,0.35);">Desbloqueado</span>'
-            : (isReachable
-              ? `<span class="challenge-stat-pill gold">Disponível • Custo: ${node.cost} pt(s)</span>`
-              : `<span class="challenge-stat-pill">Bloqueado • Custo: ${node.cost} pt(s)</span>`);
+          const isInitialNode = Boolean(Array.isArray(tree.startingNodeIds) && tree.startingNodeIds.includes(node.id));
+          const statusPill = isInitialNode
+            ? '<span class="challenge-stat-pill gold">Habilidade Inicial</span>'
+            : (isUnlocked
+              ? '<span class="challenge-stat-pill" style="background:rgba(5,150,105,0.14);color:#047857;border-color:rgba(5,150,105,0.35);">Desbloqueado</span>'
+              : (isReachable
+                ? `<span class="challenge-stat-pill gold">Disponível • Custo: ${node.cost} pt(s)</span>`
+                : `<span class="challenge-stat-pill">Bloqueado • Custo: ${node.cost} pt(s)</span>`));
 
           let actionHtml = '';
-          if (isUnlocked) {
+          if (isInitialNode) {
+            actionHtml = '<div class="attr-unlock-status-box">Habilidade inicial definida para este personagem desde o começo da jornada!</div>';
+          } else if (isUnlocked) {
             actionHtml = '<div class="attr-unlock-status-box">Atributo desbloqueado e ativo na sua ficha!</div>';
           } else if (!isReachable) {
             actionHtml = `<div class="attr-unlock-status-box is-locked">${
@@ -40685,9 +41755,24 @@ if (kind === 'subBoom') {
               <div class="attr-links-chips">${edgesChipsHtml}</div>
             </div>
 
-            <button type="button" id="btn-attr-creator-test-toggle" class="btn btn-sm ${isUnlocked ? 'btn-danger' : 'btn-success'}" style="width:100%; margin-top:2px;">
-              ${isUnlocked ? 'Teste: Desativar no Explorador' : 'Teste: Ativar no Explorador'}
-            </button>
+                        ${(() => {
+              const isStart = Boolean(Array.isArray(tree.startingNodeIds) && tree.startingNodeIds.includes(node.id));
+              if (pts.initialBudget <= 0) {
+                return `<div style="font-size:0.72rem; color:var(--text-muted); padding:6px 8px; border-radius:9px; border:1px dashed rgba(148,163,184,0.45); line-height:1.4;">Escolha um <strong>Marco de XP Inicial</strong> na Ficha do Explorador para pré-definir habilidades iniciais.</div>
+                <button type="button" id="btn-attr-creator-test-toggle" class="btn btn-sm ${isUnlocked ? 'btn-danger' : 'btn-success'}" style="width:100%; margin-top:2px;">
+                  ${isUnlocked ? 'Teste: Desativar no Explorador' : 'Teste: Ativar no Explorador'}
+                </button>`;
+              }
+              const startBtnHtml = isStart
+                ? `<button type="button" id="btn-attr-creator-start-toggle" class="btn btn-sm btn-danger" style="width:100%; margin-top:2px;">Remover Habilidade Inicial (+${node.cost} pt)</button>`
+                : `<button type="button" id="btn-attr-creator-start-toggle" class="btn btn-sm btn-primary" style="width:100%; margin-top:2px;">Definir como Habilidade Inicial (-${node.cost} pt • restam ${pts.initialAvailable})</button>`;
+              const testBtnHtml = isStart
+                ? ''
+                : `<button type="button" id="btn-attr-creator-test-toggle" class="btn btn-sm ${isUnlocked ? 'btn-danger' : 'btn-success'}" style="width:100%;">
+                    ${isUnlocked ? 'Teste: Desativar no Explorador' : 'Teste: Ativar no Explorador'}
+                  </button>`;
+              return `${startBtnHtml}${testBtnHtml}`;
+            })()}
           </div>
         `;
 
@@ -40735,8 +41820,9 @@ if (kind === 'subBoom') {
           renderAttributeNodeInspector();
         });
 
-        $('attr-edit-cost')?.addEventListener('change', async (e) => {
+                $('attr-edit-cost')?.addEventListener('change', async (e) => {
           node.cost = Math.max(1, Math.min(5, parseInt(e.target.value, 10) || 1));
+          reconcileStartingAttributeNodes(getRootMap(), true);
           const curExp = getExplorer();
           if (curExp) {
             reconcileExplorerAttributePoints(curExp);
@@ -40808,15 +41894,19 @@ if (kind === 'subBoom') {
             return;
           }
           node.isRoot = nextVal;
+          reconcileStartingAttributeNodes(getRootMap(), true);
           await persistCurrentMap();
           renderAttributeTreeStage();
           renderAttributeNodeInspector();
+          renderExplorerAttributeTreeCard();
         });
 
         $('attr-edit-req-all')?.addEventListener('change', async (e) => {
           node.requireAllParents = Boolean(e.target.checked);
+          reconcileStartingAttributeNodes(getRootMap(), true);
           await persistCurrentMap();
           renderAttributeTreeStage();
+          renderAttributeNodeInspector();
         });
 
         panel.querySelectorAll('[data-del-edge-from]').forEach(delBtn => {
@@ -40825,6 +41915,7 @@ if (kind === 'subBoom') {
           });
         });
 
+        $('btn-attr-creator-start-toggle')?.addEventListener('click', () => toggleCreatorStartingAttributeNode(node.id));
         $('btn-attr-creator-test-toggle')?.addEventListener('click', () => toggleCreatorTestAttributeNode(node.id));
       }
 
@@ -40833,6 +41924,10 @@ if (kind === 'subBoom') {
         if (!tree) return;
         const isExplore = isExplorationMode();
         if (isExplore && !tree.enabled) return;
+        if (!isExplore && !$('modal-explorer')?.classList.contains('hidden')) {
+          applyCreatorProgressionDraft(false);
+          updateExplorerHud();
+        }
 
         selectedAttrNodeId = tree.nodes[0]?.id || null;
         attrConnectMode = false;
@@ -40922,14 +42017,16 @@ if (kind === 'subBoom') {
           renderExplorerAttributeTreeCard();
         });
 
-        $('attr-tree-preset-select')?.addEventListener('change', async (e) => {
+                $('attr-tree-preset-select')?.addEventListener('change', async (e) => {
           if (isExplorationMode() || !e.target.value) return;
           attrConnectSourceId = null;
           applyAttributeTreePreset(e.target.value);
+          reconcileStartingAttributeNodes(getRootMap(), true);
           e.target.value = '';
           await persistCurrentMap();
           renderAttributeTreeStage();
           renderAttributeNodeInspector();
+          renderExplorerAttributeTreeCard();
           showToast('Modelo de 10 nós aplicado!', 'success');
         });
 
@@ -40948,6 +42045,7 @@ if (kind === 'subBoom') {
           if (isExplorationMode()) return;
           const tree = getMapAttributeTree();
           tree.pointsPerMilestone = Math.max(1, Math.min(3, parseInt(e.target.value, 10) || 1));
+          reconcileStartingAttributeNodes(getRootMap(), true);
           const curExp = getExplorer();
           if (curExp) {
             reconcileExplorerAttributePoints(curExp);
@@ -40958,6 +42056,7 @@ if (kind === 'subBoom') {
           renderAttributeTreeStage();
           renderAttributeNodeInspector();
           renderExplorerAttributeTreeCard();
+          refreshCreatorStartingXpSelect();
           if (!$('modal-explorer').classList.contains('hidden')) renderExplorerHpCard();
         });
 
@@ -41075,6 +42174,8 @@ if (kind === 'subBoom') {
       ========================================================= */
       let tempMapHeroImageData = '';
       let tempMapHeroImageIsPng = false;
+      let tempMapHeroDialogueImageData = '';
+      let tempMapHeroDialogueImageIsPng = false;
       let tempMapHeroResistances = [];
       let tempMapHeroWeaknesses = [];
 
@@ -41156,6 +42257,7 @@ if (kind === 'subBoom') {
         const eqStats = getEquipmentStatsFromSlots(npc.characterEquip);
         const parts = [];
         if (npc.image) parts.push('Com imagem');
+        if (npc.dialogueImage) parts.push('Img. conversa');
         if (eqStats.sources.length) parts.push(`Equip.: ${eqStats.sources.join(', ')}`);
         if (npc.npcResistances?.length) parts.push(`Resist.: ${npc.npcResistances.map(k => ELEMENT_CONFIG[k].label).join(', ')}`);
         if (npc.npcWeaknesses?.length) parts.push(`Fraq.: ${npc.npcWeaknesses.map(k => ELEMENT_CONFIG[k].label).join(', ')}`);
@@ -41224,6 +42326,17 @@ if (kind === 'subBoom') {
           $('map-hero-img-preview-wrap')?.classList.add('hidden');
         }
 
+        tempMapHeroDialogueImageData = cfg.dialogueImage || '';
+        tempMapHeroDialogueImageIsPng = Boolean(tempMapHeroDialogueImageData && isPngTokenImage(tempMapHeroDialogueImageData, cfg.dialogueImageIsPng));
+        if ($('map-hero-dlg-img-input')) $('map-hero-dlg-img-input').value = '';
+        if ($('map-hero-dlg-img-info')) $('map-hero-dlg-img-info').textContent = '';
+        if (tempMapHeroDialogueImageData) {
+          $('map-hero-dlg-img-preview').src = tempMapHeroDialogueImageData;
+          $('map-hero-dlg-img-preview-wrap')?.classList.remove('hidden');
+        } else {
+          $('map-hero-dlg-img-preview-wrap')?.classList.add('hidden');
+        }
+
         tempMapHeroResistances = [...(cfg.resistances || [])];
         tempMapHeroWeaknesses = [...(cfg.weaknesses || [])];
         $('map-hero-resist-panel')?.classList.add('hidden');
@@ -41249,6 +42362,8 @@ if (kind === 'subBoom') {
           description: ($('map-hero-desc-input')?.value || '').trim(),
           image: tempMapHeroImageData || '',
           imageIsPng: tempMapHeroImageData ? tempMapHeroImageIsPng : false,
+          dialogueImage: tempMapHeroDialogueImageData || '',
+          dialogueImageIsPng: tempMapHeroDialogueImageData ? tempMapHeroDialogueImageIsPng : false,
           hp: Math.max(1, Math.min(500, parseInt($('map-hero-hp-input')?.value, 10) || 20)),
           dice: Math.max(1, Math.min(6, parseInt($('map-hero-dice-input')?.value, 10) || 1)),
           mod: Math.max(0, Math.min(3, parseInt($('map-hero-mod-input')?.value, 10) || 0)),
@@ -41290,6 +42405,8 @@ if (kind === 'subBoom') {
         existing.description = bp.description;
         existing.image = bp.image;
         existing.imageIsPng = bp.imageIsPng;
+        existing.dialogueImage = bp.dialogueImage;
+        existing.dialogueImageIsPng = bp.dialogueImageIsPng;
         existing.baseMaxHp = bp.hp;
 
         if (mapObj.customHero.sourceType === 'npc' && prevCfg?.linkedPinId !== mapObj.customHero.linkedPinId) {
@@ -41302,7 +42419,15 @@ if (kind === 'subBoom') {
         }
 
         recalculateExplorerMaxHp(existing);
-        if ((prevHp !== bp.hp || existing.maxHp !== prevMaxHp) && wasFull) {
+        const shouldFillCreatorHp = Boolean(
+          !isExplorationMode() && (
+            prevHp !== bp.hp ||
+            existing.maxHp !== prevMaxHp ||
+            prevCfg?.mode !== 'custom' ||
+            prevCfg?.linkedPinId !== mapObj.customHero?.linkedPinId
+          )
+        );
+        if (shouldFillCreatorHp || ((prevHp !== bp.hp || existing.maxHp !== prevMaxHp) && wasFull)) {
           existing.hp = existing.maxHp;
           if (!existing.mapEntryHp || typeof existing.mapEntryHp !== 'object') existing.mapEntryHp = {};
           existing.mapEntryHp[mapObj.id] = existing.hp;
@@ -41463,6 +42588,34 @@ if (kind === 'subBoom') {
           if ($('map-hero-img-input')) $('map-hero-img-input').value = '';
           $('map-hero-img-preview-wrap')?.classList.add('hidden');
           if ($('map-hero-img-info')) $('map-hero-img-info').textContent = '';
+        });
+
+        $('map-hero-dlg-img-input')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const seq = nextUploadSeq('map-hero-dlg-img');
+          try {
+            $('map-hero-dlg-img-info').textContent = 'Comprimindo imagem de conversa...';
+            const res = await compressImageFile(file, { maxDimension: 768, quality: 0.84 });
+            if (seq !== uploadSeqMap['map-hero-dlg-img'] || $('modal-map').classList.contains('hidden')) return;
+            tempMapHeroDialogueImageData = res.dataUrl;
+            tempMapHeroDialogueImageIsPng = Boolean(res.isPng);
+            $('map-hero-dlg-img-preview').src = res.dataUrl;
+            $('map-hero-dlg-img-preview-wrap')?.classList.remove('hidden');
+            $('map-hero-dlg-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Token PNG' : ''}`;
+          } catch (err) {
+            if (seq === uploadSeqMap['map-hero-dlg-img']) $('map-hero-dlg-img-info').textContent = '';
+            showToast(err.message, 'error');
+          }
+        });
+
+        $('btn-remove-map-hero-dlg-img')?.addEventListener('click', () => {
+          nextUploadSeq('map-hero-dlg-img');
+          tempMapHeroDialogueImageData = '';
+          tempMapHeroDialogueImageIsPng = false;
+          if ($('map-hero-dlg-img-input')) $('map-hero-dlg-img-input').value = '';
+          $('map-hero-dlg-img-preview-wrap')?.classList.add('hidden');
+          if ($('map-hero-dlg-img-info')) $('map-hero-dlg-img-info').textContent = '';
         });
 
         $('btn-toggle-map-hero-resist')?.addEventListener('click', () => {
@@ -41724,7 +42877,7 @@ if (kind === 'subBoom') {
             ? '<span class="map-card-modern-pill">Moderno</span>'
             : '';
           const thumbHtml = game.cover
-            ? `<img src="${game.cover}" alt="${escapeHtml(game.name)}" loading="lazy" />`
+            ? `<img src="${game.cover}" alt="${escapeHtml(game.name)}" loading="lazy" decoding="async" />`
             : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--accent);opacity:0.55;"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></div>`;
           const authorHtml = game.author
             ? `<div class="store-card-author">Criado por ${escapeHtml(game.author)}</div>`
@@ -41892,7 +43045,11 @@ if (kind === 'subBoom') {
           $('btn-home-store')?.addEventListener('click', openPanel);
           $('btn-store-back')?.addEventListener('click', () => closePanel(true));
           $('btn-store-refresh')?.addEventListener('click', () => loadCatalogFromServer(true));
-          $('store-search')?.addEventListener('input', renderStore);
+        let storeSearchTimer = null;
+          $('store-search')?.addEventListener('input', () => {
+            clearTimeout(storeSearchTimer);
+            storeSearchTimer = setTimeout(renderStore, 140);
+          });
 
           if (!isAdmin) return;
 
