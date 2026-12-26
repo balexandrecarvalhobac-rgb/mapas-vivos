@@ -14555,6 +14555,22 @@ body.mode-modern .story-intro-badge {
             </span>
           </div>
         </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input id="pin-memory-enabled-input" type="checkbox" />
+            <span><strong>Memória Compartilhada (Mesmo Personagem)</strong> — cópias lembram conversas, desafios, bênçãos e status de aliado</span>
+          </label>
+
+          <div id="pin-memory-config" class="submap-config-box hidden">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="pin-memory-group-input">Identificador do Personagem *</label>
+              <input id="pin-memory-group-input" class="input-field" type="text" list="pin-memory-groups-datalist" placeholder="Ex: Mago Eldrin, Capitã Lyra..." />
+              <datalist id="pin-memory-groups-datalist"></datalist>
+              <span style="font-size:0.73rem; color:var(--text-muted);">Todos os pins com este mesmo identificador compartilham conversas e desafios concluídos, mesmo sumindo e reaparecendo em outros pontos ou mapas.</span>
+            </div>
+          </div>
+        </div>
 </div>
 
         <div id="pin-tab-desafios" class="pin-tab-pane hidden">
@@ -18808,6 +18824,7 @@ body.mode-modern .story-intro-badge {
         return {
           id: String(src.id || uid()),
           sourcePinId: String(src.sourcePinId || ''),
+          memoryKey: String(src.memoryKey || '').trim(),
           name: String(src.name || 'Aliado').trim() || 'Aliado',
           hp,
           maxHp,
@@ -21304,11 +21321,52 @@ body.mode-modern .story-intro-badge {
           completeSourceCondition: ['interact', 'victory', 'defeat', 'challenge_complete', 'any_result', 'pin_complete', 'story_collected'].includes(raw.completeSourceCondition)
             ? raw.completeSourceCondition
             : 'interact',
-          completeDialogueTree: sanitizeDialogueTreeRef(raw.completeDialogueTree, extraTreesNorm),
+                    completeDialogueTree: sanitizeDialogueTreeRef(raw.completeDialogueTree, extraTreesNorm),
           lootUnlockDialogueTree: sanitizeDialogueTreeRef(raw.lootUnlockDialogueTree, extraTreesNorm),
           shopUnlockDialogueTree: sanitizeDialogueTreeRef(raw.shopUnlockDialogueTree, extraTreesNorm),
-          allyUnlockDialogueTree: sanitizeDialogueTreeRef(raw.allyUnlockDialogueTree, extraTreesNorm)
+          allyUnlockDialogueTree: sanitizeDialogueTreeRef(raw.allyUnlockDialogueTree, extraTreesNorm),
+          memoryEnabled: Boolean(raw.memoryEnabled && String(raw.memoryGroup || '').trim()),
+          memoryGroup: String(raw.memoryGroup || '').trim()
         };
+      }
+
+      function getPinMemoryKey(pin) {
+        if (!pin) return '';
+        if (pin.memoryEnabled && String(pin.memoryGroup || '').trim()) {
+          const safe = normalizePasswordText(pin.memoryGroup).replace(/:/g, '_');
+          if (safe) return `mem_${safe}`;
+        }
+        return pin.id;
+      }
+
+      function isPinSameAlly(ally, pin) {
+        if (!ally || !pin) return false;
+        if (ally.sourcePinId === pin.id) return true;
+        return Boolean(pin.memoryEnabled && ally.memoryKey && ally.memoryKey === getPinMemoryKey(pin));
+      }
+
+      function isPinAllyDead(exp, pin) {
+        if (!exp || !pin || !Array.isArray(exp.deadAllyPinIds)) return false;
+        return exp.deadAllyPinIds.includes(pin.id) || (pin.memoryEnabled && exp.deadAllyPinIds.includes(getPinMemoryKey(pin)));
+      }
+
+      function populatePinMemoryGroupDatalist() {
+        const dl = $('pin-memory-groups-datalist');
+        if (!dl) return;
+        const names = new Set();
+        const root = getRootMap();
+        if (root) {
+          collectAllPinsWithMapInfo(root).forEach(({ pin: p }) => {
+            if (p.memoryEnabled && p.memoryGroup) names.add(p.memoryGroup);
+          });
+          getMapPinTemplates().forEach(t => {
+            if (t.memoryEnabled && t.memoryGroup) names.add(t.memoryGroup);
+          });
+        }
+        dl.innerHTML = Array.from(names)
+          .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }))
+          .map(n => `<option value="${escapeHtml(n)}"></option>`)
+          .join('');
       }
 
       function relinkLegacyExplorerItems(exp, itemsList) {
@@ -23911,14 +23969,18 @@ body.mode-modern .story-intro-badge {
         const isCardOpenForPin = Boolean(selectedPinId === pin.id && !$('pin-card')?.classList.contains('hidden'));
         const trig = pin.completeTrigger || 'interact';
 
+                const touchedThisPin = Boolean(Array.isArray(exp.interactedPinIds) && exp.interactedPinIds.includes(pin.id));
+        const mKey = getPinMemoryKey(pin);
+
         if (trig === 'dialogue_choice') return false;
         if (trig === 'interact') {
-          const interacted = (Array.isArray(exp.interactedPinIds) && exp.interactedPinIds.includes(pin.id))
-            || isDialogueCompletedForPin(pin);
+          const interacted = touchedThisPin
+            || (!pin.memoryEnabled && isDialogueCompletedForPin(pin));
           return interacted && !isCardOpenForPin && !inActiveDialogue && !inActiveCombat;
         }
-        if (trig === 'dialogue_any') {
+          if (trig === 'dialogue_any') {
           if (inActiveDialogue || isCardOpenForPin || inActiveCombat) return false;
+          if (pin.memoryEnabled && !touchedThisPin) return false;
           const reqTree = String(pin.completeDialogueTree || '').trim();
           if (reqTree) {
             return isDialogueTreeCompleted(pin, reqTree);
@@ -23934,15 +23996,17 @@ body.mode-modern .story-intro-badge {
         }
         if (trig === 'victory') {
           if (inActiveCombat || inActiveDialogue || isCardOpenForPin) return false;
+          if (pin.memoryEnabled && !touchedThisPin) return false;
           return pin.hasChallenge
             ? isChallengeCompleted(pin)
-            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(pin.id));
+            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(mKey));
         }
         if (trig === 'defeat') {
           if (inActiveCombat || inActiveDialogue || isCardOpenForPin) return false;
+          if (pin.memoryEnabled && !touchedThisPin) return false;
           const hasWon = pin.hasChallenge
             ? isChallengeCompleted(pin)
-            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(pin.id));
+            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(mKey));
           const doneList = Array.isArray(exp.completedChallenges) ? exp.completedChallenges : [];
           const hasLost = getPinChallengesList(pin).some(c =>
             !doneList.includes(c.key) && (Number(exp.challengeAttempts?.[c.key]) || 0) > 0
@@ -23951,9 +24015,10 @@ body.mode-modern .story-intro-badge {
         }
         if (trig === 'any_result') {
           if (inActiveCombat || inActiveDialogue || isCardOpenForPin) return false;
+          if (pin.memoryEnabled && !touchedThisPin) return false;
           const hasWon = pin.hasChallenge
             ? isChallengeCompleted(pin)
-            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(pin.id));
+            : Boolean(Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(mKey));
           const hasLost = getPinChallengesList(pin).some(c => (Number(exp.challengeAttempts?.[c.key]) || 0) > 0);
           return hasWon || hasLost;
         }
@@ -23965,8 +24030,8 @@ body.mode-modern .story-intro-badge {
           return Array.isArray(claimed) && claimed.length >= qty;
         }
         if (trig === 'ally_recruited') {
-          return (Array.isArray(exp.allies) && exp.allies.some(a => a.sourcePinId === pin.id))
-            || (Array.isArray(exp.deadAllyPinIds) && exp.deadAllyPinIds.includes(pin.id));
+          return (Array.isArray(exp.allies) && exp.allies.some(a => isPinSameAlly(a, pin)))
+            || isPinAllyDead(exp, pin);
         }
         if (trig === 'story_collected') {
           return isStoryCollected(pin.id) && !isCardOpenForPin && !inActiveDialogue;
@@ -24003,8 +24068,7 @@ body.mode-modern .story-intro-badge {
         const hasInteracted = (Array.isArray(exp.interactedPinIds) && exp.interactedPinIds.includes(srcId))
           || (Array.isArray(exp.completedDialogues) && exp.completedDialogues.includes(srcId))
           || isStoryCollected(srcId)
-          || hasWon
-          || hasAnyLoss;
+          || (!srcPin?.memoryEnabled && (hasWon || hasAnyLoss));
 
         if (cond === 'victory' || cond === 'challenge_complete') return hasWon;
         if (cond === 'defeat') return hasActiveLoss && !hasWon;
@@ -24419,11 +24483,12 @@ body.mode-modern .story-intro-badge {
           });
       }
 
-      function getPinChallengesList(pin) {
+        function getPinChallengesList(pin) {
         if (!pin || !pin.hasChallenge) return [];
+        const mKey = getPinMemoryKey(pin);
         const main = {
           id: '__main__',
-          key: pin.id,
+          key: mKey,
           index: 0,
           title: 'Desafio 1',
           unlockDialogueTree: pin.functionOrder === 'dialogue_first' ? String(pin.functionOrderDialogueTree || '') : '',
@@ -24450,9 +24515,9 @@ body.mode-modern .story-intro-badge {
           challengeDeathEnabled: pin.challengeDeathEnabled,
           challengeAllyDeathEnabled: pin.challengeAllyDeathEnabled
         };
-        const extras = (Array.isArray(pin.extraChallenges) ? pin.extraChallenges : []).map((c, idx) => ({
+      const extras = (Array.isArray(pin.extraChallenges) ? pin.extraChallenges : []).map((c, idx) => ({
           ...c,
-          key: `${pin.id}:${c.id}`,
+          key: pin.memoryEnabled ? `${mKey}:chal_${idx + 2}` : `${mKey}:${c.id}`,
           index: idx + 1
         }));
         return [main, ...extras];
@@ -24468,7 +24533,7 @@ body.mode-modern .story-intro-badge {
 
       function getActiveChallengeKey(pin) {
         const active = getActiveChallenge(pin);
-        return active ? active.key : (pin?.id || '');
+        return active ? active.key : getPinMemoryKey(pin);
       }
 
       function getPinWithActiveChallenge(pin) {
@@ -24529,9 +24594,11 @@ body.mode-modern .story-intro-badge {
         return getChallengeAttempts(pin, active.key) >= max;
       }
 
-      function isDialogueCompletedForPin(pin) {
+       function isDialogueCompletedForPin(pin) {
         const exp = getExplorer();
-        return Boolean(pin && exp && Array.isArray(exp.completedDialogues) && exp.completedDialogues.includes(pin.id));
+        if (!pin || !exp || !Array.isArray(exp.completedDialogues)) return false;
+        const mKey = getPinMemoryKey(pin);
+        return exp.completedDialogues.includes(mKey) || exp.completedDialogues.includes(pin.id);
       }
 
       function isChallengeBlockedByDialogue(pin) {
@@ -26067,6 +26134,7 @@ body.mode-modern .story-intro-badge {
           return;
         }
         if (isExplorationMode() && !isPinInExplorerZone(pin)) {
+          centerOnPin(pin);
           const exp = getExplorer();
           showToast(
             exp && exp.visibleOnMap === false
@@ -26237,8 +26305,8 @@ body.mode-modern .story-intro-badge {
           $('btn-pin-enter').classList.add('hidden');
 
           const allyUnlockedPre = isPinAllyUnlocked(pin);
-          const isDeadAllyPre = Boolean(pin.allyEnabled && getExplorer()?.deadAllyPinIds?.includes(pin.id));
-          const alreadyInPartyPre = Boolean(pin.allyEnabled && !isDeadAllyPre && getExplorer()?.allies?.some(a => a.sourcePinId === pin.id));
+          const isDeadAllyPre = Boolean(pin.allyEnabled && isPinAllyDead(getExplorer(), pin));
+          const alreadyInPartyPre = Boolean(pin.allyEnabled && !isDeadAllyPre && getExplorer()?.allies?.some(a => isPinSameAlly(a, pin)));
           const canRecruitAllyPre = Boolean(pin.allyEnabled && (allyUnlockedPre || isDeadAllyPre || alreadyInPartyPre || !readOnly));
           const recruitBtnPre = $('btn-pin-recruit');
           if (recruitBtnPre) {
@@ -26575,9 +26643,9 @@ body.mode-modern .story-intro-badge {
 
         $('pin-card-desc').classList.remove('hidden');
         $('pin-card-desc').textContent = pin.description || 'Nenhuma descrição adicionada a este pin.';
-                const allyUnlocked = isPinAllyUnlocked(pin);
-        const isDeadAlly = Boolean(pin.allyEnabled && getExplorer()?.deadAllyPinIds?.includes(pin.id));
-        const alreadyInParty = Boolean(pin.allyEnabled && !isDeadAlly && getExplorer()?.allies?.some(a => a.sourcePinId === pin.id));
+        const allyUnlocked = isPinAllyUnlocked(pin);
+        const isDeadAlly = Boolean(pin.allyEnabled && isPinAllyDead(getExplorer(), pin));
+        const alreadyInParty = Boolean(pin.allyEnabled && !isDeadAlly && getExplorer()?.allies?.some(a => isPinSameAlly(a, pin)));
         const canRecruitAlly = Boolean(pin.allyEnabled && (allyUnlocked || isDeadAlly || alreadyInParty || !readOnly));
         const recruitBtn = $('btn-pin-recruit');
         if (recruitBtn) {
@@ -28366,17 +28434,68 @@ body.mode-modern .story-intro-badge {
           reconcileExplorerAttributePoints(exp, true);
         }
 
-        // 3. Limpa desafios, senhas, loots, diálogos, histórias, bênçãos e aliados de todo o ramo
-        exp.completedChallenges = (exp.completedChallenges || []).filter(id => !branchPinIds.has(String(id).split(':')[0]));
+                // 3. Limpa desafios, senhas, loots, diálogos, histórias, bênçãos e aliados de todo o ramo
+        const branchProgressKeys = new Set(branchPinIds);
+        const externalMemKeys = new Set();
+        const externalMemTrees = new Map();
+        const externalMemChals = new Map();
+        const collectExternalMem = (node, depth = 0) => {
+          if (!node || depth > MAX_SUBMAP_DEPTH) return;
+          if (!targetMapIds.has(node.id)) {
+            (node.pins || []).forEach(p => {
+              if (!p.memoryEnabled) return;
+              const mk = getPinMemoryKey(p);
+              externalMemKeys.add(mk);
+              if (!externalMemTrees.has(mk)) externalMemTrees.set(mk, new Set());
+              const tSet = externalMemTrees.get(mk);
+        if (getValidDialogueNodes(p, 'default').length) tSet.add(getDialogueStateKey(p, 'default'));
+              ['win', 'loss', 'trade'].forEach(occ => { if (getValidDialogueNodes(p, occ).length) tSet.add(getDialogueStateKey(p, occ)); });
+              (p.dialogueExtraTrees || []).forEach(t => {
+                if (getValidDialogueNodes(p, `extra:${t.id}`).length) tSet.add(getDialogueStateKey(p, `extra:${t.id}`));
+                ['win', 'loss', 'trade'].forEach(occ => { if (getValidDialogueNodes(p, `extra:${t.id}:${occ}`).length) tSet.add(getDialogueStateKey(p, `extra:${t.id}:${occ}`)); });
+              });
+              if (!externalMemChals.has(mk)) externalMemChals.set(mk, new Set());
+              const cSet = externalMemChals.get(mk);
+              getPinChallengesList(p).forEach(ch => cSet.add(ch.key));
+            });
+          }
+          (node.pins || []).forEach(p => { if (p.hasSubmap && p.submap) collectExternalMem(p.submap, depth + 1); });
+        };
+        collectExternalMem(rootMap, 0);
+
+        const branchExclTrees = new Set();
+        const branchExclChals = new Set();
+        targetMaps.forEach(m => {
+          (m.pins || []).forEach(p => {
+            if (!p.memoryEnabled) return;
+            const mk = getPinMemoryKey(p);
+            if (!externalMemKeys.has(mk)) {
+              branchProgressKeys.add(mk);
+              return;
+            }
+            const extT = externalMemTrees.get(mk) || new Set();
+            const extC = externalMemChals.get(mk) || new Set();
+            const addExclT = (k) => { if (!extT.has(k)) branchExclTrees.add(k); };
+            if (getValidDialogueNodes(p, 'default').length) addExclT(getDialogueStateKey(p, 'default'));
+            ['win', 'loss', 'trade'].forEach(occ => { if (getValidDialogueNodes(p, occ).length) addExclT(getDialogueStateKey(p, occ)); });
+            (p.dialogueExtraTrees || []).forEach(t => {
+              if (getValidDialogueNodes(p, `extra:${t.id}`).length) addExclT(getDialogueStateKey(p, `extra:${t.id}`));
+              ['win', 'loss', 'trade'].forEach(occ => { if (getValidDialogueNodes(p, `extra:${t.id}:${occ}`).length) addExclT(getDialogueStateKey(p, `extra:${t.id}:${occ}`)); });
+            });
+            getPinChallengesList(p).forEach(ch => { if (!extC.has(ch.key)) branchExclChals.add(ch.key); });
+          });
+        });
+
+        exp.completedChallenges = (exp.completedChallenges || []).filter(id => !branchProgressKeys.has(String(id).split(':')[0]) && !branchExclChals.has(id));
         if (exp.challengeAttempts) {
-          Object.keys(exp.challengeAttempts).forEach(k => { if (branchPinIds.has(String(k).split(':')[0])) delete exp.challengeAttempts[k]; });
+          Object.keys(exp.challengeAttempts).forEach(k => { if (branchProgressKeys.has(String(k).split(':')[0]) || branchExclChals.has(k)) delete exp.challengeAttempts[k]; });
         }
         if (exp.challengeDeliveries) {
-          Object.keys(exp.challengeDeliveries).forEach(k => { if (branchPinIds.has(String(k).split(':')[0])) delete exp.challengeDeliveries[k]; });
+          Object.keys(exp.challengeDeliveries).forEach(k => { if (branchProgressKeys.has(String(k).split(':')[0]) || branchExclChals.has(k)) delete exp.challengeDeliveries[k]; });
         }
-        exp.completedDialogues = (exp.completedDialogues || []).filter(id => !branchPinIds.has(id));
+        exp.completedDialogues = (exp.completedDialogues || []).filter(id => !branchProgressKeys.has(id));
         exp.completedDialogueTrees = (exp.completedDialogueTrees || []).filter(
-          key => !branchPinIds.has(String(key).split(':')[0])
+          key => !branchProgressKeys.has(String(key).split(':')[0]) && !branchExclTrees.has(key)
         );
         exp.unlockedPinIds = (exp.unlockedPinIds || []).filter(id => !branchPinIds.has(id));
         exp.unlockedLootPinIds = (exp.unlockedLootPinIds || []).filter(id => !branchPinIds.has(id));
@@ -28425,7 +28544,7 @@ body.mode-modern .story-intro-badge {
           if (branchPinIds.has(otherPin.id) || !Array.isArray(otherPin.dialogueExtraTrees)) return;
           otherPin.dialogueExtraTrees.forEach(t => {
           if (t.conditionType === 'other_pin' && revertedStatePinIds.has(t.sourcePinId)) {
-              const tKey = getDialogueStateKey(otherPin.id, `extra:${t.id}`);
+              const tKey = getDialogueStateKey(otherPin, `extra:${t.id}`);
               const matchExtraKey = (k) => k === tKey || String(k).startsWith(`${tKey}:`);
               exp.completedDialogueTrees = (exp.completedDialogueTrees || []).filter(k => !matchExtraKey(k));
               if (exp.dialogueStates && typeof exp.dialogueStates === 'object') {
@@ -28437,13 +28556,13 @@ body.mode-modern .story-intro-badge {
 
         exp.collectedStories = (exp.collectedStories || []).filter(s => !branchPinIds.has(s.pinId));
         exp.allies = (exp.allies || []).filter(a => !branchPinIds.has(a.sourcePinId));
-        exp.deadAllyPinIds = (exp.deadAllyPinIds || []).filter(id => !branchPinIds.has(id));
+        exp.deadAllyPinIds = (exp.deadAllyPinIds || []).filter(id => !branchProgressKeys.has(id));
 
-        const removedBlessings = (exp.claimedBlessings || []).filter(k => branchPinIds.has(String(k).split(':')[0])).length;
+        const removedBlessings = (exp.claimedBlessings || []).filter(k => branchProgressKeys.has(String(k).split(':')[0])).length;
         if (removedBlessings > 0) {
           exp.permHpBonus = Math.max(0, (Number(exp.permHpBonus) || 0) - removedBlessings * 3);
         }
-        exp.claimedBlessings = (exp.claimedBlessings || []).filter(k => !branchPinIds.has(String(k).split(':')[0]));
+        exp.claimedBlessings = (exp.claimedBlessings || []).filter(k => !branchProgressKeys.has(String(k).split(':')[0]));
 
         // Reverte Elixires de Vitalidade, Ouro e Munições de todos os mapas do ramo
         let elixirBonusFromBranch = 0;
@@ -28476,9 +28595,9 @@ body.mode-modern .story-intro-badge {
           if (exp.claimedLoot) delete exp.claimedLoot[pid];
         });
 
-        if (exp.dialogueStates && typeof exp.dialogueStates === 'object') {
+          if (exp.dialogueStates && typeof exp.dialogueStates === 'object') {
           Object.keys(exp.dialogueStates).forEach(key => {
-            if (branchPinIds.has(key.split(':')[0])) delete exp.dialogueStates[key];
+            if (branchProgressKeys.has(key.split(':')[0]) || branchExclTrees.has(key)) delete exp.dialogueStates[key];
           });
         }
 
@@ -28644,8 +28763,8 @@ body.mode-modern .story-intro-badge {
         });
         diedInBranch.forEach(deadAlly => {
           if (!deadAlly) return;
-          if (deadAlly.sourcePinId) {
-            exp.deadAllyPinIds = (exp.deadAllyPinIds || []).filter(id => id !== deadAlly.sourcePinId);
+          if (deadAlly.sourcePinId || deadAlly.memoryKey) {
+            exp.deadAllyPinIds = (exp.deadAllyPinIds || []).filter(id => id !== deadAlly.sourcePinId && id !== deadAlly.memoryKey);
           }
           if (branchPinIds.has(deadAlly.sourcePinId)) return;
           const alreadyIn = (exp.allies || []).some(a =>
@@ -28672,7 +28791,7 @@ body.mode-modern .story-intro-badge {
         const entryAlliesSnap = Array.isArray(exp.mapEntryAllies?.[mapId]) ? exp.mapEntryAllies[mapId] : [];
         entryAlliesSnap.forEach(savedAlly => {
           if (!savedAlly || branchPinIds.has(savedAlly.sourcePinId)) return;
-          if (savedAlly.sourcePinId && (exp.deadAllyPinIds || []).includes(savedAlly.sourcePinId)) return;
+        if ((savedAlly.sourcePinId && (exp.deadAllyPinIds || []).includes(savedAlly.sourcePinId)) || (savedAlly.memoryKey && (exp.deadAllyPinIds || []).includes(savedAlly.memoryKey))) return;
           const alreadyIn = (exp.allies || []).some(a =>
             a.id === savedAlly.id || (savedAlly.sourcePinId && a.sourcePinId === savedAlly.sourcePinId)
           );
@@ -29023,15 +29142,35 @@ body.mode-modern .story-intro-badge {
           (m.pins || []).forEach(p => chapterPinIds.add(p.id));
         });
 
-        world.completedChallenges = (world.completedChallenges || []).filter(id => !chapterPinIds.has(String(id).split(':')[0]));
+        const chapterMapIds = new Set(chapterMaps.map(m => m.id));
+        const chapterProgressKeys = new Set(chapterPinIds);
+        const extChapterMemKeys = new Set();
+        const scanExtChapterMem = (node, depth = 0) => {
+          if (!node || depth > MAX_SUBMAP_DEPTH) return;
+          if (!chapterMapIds.has(node.id)) {
+            (node.pins || []).forEach(p => { if (p.memoryEnabled) extChapterMemKeys.add(getPinMemoryKey(p)); });
+          }
+          (node.pins || []).forEach(p => { if (p.hasSubmap && p.submap) scanExtChapterMem(p.submap, depth + 1); });
+        };
+        scanExtChapterMem(rootMap, 0);
+        chapterMaps.forEach(m => {
+          (m.pins || []).forEach(p => {
+            if (p.memoryEnabled) {
+              const mk = getPinMemoryKey(p);
+              if (!extChapterMemKeys.has(mk)) chapterProgressKeys.add(mk);
+            }
+          });
+        });
+
+        world.completedChallenges = (world.completedChallenges || []).filter(id => !chapterProgressKeys.has(String(id).split(':')[0]));
         if (world.challengeAttempts) {
-          Object.keys(world.challengeAttempts).forEach(k => { if (chapterPinIds.has(String(k).split(':')[0])) delete world.challengeAttempts[k]; });
+          Object.keys(world.challengeAttempts).forEach(k => { if (chapterProgressKeys.has(String(k).split(':')[0])) delete world.challengeAttempts[k]; });
         }
         if (world.challengeDeliveries) {
-          Object.keys(world.challengeDeliveries).forEach(k => { if (chapterPinIds.has(String(k).split(':')[0])) delete world.challengeDeliveries[k]; });
+          Object.keys(world.challengeDeliveries).forEach(k => { if (chapterProgressKeys.has(String(k).split(':')[0])) delete world.challengeDeliveries[k]; });
         }
-        world.completedDialogues = (world.completedDialogues || []).filter(id => !chapterPinIds.has(id));
-        world.completedDialogueTrees = (world.completedDialogueTrees || []).filter(k => !chapterPinIds.has(String(k).split(':')[0]));
+        world.completedDialogues = (world.completedDialogues || []).filter(id => !chapterProgressKeys.has(id));
+        world.completedDialogueTrees = (world.completedDialogueTrees || []).filter(k => !chapterProgressKeys.has(String(k).split(':')[0]));
         world.unlockedPinIds = (world.unlockedPinIds || []).filter(id => !chapterPinIds.has(id));
         world.unlockedLootPinIds = (world.unlockedLootPinIds || []).filter(id => !chapterPinIds.has(id));
         world.unlockedShopPinIds = (world.unlockedShopPinIds || []).filter(id => !chapterPinIds.has(id));
@@ -29062,7 +29201,7 @@ body.mode-modern .story-intro-badge {
           if (chapterPinIds.has(otherPin.id) || !Array.isArray(otherPin.dialogueExtraTrees)) return;
           otherPin.dialogueExtraTrees.forEach(t => {
           if (t.conditionType === 'other_pin' && revertedIds.has(t.sourcePinId)) {
-              const tKey = getDialogueStateKey(otherPin.id, `extra:${t.id}`);
+              const tKey = getDialogueStateKey(otherPin, `extra:${t.id}`);
               const matchExtraKey = (k) => k === tKey || String(k).startsWith(`${tKey}:`);
               world.completedDialogueTrees = (world.completedDialogueTrees || []).filter(k => !matchExtraKey(k));
               if (world.dialogueStates && typeof world.dialogueStates === 'object') {
@@ -29074,7 +29213,7 @@ body.mode-modern .story-intro-badge {
         world.collectedStories = (world.collectedStories || []).filter(s => !chapterPinIds.has(s.pinId));
         chapterPinIds.forEach(pid => { if (world.claimedLoot) delete world.claimedLoot[pid]; });
         if (world.dialogueStates) {
-          Object.keys(world.dialogueStates).forEach(k => { if (chapterPinIds.has(k.split(':')[0])) delete world.dialogueStates[k]; });
+          Object.keys(world.dialogueStates).forEach(k => { if (chapterProgressKeys.has(k.split(':')[0])) delete world.dialogueStates[k]; });
         }
 
         chapterMaps.forEach(m => {
@@ -31433,7 +31572,8 @@ body.mode-modern .story-intro-badge {
             'pin-ally-enabled-input',
             'pin-story-enabled-input',
             'pin-unlock-enabled-input',
-            'pin-complete-enabled-input'
+            'pin-complete-enabled-input',
+            'pin-memory-enabled-input'
           ].filter(id => Boolean($(id)?.checked)).length;
 
           badge.textContent = String(activeCount);
@@ -31608,16 +31748,17 @@ body.mode-modern .story-intro-badge {
         return '';
       }
 
-      function isDialogueTreeCompleted(pin, treeKey = 'default') {
+        function isDialogueTreeCompleted(pin, treeKey = 'default') {
         const exp = getExplorer();
         if (!pin || !exp) return false;
-        const stateKey = getDialogueStateKey(pin.id, treeKey);
+        const baseKey = getPinMemoryKey(pin);
+        const stateKey = getDialogueStateKey(pin, treeKey);
         if (Array.isArray(exp.completedDialogueTrees) && exp.completedDialogueTrees.includes(stateKey)) {
           return true;
         }
         if (treeKey === 'default') {
           const hasAnyTreeRecordForPin = Array.isArray(exp.completedDialogueTrees) &&
-            exp.completedDialogueTrees.some(k => k === pin.id || String(k).startsWith(`${pin.id}:`));
+            exp.completedDialogueTrees.some(k => k === baseKey || String(k).startsWith(`${baseKey}:`));
           return !hasAnyTreeRecordForPin && isDialogueCompletedForPin(pin);
         }
         return false;
@@ -31629,8 +31770,9 @@ body.mode-modern .story-intro-badge {
         const req = String(targetTree || '').trim();
         if (req) return isDialogueTreeCompleted(pin, req);
         if (isDialogueCompletedForPin(pin)) return true;
+        const baseKey = getPinMemoryKey(pin);
         return Array.isArray(exp.completedDialogueTrees) &&
-          exp.completedDialogueTrees.some(k => k === pin.id || String(k).startsWith(`${pin.id}:`));
+          exp.completedDialogueTrees.some(k => k === baseKey || String(k).startsWith(`${baseKey}:`));
       }
 
       function getPinDialogueTreeSelectOptions() {
@@ -31717,13 +31859,17 @@ body.mode-modern .story-intro-badge {
           return isDialogueTreeCompleted(pin, prevKey);
         }
 
-        if (condType === 'this_challenge_win') {
+          if (condType === 'this_challenge_win') {
           const cid = String(extra.challengeId || '').trim();
+          const chals = getPinChallengesList(pin);
           if (cid === '__main__') {
-            return Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(pin.id);
+            const mainKey = chals[0]?.key || getPinMemoryKey(pin);
+            return Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(mainKey);
           }
           if (cid) {
-            return Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(`${pin.id}:${cid}`);
+            const foundChal = chals.find(c => c.id === cid);
+            const targetKey = foundChal ? foundChal.key : `${getPinMemoryKey(pin)}:${cid}`;
+            return Array.isArray(exp.completedChallenges) && exp.completedChallenges.includes(targetKey);
           }
           return isChallengeCompleted(pin);
         }
@@ -31748,7 +31894,7 @@ body.mode-modern .story-intro-badge {
       function hasPlayerVisitedDialogueTree(pin, treeKey) {
         const exp = getExplorer();
         if (!pin || !exp) return false;
-        const key = getDialogueStateKey(pin.id, treeKey);
+        const key = getDialogueStateKey(pin, treeKey);
         if (Array.isArray(exp.completedDialogueTrees) && exp.completedDialogueTrees.includes(key)) return true;
         const st = exp.dialogueStates?.[key];
         return Boolean(st && Array.isArray(st.history) && st.history.length > 0);
@@ -32329,8 +32475,21 @@ body.mode-modern .story-intro-badge {
         return stripEmpty ? normalizeDialogueNodes(nodes) : nodes;
       }
 
-      function getDialogueStateKey(pinId, treeKey = 'default') {
-        return treeKey === 'default' ? String(pinId) : `${pinId}:${treeKey}`;
+        function getDialogueStateKey(pinOrId, treeKey = 'default') {
+        const isObj = Boolean(pinOrId && typeof pinOrId === 'object');
+        const base = isObj ? getPinMemoryKey(pinOrId) : String(pinOrId || '');
+        if (!treeKey || treeKey === 'default') return base;
+        if (isObj && pinOrId.memoryEnabled) {
+          const parsed = parseExtraTreeKey(treeKey);
+          if (parsed) {
+            const idx = (pinOrId.dialogueExtraTrees || []).findIndex(t => t.id === parsed.extraId);
+            if (idx !== -1) {
+              const slotTag = `conv_${idx + 2}`;
+              return parsed.occ === 'default' ? `${base}:${slotTag}` : `${base}:${slotTag}:${parsed.occ}`;
+            }
+          }
+        }
+        return `${base}:${treeKey}`;
       }
 
       function getOrCreatePinDialogueState(pin, fallbackNodeId, treeKey = 'default') {
@@ -32339,7 +32498,7 @@ body.mode-modern .story-intro-badge {
         if (!exp.dialogueStates || typeof exp.dialogueStates !== 'object') {
           exp.dialogueStates = {};
         }
-        const key = getDialogueStateKey(pin.id, treeKey);
+        const key = getDialogueStateKey(pin, treeKey);
         let state = exp.dialogueStates[key];
         if (!state || typeof state !== 'object' || !Array.isArray(state.history)) {
           state = { nodeId: fallbackNodeId, history: [] };
@@ -32465,13 +32624,14 @@ body.mode-modern .story-intro-badge {
         let changed = false;
         if (exp) {
           if (!Array.isArray(exp.completedDialogueTrees)) exp.completedDialogueTrees = [];
-          const treeDoneKey = getDialogueStateKey(pin.id, treeKey);
+          const treeDoneKey = getDialogueStateKey(pin, treeKey);
           if (!exp.completedDialogueTrees.includes(treeDoneKey)) {
             exp.completedDialogueTrees.push(treeDoneKey);
             changed = true;
           }
-          if ((treeKey === 'default' || /^extra:[^:]+$/.test(String(treeKey || ''))) && !exp.completedDialogues.includes(pin.id)) {
-            exp.completedDialogues.push(pin.id);
+          const memKey = getPinMemoryKey(pin);
+          if ((treeKey === 'default' || /^extra:[^:]+$/.test(String(treeKey || ''))) && !exp.completedDialogues.includes(memKey)) {
+            exp.completedDialogues.push(memKey);
             changed = true;
           }
         }
@@ -32600,7 +32760,7 @@ body.mode-modern .story-intro-badge {
 
         hidePinHoverPopup();
         const exp = getExplorer();
-        const stateKey = getDialogueStateKey(pin.id, treeKey);
+        const stateKey = getDialogueStateKey(pin, treeKey);
         if (resetHistory && exp?.dialogueStates && exp.dialogueStates[stateKey]) {
           delete exp.dialogueStates[stateKey];
         }
@@ -32836,25 +32996,26 @@ body.mode-modern .story-intro-badge {
         let treeJustCompleted = false;
         if (exp) {
           if (!Array.isArray(exp.completedDialogueTrees)) exp.completedDialogueTrees = [];
-          const treeDoneKey = getDialogueStateKey(pin.id, treeKey);
+          const treeDoneKey = getDialogueStateKey(pin, treeKey);
           if (!exp.completedDialogueTrees.includes(treeDoneKey)) {
             exp.completedDialogueTrees.push(treeDoneKey);
             treeJustCompleted = true;
           }
-          if ((treeKey === 'default' || /^extra:[^:]+$/.test(String(treeKey || ''))) && !exp.completedDialogues.includes(pin.id)) {
-            exp.completedDialogues.push(pin.id);
+          const memKey = getPinMemoryKey(pin);
+          if ((treeKey === 'default' || /^extra:[^:]+$/.test(String(treeKey || ''))) && !exp.completedDialogues.includes(memKey)) {
+            exp.completedDialogues.push(memKey);
             treeJustCompleted = true;
           }
         }
 
-          if (target === 'action:bless_hp' && exp) {
+        if (target === 'action:bless_hp' && exp) {
           closeDialogueOverlay(true);
           if (exp.hp <= 0) {
             await persistExplorerProgress();
             showToast('Seu personagem morreu (0 HP). Reinicie o jogo para continuar.', 'error');
             return;
           }
-          const blessKey = `${pin.id}:${treeKey}:${nodeId}`;
+          const blessKey = `${getPinMemoryKey(pin)}:${treeKey}:${nodeId}`;
           if (exp.claimedBlessings.includes(blessKey)) {
             await persistExplorerProgress();
             showToast('Você já recebeu esta bênção de vitalidade anteriormente.', 'info');
@@ -33769,7 +33930,7 @@ body.mode-modern .story-intro-badge {
         $('pin-submap-config').classList.toggle('hidden', !hasSub);
         $('pin-submap-name-input').value = pinToEdit?.submap?.name || '';
         if ($('pin-submap-lighting-input')) {
-          $('pin-submap-lighting-input').value = getMapLightingMode(pinToEdit?.submap);
+          $('pin-submap-lighting-input').value = pinToEdit?.submap ? getMapLightingMode(pinToEdit.submap) : 'normal';
         }
         if ($('pin-submap-scale-input')) {
           const subScale = Number(pinToEdit?.submap?.mapScale);
@@ -33929,6 +34090,12 @@ body.mode-modern .story-intro-badge {
         populatePinCompleteSourceSelect(pinToEdit?.completeSourcePinId || '');
         $('pin-complete-source-cond-input').value = pinToEdit?.completeSourceCondition || 'interact';
         updatePinCompleteUI();
+
+        const hasMemory = Boolean(pinToEdit?.memoryEnabled && pinToEdit?.memoryGroup);
+        if ($('pin-memory-enabled-input')) $('pin-memory-enabled-input').checked = hasMemory;
+        $('pin-memory-config')?.classList.toggle('hidden', !hasMemory);
+        if ($('pin-memory-group-input')) $('pin-memory-group-input').value = pinToEdit?.memoryGroup || '';
+        populatePinMemoryGroupDatalist();
         const hasDialogue = Boolean(pinToEdit?.dialogueEnabled);
         $('pin-dialogue-enabled-input').checked = hasDialogue;
         $('pin-dialogue-auto-open-input').checked = pinToEdit ? pinToEdit.dialogueAutoOpen !== false : true;
@@ -34788,7 +34955,7 @@ body.mode-modern .story-intro-badge {
         const exp = getExplorer();
         if (!exp) return false;
 
-        if (Array.isArray(exp.allies) && exp.allies.some(a => a.sourcePinId === pin.id)) {
+        if (Array.isArray(exp.allies) && exp.allies.some(a => isPinSameAlly(a, pin))) {
           return true;
         }
         if (Array.isArray(exp.unlockedAllyPinIds) && exp.unlockedAllyPinIds.includes(pin.id)) {
@@ -34836,11 +35003,11 @@ body.mode-modern .story-intro-badge {
           );
           return false;
         }
-        if (Array.isArray(exp.deadAllyPinIds) && exp.deadAllyPinIds.includes(pin.id)) {
+        if (isPinAllyDead(exp, pin)) {
           showToast(`${pin.title} morreu em combate e não pode mais ser recrutado.`, 'error');
           return false;
         }
-        if (exp.allies.some(a => a.sourcePinId === pin.id)) {
+        if (exp.allies.some(a => isPinSameAlly(a, pin))) {
           showToast(`${pin.title} já está no seu grupo!`, 'info');
           return false;
         }
@@ -34857,6 +35024,7 @@ body.mode-modern .story-intro-badge {
         const newAlly = normalizeAllyObject({
           id: uid(),
           sourcePinId: pin.id,
+          memoryKey: pin.memoryEnabled ? getPinMemoryKey(pin) : '',
           name: pin.title || 'Aliado',
           hp: totalAllyHp,
           maxHp: totalAllyHp,
@@ -34908,9 +35076,10 @@ body.mode-modern .story-intro-badge {
         return true;
       }
 
-      async function dismissAllyBySourcePinId(pinId) {
+        async function dismissAllyBySourcePinId(pinId) {
         const exp = getExplorer();
-        const found = exp?.allies?.find(a => a.sourcePinId === pinId);
+        const pinObj = findPinByIdInTree(pinId);
+        const found = exp?.allies?.find(a => a.sourcePinId === pinId || (pinObj && isPinSameAlly(a, pinObj)));
         if (!found) {
           showToast('Este personagem não está no seu grupo.', 'info');
           return false;
@@ -38549,10 +38718,13 @@ body.mode-modern .story-intro-badge {
                 });
               }
             }
-            if (deadSaved?.sourcePinId) {
+              if (deadSaved?.sourcePinId || deadSaved?.memoryKey) {
               if (!Array.isArray(exp.deadAllyPinIds)) exp.deadAllyPinIds = [];
-              if (!exp.deadAllyPinIds.includes(deadSaved.sourcePinId)) {
+              if (deadSaved.sourcePinId && !exp.deadAllyPinIds.includes(deadSaved.sourcePinId)) {
                 exp.deadAllyPinIds.push(deadSaved.sourcePinId);
+              }
+              if (deadSaved.memoryKey && !exp.deadAllyPinIds.includes(deadSaved.memoryKey)) {
+                exp.deadAllyPinIds.push(deadSaved.memoryKey);
               }
             }
             exp.allies = (exp.allies || []).filter(a => a.id !== t.allyId);
@@ -40102,8 +40274,39 @@ body.mode-modern .story-intro-badge {
             });
           }
 
-          if (editingItemId) {
+            if (editingItemId) {
             syncItemPinsWithData(payload);
+            const wasLight = prevItemBackup?.type === 'light_item';
+            const isLightNow = payload.type === 'light_item';
+            if (wasLight || isLightNow) {
+              const newMaxUses = isLightNow ? getItemLightMaxUses(payload) : 0;
+              const maxChanged = !wasLight || (isLightNow && getItemLightMaxUses(prevItemBackup) !== newMaxUses);
+              [root.explorer, ...Object.values(root.localHeroStates || {})].forEach(h => {
+                if (!h || typeof h !== 'object') return;
+                ['head', 'hand1', 'hand2', 'body', 'feet'].forEach(slot => {
+                  const entry = h.equipment?.[slot];
+                  if (!entry || entry.blockedBy || entry.itemId !== payload.id) return;
+                  if (!isLightNow) {
+                    delete entry.lightUses;
+                    delete entry.lightLit;
+                  } else if (maxChanged) {
+                    entry.lightUses = newMaxUses;
+                    entry.lightLit = true;
+                  }
+                });
+                if (Array.isArray(h.inventoryItemIds)) {
+                  if (!Array.isArray(h.inventoryQuantities)) h.inventoryQuantities = [0, 0, 0, 0, 0];
+                  for (let i = 0; i < 5; i++) {
+                    if (h.inventoryItemIds[i] !== payload.id || isContinuationSlot(h.inventory?.[i])) continue;
+                    if (!isLightNow) {
+                      h.inventoryQuantities[i] = 0;
+                    } else if (maxChanged) {
+                      h.inventoryQuantities[i] = newMaxUses;
+                    }
+                  }
+                }
+              });
+            }
           }
 
           syncExplorerItemsWithCatalog(root.explorer);
@@ -40669,7 +40872,7 @@ body.mode-modern .story-intro-badge {
         $('btn-pin-recruit').addEventListener('click', async () => {
           const pin = currentMap?.pins.find(p => p.id === selectedPinId);
           if (!pin || !pin.allyEnabled) return;
-          const already = getExplorer()?.allies?.some(a => a.sourcePinId === pin.id);
+          const already = getExplorer()?.allies?.some(a => isPinSameAlly(a, pin));
           if (already) await dismissAllyBySourcePinId(pin.id);
           else await recruitAllyFromPin(pin);
         });
@@ -40988,13 +41191,21 @@ body.mode-modern .story-intro-badge {
           'pin-story-enabled-input',
           'pin-unlock-enabled-input',
           'pin-complete-enabled-input',
+          'pin-memory-enabled-input',
           'pin-dialogue-enabled-input'
-        ].forEach(id => $(id).addEventListener('change', updatePinFunctionsTabBadge));
+        ].forEach(id => $(id)?.addEventListener('change', updatePinFunctionsTabBadge));
         $('pin-unlock-enabled-input').addEventListener('change', (e) => {
           $('pin-unlock-config').classList.toggle('hidden', !e.target.checked);
         });
         $('pin-complete-enabled-input').addEventListener('change', updatePinCompleteUI);
         $('pin-complete-trigger-input').addEventListener('change', updatePinCompleteUI);
+        $('pin-memory-enabled-input')?.addEventListener('change', (e) => {
+          const on = e.target.checked;
+          $('pin-memory-config')?.classList.toggle('hidden', !on);
+          if (on && $('pin-memory-group-input') && !$('pin-memory-group-input').value.trim()) {
+            $('pin-memory-group-input').value = ($('pin-title-input')?.value || '').trim();
+          }
+        });
         $('pin-story-enabled-input').addEventListener('change', (e) => {
           $('pin-story-config').classList.toggle('hidden', !e.target.checked);
         });
@@ -41802,6 +42013,17 @@ body.mode-modern .story-intro-badge {
           payload.completeTrigger = completeEnabled ? completeTrigger : 'interact';
           payload.completeSourcePinId = (completeEnabled && completeTrigger === 'other_pin') ? completeSourcePinId : '';
           payload.completeSourceCondition = (completeEnabled && completeTrigger === 'other_pin') ? completeSourceCondition : 'interact';
+
+          const memoryEnabled = Boolean($('pin-memory-enabled-input')?.checked);
+          const memoryGroup = ($('pin-memory-group-input')?.value || '').trim();
+          if (memoryEnabled && !memoryGroup) {
+            switchPinModalTab('funcoes');
+            showToast('Digite o identificador do personagem na Memória Compartilhada.', 'warning');
+            $('pin-memory-group-input')?.focus();
+            return;
+          }
+          payload.memoryEnabled = memoryEnabled;
+          payload.memoryGroup = memoryEnabled ? memoryGroup : '';
           const validExtrasForRefs = dialogueEnabled ? payload.dialogueExtraTrees : [];
           if (Array.isArray(payload.extraChallenges)) {
             payload.extraChallenges.forEach(ch => {
@@ -41923,6 +42145,8 @@ body.mode-modern .story-intro-badge {
                   exp.unlockedPinIds = exp.unlockedPinIds.filter(id => id !== editingPinId);
                 }
 
+                                const chalBaseKey = getPinMemoryKey(savedPin);
+                const mainKeysToReset = new Set([editingPinId, chalBaseKey].filter(Boolean));
                 const challengeModeChanged = Boolean(
                   !payload.hasChallenge ||
                   (prevPinBackup.hasChallenge && prevPinBackup.challengeType !== payload.challengeType)
@@ -41932,8 +42156,8 @@ body.mode-modern .story-intro-badge {
                 const resetExtraDeliveryKeys = new Set();
                 const validExtraChalKeys = new Set();
                 if (payload.hasChallenge) {
-                  (payload.extraChallenges || []).forEach(c => {
-                    const k = `${editingPinId}:${c.id}`;
+                  (payload.extraChallenges || []).forEach((c, idx) => {
+                    const k = savedPin.memoryEnabled ? `${chalBaseKey}:chal_${idx + 2}` : `${editingPinId}:${c.id}`;
                     validExtraChalKeys.add(k);
                     const prevCh = prevExtrasById.get(c.id);
                     if (prevCh) {
@@ -41951,11 +42175,11 @@ body.mode-modern .story-intro-badge {
                     }
                   });
                 }
-                const isOrphanExtraKey = (k) => String(k).startsWith(`${editingPinId}:`) && !validExtraChalKeys.has(k);
+                const isOrphanExtraKey = (k) => !savedPin.memoryEnabled && String(k).startsWith(`${editingPinId}:`) && !validExtraChalKeys.has(k);
                 if (challengeModeChanged || !payload.hasChallenge || (prevPinBackup.extraChallenges || []).length || resetExtraChalKeys.size || resetExtraDeliveryKeys.size) {
                   if (Array.isArray(exp.completedChallenges)) {
                     const nextCompleted = exp.completedChallenges.filter(id =>
-                      !(challengeModeChanged && id === editingPinId) && !isOrphanExtraKey(id) && !resetExtraChalKeys.has(id)
+                      !(challengeModeChanged && mainKeysToReset.has(id)) && !isOrphanExtraKey(id) && !resetExtraChalKeys.has(id)
                     );
                     if (nextCompleted.length !== exp.completedChallenges.length) {
                       prevCompletedChallenges = [...exp.completedChallenges];
@@ -41963,9 +42187,13 @@ body.mode-modern .story-intro-badge {
                     }
                   }
                   if (exp.challengeAttempts) {
-                    if (challengeModeChanged && Object.prototype.hasOwnProperty.call(exp.challengeAttempts, editingPinId)) {
-                      if (prevAttemptsBackup === null) prevAttemptsBackup = deepCloneData(exp.challengeAttempts);
-                      delete exp.challengeAttempts[editingPinId];
+                    if (challengeModeChanged) {
+                      mainKeysToReset.forEach(mk => {
+                        if (Object.prototype.hasOwnProperty.call(exp.challengeAttempts, mk)) {
+                          if (prevAttemptsBackup === null) prevAttemptsBackup = deepCloneData(exp.challengeAttempts);
+                          delete exp.challengeAttempts[mk];
+                        }
+                      });
                     }
                     Object.keys(exp.challengeAttempts).forEach(k => {
                       if (isOrphanExtraKey(k) || resetExtraChalKeys.has(k)) {
@@ -41991,9 +42219,13 @@ body.mode-modern .story-intro-badge {
                   JSON.stringify(prevPinBackup.challengeReqItems || ['', '', '']) !== JSON.stringify(payload.challengeReqItems || ['', '', '']) ||
                   (Number(prevPinBackup.challengeReqGold) || 0) !== (Number(payload.challengeReqGold) || 0)
                 );
-                if (deliveryChanged && exp.challengeDeliveries && Object.prototype.hasOwnProperty.call(exp.challengeDeliveries, editingPinId)) {
-                  if (prevDeliveriesBackup === null) prevDeliveriesBackup = deepCloneData(exp.challengeDeliveries);
-                  delete exp.challengeDeliveries[editingPinId];
+                if (deliveryChanged && exp.challengeDeliveries) {
+                  mainKeysToReset.forEach(mk => {
+                    if (Object.prototype.hasOwnProperty.call(exp.challengeDeliveries, mk)) {
+                      if (prevDeliveriesBackup === null) prevDeliveriesBackup = deepCloneData(exp.challengeDeliveries);
+                      delete exp.challengeDeliveries[mk];
+                    }
+                  });
                 }
 
                 const lootChanged = Boolean(
@@ -42046,7 +42278,7 @@ body.mode-modern .story-intro-badge {
               ...Object.values(rootForAllies?.localHeroStates || {})
             ].filter(h => h && Array.isArray(h.allies));
             heroesToSyncAllies.forEach(heroObj => {
-              const allyIdx = heroObj.allies.findIndex(a => a.sourcePinId === savedPin.id);
+              const allyIdx = heroObj.allies.findIndex(a => isPinSameAlly(a, savedPin));
               if (allyIdx !== -1 && savedPin.allyEnabled) {
                 const curAlly = heroObj.allies[allyIdx];
                 const eqStats = getEquipmentStatsFromSlots(savedPin.characterEquip);
@@ -42056,6 +42288,7 @@ body.mode-modern .story-intro-badge {
                 const nextMaxHp = Math.min(999, nextBaseHp + eqStats.hpBonus);
                 heroObj.allies[allyIdx] = normalizeAllyObject({
                   ...curAlly,
+                  memoryKey: savedPin.memoryEnabled ? getPinMemoryKey(savedPin) : '',
                   name: savedPin.title || 'Aliado',
                   maxHp: nextMaxHp,
                   hp: Math.min(nextMaxHp, curAlly.hp),
@@ -42094,9 +42327,10 @@ body.mode-modern .story-intro-badge {
               JSON.stringify(prevPinBackup.dialogueAfterLoss || []) !== JSON.stringify(payload.dialogueAfterLoss || []) ||
               JSON.stringify(prevPinBackup.dialogueAfterTrade || []) !== JSON.stringify(payload.dialogueAfterTrade || []) ||
               JSON.stringify(prevPinBackup.dialogueExtraTrees || []) !== JSON.stringify(payload.dialogueExtraTrees || []);
-            if (dlgChanged) {
+                if (dlgChanged) {
+              const keysToClear = new Set([editingPinId, getPinMemoryKey(prevPinBackup), getPinMemoryKey(savedPin)].filter(Boolean));
               Object.keys(exp.dialogueStates).forEach(k => {
-                if (k === editingPinId || k.startsWith(`${editingPinId}:`)) delete exp.dialogueStates[k];
+                if (keysToClear.has(k.split(':')[0])) delete exp.dialogueStates[k];
               });
               needsPostPinSave = true;
             }
