@@ -3396,9 +3396,133 @@
       72% { stroke-dashoffset: -45; opacity: 0.45; }
       100% { stroke-dashoffset: -90; opacity: 0; }
     }
-    @keyframes voltSpark {
+        @keyframes voltSpark {
       0% { transform: translate(0, 0) rotate(var(--r, 0deg)) scaleX(0.35); opacity: 1; }
       100% { transform: translate(var(--tx, 40px), var(--ty, -24px)) rotate(var(--r, 0deg)) scaleX(1.35); opacity: 0; }
+    }
+
+    /* ===== 9. GELO — Cristal Glacial & Geada ===== */
+    .d3d-elem-gelo .d3d-face {
+      background:
+        radial-gradient(circle at 24% 20%, rgba(255, 255, 255, 0.92) 0%, transparent 46%),
+        linear-gradient(145deg, #ecfeff 0%, #67e8f9 48%, #0e7490 100%);
+      border-color: #cffafe;
+      box-shadow:
+        inset 0 2px 8px #ffffff,
+        inset 0 -4px 10px rgba(22, 78, 99, 0.52),
+        0 0 24px rgba(34, 211, 238, 0.58);
+    }
+    .d3d-elem-gelo .d3d-pip {
+      background: radial-gradient(circle at 32% 28%, #ecfeff 0%, #0891b2 46%, #164e63 100%);
+      box-shadow: 0 1px 2px rgba(255, 255, 255, 0.85), inset 0 1px 2px rgba(8, 51, 68, 0.55);
+    }
+    .d3d-ice-halo {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 254, 255, 0.68) 0%, rgba(103, 232, 249, 0.34) 45%, rgba(8, 145, 178, 0.12) 66%, transparent 78%);
+      animation: elemIceBreathe 1.5s ease-in-out infinite;
+    }
+    .d3d-ice-crystal {
+      transform-origin: 60px 60px;
+      animation: iceCrystalSpin 9s linear infinite;
+    }
+    .d3d-frost-shard {
+      width: var(--sz, 8px);
+      height: calc(var(--sz, 8px) * 1.9);
+      background: linear-gradient(180deg, #ffffff 0%, #a5f3fc 48%, #0891b2 100%);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      filter: drop-shadow(0 0 6px rgba(103, 232, 249, 0.92));
+      animation: frostShardPop 1.1s cubic-bezier(0.18, 0.85, 0.32, 1) infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .d3d-snow-mote {
+      width: var(--sz, 5px);
+      height: var(--sz, 5px);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px #67e8f9;
+      animation: snowTwinkle 1.05s ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+    @keyframes elemIceBreathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.78; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes iceCrystalSpin {
+      0% { transform: rotate(0deg) scale(0.96); }
+      50% { transform: rotate(180deg) scale(1.05); }
+      100% { transform: rotate(360deg) scale(0.96); }
+    }
+    @keyframes frostShardPop {
+      0% { transform: translate(0, 0) rotate(var(--r, 0deg)) scale(0.25); opacity: 0; }
+      24% { opacity: 1; }
+      72% { transform: translate(var(--tx, 34px), var(--ty, -30px)) rotate(var(--r, 0deg)) scale(1.08); opacity: 0.94; }
+      100% { transform: translate(calc(var(--tx, 34px) * 1.18), calc(var(--ty, -30px) * 1.18)) rotate(var(--r, 0deg)) scale(0.35); opacity: 0; }
+    }
+    @keyframes snowTwinkle {
+      0%, 100% { transform: translate(var(--x, 0px), var(--y, 0px)) scale(0.25); opacity: 0; }
+      50% { transform: translate(var(--x, 0px), calc(var(--y, 0px) + 6px)) scale(1.2); opacity: 1; }
+    }
+
+    /* ===== 10. PSÍQUICO — Ametista Mental & Ondas Telecinéticas ===== */
+    .d3d-elem-psiquico .d3d-face {
+      background:
+        radial-gradient(circle at 26% 22%, rgba(251, 207, 232, 0.56) 0%, transparent 46%),
+        linear-gradient(145deg, #f472b6 0%, #a21caf 52%, #4a044e 100%);
+      border-color: #fbcfe8;
+      box-shadow:
+        inset 0 2px 7px rgba(253, 242, 248, 0.65),
+        inset 0 -4px 10px rgba(74, 4, 78, 0.72),
+        0 0 24px rgba(236, 72, 153, 0.62);
+    }
+    .d3d-elem-psiquico .d3d-pip {
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fbcfe8 44%, #db2777 100%);
+      box-shadow: 0 0 7px rgba(244, 114, 182, 0.95);
+    }
+    .d3d-psy-aura {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 207, 232, 0.48) 0%, rgba(219, 39, 119, 0.36) 44%, rgba(162, 28, 175, 0.14) 66%, transparent 78%);
+      animation: elemFireBreathe 1.35s ease-in-out infinite;
+    }
+    .d3d-psy-wave {
+      position: absolute;
+      inset: 16%;
+      border-radius: 50%;
+      border: 2px solid rgba(249, 168, 212, 0.92);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.65), inset 0 0 8px rgba(232, 121, 249, 0.45);
+      animation: psyWavePulse 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .d3d-psy-sigil {
+      transform-origin: 60px 60px;
+      animation: psySigilSpin 5.6s linear infinite;
+    }
+    .d3d-psy-orb {
+      width: var(--sz, 9px);
+      height: var(--sz, 9px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f9a8d4 35%, #c026d3 78%, transparent 100%);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.92);
+      animation: psyOrbFloat var(--dur, 1.15s) ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+    @keyframes psyWavePulse {
+      0% { transform: scale(0.42); opacity: 0.96; }
+      72% { opacity: 0.44; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    @keyframes psySigilSpin {
+      0% { transform: rotate(0deg) scale(0.95); opacity: 0.78; }
+      50% { transform: rotate(-180deg) scale(1.07); opacity: 1; }
+      100% { transform: rotate(-360deg) scale(0.95); opacity: 0.78; }
+    }
+    @keyframes psyOrbFloat {
+      0%, 100% { transform: translate(var(--sx, -34px), var(--sy, -22px)) scale(0.35); opacity: 0; }
+      35% { opacity: 1; }
+      65% { transform: translate(var(--ex, 26px), var(--ey, -34px)) scale(1.15); opacity: 0.95; }
     }
 
     .d3d-theme-flee .d3d-face {
@@ -3804,6 +3928,8 @@
     .dice-3d-hud.elem-luz { border-color: #ca8a04; color: #854d0e; }
     .dice-3d-hud.elem-escuridao { border-color: #6d28d9; color: #4c1d95; }
     .dice-3d-hud.elem-eletricidade { border-color: #2563eb; color: #1d4ed8; }
+    .dice-3d-hud.elem-gelo { border-color: #0891b2; color: #0e7490; }
+    .dice-3d-hud.elem-psiquico { border-color: #db2777; color: #9d174d; }
 
     .dice-3d-hud-total {
       padding: 2px 9px;
@@ -16984,10 +17110,12 @@ body.mode-modern .story-intro-badge {
                 <option value="luz">Luz</option>
                 <option value="escuridao">Escuridão</option>
                 <option value="eletricidade">Eletricidade</option>
+                <option value="gelo">Gelo</option>
+                <option value="psiquico">Psíquico</option>
               </select>
             </div>
 
-            <div class="form-group hidden" id="item-tactical-targets-wrap" style="margin-bottom:0;">
+            <div class="form-group hidden" id="item-tactical-targets-wrap"
               <label for="item-tactical-targets-input">Quantia de Inimigos atingidos</label>
               <select id="item-tactical-targets-input" class="select-field">
                 <option value="1">1 inimigo (alvo)</option>
@@ -17024,10 +17152,13 @@ body.mode-modern .story-intro-badge {
                 <option value="luz">Luz</option>
                 <option value="escuridao">Escuridão</option>
                 <option value="eletricidade">Eletricidade</option>
+                <option value="gelo">Gelo</option>
+                <option value="psiquico">Psíquico</option>
               </select>
             </div>
           </div>
-         <span id="item-accessory-hint" style="font-size:0.72rem; color:var(--text-muted);"></span>
+         <span id="item-accessory-hint"
+ style="font-size:0.72rem; color:var(--text-muted);"></span>
         </div>
 
         <div class="hidden" id="item-projectile-box"
@@ -17111,6 +17242,8 @@ body.mode-modern .story-intro-badge {
               <option value="luz">Luz</option>
               <option value="escuridao">Escuridão</option>
               <option value="eletricidade">Eletricidade</option>
+              <option value="gelo">Gelo</option>
+              <option value="psiquico">Psíquico</option>
             </select>
           </div>
         </div>
@@ -17750,14 +17883,14 @@ body.mode-modern .story-intro-badge {
 
           <div class="tutorial-card highlight">
             <div class="tutorial-card-head">
-              <h4>Catálogo de Itens, Armas Lendárias e Arraste</h4>
-              <span class="tutorial-pill">8 Elementos • Corpo &amp; Mochila</span>
+            <h4>Catálogo de Itens, Armas Lendárias e Arraste</h4>
+              <span class="tutorial-pill">10 Elementos • Corpo &amp; Mochila</span>
             </div>
             <ul class="tutorial-list">
               <li><strong>Catálogo Flutuante de Itens:</strong> janela arrastável com busca e filtro — crie armas, armaduras, itens mágicos/dispositivos, moedas/R$, comuns, poções/kits (1D6 a 3D6 HP, até 3 por espaço), elixires de vitalidade (+HP máx.), <strong>Itens com Luz</strong> e equipamentos com <strong>Bônus de HP Máximo</strong>. Use <strong>Mapa</strong> (ou arraste) para jogar no chão, ou <strong>Ficha</strong> (ou arraste para a Ficha/Token) para dar como <strong>item inicial</strong>.</li>
               <li><strong>Item com Luz (Nv. 1 a 3):</strong> define o alcance de iluminação (<em>Nv. 1: +1 quadrado</em>, <em>Nv. 2: +2 quadrados</em>, <em>Nv. 3: mapa inteiro</em>) e a quantia de usos (0 = ilimitado). Equipar ou soltar no mapa acende o item e consome 1 uso (ao exportar para Exploração, os usos voltam ao máximo); ao zerar, não acende mais.</li>
               <li><strong>Arma Arcana:</strong> tipo de arma com raridade configurável (<em>Comum, Mágica</em> ou <em>Lendária</em>), vínculo opcional com munição/carga e alcance de disparo em <strong>alvo único</strong> ou <strong>em área (todos os inimigos)</strong>.</li>
-              <li><strong>Armas Lendárias (8 Elementos):</strong> bônus de ataque (+1 a +3), dados extras (0 a +3D6) e elemento à escolha (<em>Fogo, Água, Vento, Terra, Veneno, Luz, Escuridão</em> ou <em>Eletricidade</em>) com cor e efeito visual próprios nos dados 3D.</li>
+              <li><strong>Armas Lendárias (10 Elementos):</strong> bônus de ataque (+1 a +3), dados extras (0 a +3D6) e elemento à escolha (<em>Fogo, Água, Vento, Terra, Veneno, Luz, Escuridão, Eletricidade, Gelo</em> ou <em>Psíquico</em>) com cor e efeito visual próprios nos dados 3D.</li>
               <li><strong>Armas de Projétil &amp; Munições (também em Mágicas/Lendárias):</strong> a arma carrega consigo a quantia por coleta da munição vinculada; todo excedente vai para a mochila somando até o <strong>limite por espaço</strong> (ocupando 1 ou 2 espaços por pilha). Ao zerar os disparos na arma durante o combate, ela <strong>recarrega automaticamente</strong> puxando da mochila.</li>
               <li><strong>Itens Táticos de Combate e Sobrevivência (5 Tipos):</strong> <em>Item / Poção de Dano</em> (1D6 a 10D6, Normal ou Elemental, 1 a 3 alvos ou todos), <em>Poção de Suporte</em> (+1D6 a +10D6 e elemento opcional pelo resto do combate), <em>Item de Fuga</em> (fuga automática imediata), <em>Item de Reviver</em> (levanta aliado nocauteado ou o jogador ao cair a 0 HP na luta) e <em>Item de Vida</em> (revive na Tela de Morte restaurando 25%, 50%, 75% ou 100% do HP). Todos aceitam limite de usos (ou 0 = ilimitado).</li>
               <li><strong>Acessórios (2 Espaços no Corpo):</strong> anéis, colares e amuletos com 4 efeitos configuráveis — <em>+1 Vida Máxima</em> (1 espaço), <em>+1 Dano Comum</em> (1 espaço), <em>+1 Dano Elemental</em> (1 espaço) ou <em>Resistência Elemental ÷2</em> (ocupa os 2 espaços de acessórios).</li>
@@ -18133,7 +18266,9 @@ body.mode-modern .story-intro-badge {
         veneno:    { label: 'Veneno',    color: '#15803d', bg: 'rgba(240, 253, 244, 0.96)' },
         luz:       { label: 'Luz',       color: '#ca8a04', bg: 'rgba(254, 252, 232, 0.98)' },
         escuridao:    { label: 'Escuridão',    color: '#6d28d9', bg: 'rgba(245, 243, 255, 0.96)' },
-        eletricidade: { label: 'Eletricidade', color: '#2563eb', bg: 'rgba(219, 234, 254, 0.98)' }
+        eletricidade: { label: 'Eletricidade', color: '#2563eb', bg: 'rgba(219, 234, 254, 0.98)' },
+        gelo:         { label: 'Gelo',         color: '#0891b2', bg: 'rgba(236, 254, 255, 0.98)' },
+        psiquico:     { label: 'Psíquico',     color: '#db2777', bg: 'rgba(253, 242, 248, 0.98)' }
       };
       const ELEMENT_KEYS = Object.keys(ELEMENT_CONFIG);
 
@@ -19657,7 +19792,55 @@ body.mode-modern .story-intro-badge {
                   <span class="d3d-p d3d-spark" style="--len:15px;--tx:-40px;--ty:26px;--r:-32deg;--d:0.28s;"></span>
                   <span class="d3d-p d3d-spark" style="--len:16px;--tx:42px;--ty:24px;--r:30deg;--d:0.08s;"></span>
                   <span class="d3d-p d3d-spark" style="--len:12px;--tx:0px;--ty:-46px;--r:90deg;--d:0.2s;"></span>
-                  <span class="d3d-p d3d-spark" style="--len:12px;--tx:0px;--ty:46px;--r:-90deg;--d:0.34s;"></span>`
+                                    <span class="d3d-p d3d-spark" style="--len:12px;--tx:0px;--ty:46px;--r:-90deg;--d:0.34s;"></span>`
+              };
+            case 'gelo':
+              return {
+                back: `
+                  <div class="d3d-ice-halo"></div>
+                  <svg viewBox="0 0 120 120" fill="none">
+                    <g class="d3d-ice-crystal" stroke="#cffafe" stroke-linecap="round">
+                      <circle cx="60" cy="60" r="36" stroke-width="1.3" stroke-dasharray="6 6" opacity="0.72"/>
+                      <path d="M60 10 V110 M16 35 L104 85 M104 35 L16 85" stroke-width="2.1"/>
+                      <path d="M60 22 L52 16 M60 22 L68 16 M60 98 L52 104 M60 98 L68 104" stroke-width="1.8"/>
+                      <path d="M27 41 L25 32 M27 41 L18 44 M93 79 L95 88 M93 79 L102 76" stroke-width="1.8"/>
+                      <path d="M93 41 L95 32 M93 41 L102 44 M27 79 L25 88 M27 79 L18 76" stroke-width="1.8"/>
+                      <polygon points="60,36 80,48 80,72 60,84 40,72 40,48" fill="rgba(165,243,252,0.18)" stroke="#ffffff" stroke-width="1.5"/>
+                    </g>
+                  </svg>`,
+                front: `
+                  <span class="d3d-p d3d-frost-shard" style="--sz:8px;--tx:-40px;--ty:-30px;--r:-48deg;--d:0s;"></span>
+                  <span class="d3d-p d3d-frost-shard" style="--sz:8px;--tx:40px;--ty:-30px;--r:48deg;--d:0.16s;"></span>
+                  <span class="d3d-p d3d-frost-shard" style="--sz:7px;--tx:42px;--ty:24px;--r:122deg;--d:0.32s;"></span>
+                  <span class="d3d-p d3d-frost-shard" style="--sz:7px;--tx:-42px;--ty:24px;--r:-122deg;--d:0.48s;"></span>
+                  <span class="d3d-p d3d-frost-shard" style="--sz:6px;--tx:0px;--ty:-46px;--r:0deg;--d:0.24s;"></span>
+                  <span class="d3d-p d3d-snow-mote" style="--sz:5px;--x:-28px;--y:-36px;--d:0.08s;"></span>
+                  <span class="d3d-p d3d-snow-mote" style="--sz:4px;--x:30px;--y:-34px;--d:0.36s;"></span>
+                  <span class="d3d-p d3d-snow-mote" style="--sz:5px;--x:22px;--y:34px;--d:0.6s;"></span>
+                  <span class="d3d-p d3d-snow-mote" style="--sz:4px;--x:-24px;--y:32px;--d:0.2s;"></span>`
+              };
+            case 'psiquico':
+              return {
+                back: `
+                  <div class="d3d-psy-aura"></div>
+                  <div class="d3d-psy-wave" style="--d:0s;"></div>
+                  <div class="d3d-psy-wave" style="--d:0.44s;"></div>
+                  <div class="d3d-psy-wave" style="--d:0.88s;"></div>
+                  <svg viewBox="0 0 120 120" fill="none">
+                    <g class="d3d-psy-sigil" stroke-linecap="round">
+                      <circle cx="60" cy="60" r="42" stroke="rgba(249,168,212,0.8)" stroke-width="1.5" stroke-dasharray="14 8 4 8"/>
+                      <path d="M18 60 Q60 22 102 60 Q60 98 18 60 Z" fill="rgba(232,121,249,0.14)" stroke="#f9a8d4" stroke-width="1.8"/>
+                      <circle cx="60" cy="60" r="16" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
+                      <polygon points="60,12 64,20 60,28 56,20" fill="#fbcfe8"/>
+                      <polygon points="60,92 64,100 60,108 56,100" fill="#fbcfe8"/>
+                    </g>
+                  </svg>`,
+                front: `
+                  <span class="d3d-p d3d-psy-orb" style="--sz:10px;--sx:-42px;--sy:-20px;--ex:-18px;--ey:-42px;--dur:1.1s;--d:0s;"></span>
+                  <span class="d3d-p d3d-psy-orb" style="--sz:8px;--sx:42px;--sy:-24px;--ex:20px;--ey:34px;--dur:1.25s;--d:0.22s;"></span>
+                  <span class="d3d-p d3d-psy-orb" style="--sz:9px;--sx:36px;--sy:30px;--ex:-26px;--ey:38px;--dur:1.18s;--d:0.46s;"></span>
+                  <span class="d3d-p d3d-psy-orb" style="--sz:7px;--sx:-38px;--sy:28px;--ex:-44px;--ey:-12px;--dur:1.0s;--d:0.68s;"></span>
+                  <span class="d3d-p d3d-psy-orb" style="--sz:6px;--sx:0px;--sy:-46px;--ex:32px;--ey:-30px;--dur:1.12s;--d:0.32s;"></span>`
               };
             default:
               return { back: '', front: '' };
