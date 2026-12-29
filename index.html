@@ -16724,7 +16724,7 @@ body.mode-modern .story-intro-badge {
             <div id="creator-starter-shop-items" class="creator-starter-item-list"></div>
 
             <span style="font-size:0.72rem; color:var(--text-muted);">
-              O jogador pode repetir o mesmo item (cada unidade conta no limite). A loja some após confirmar e reabre se ele morrer e usar <strong>Reiniciar Tudo</strong>.
+              Defina ao lado de cada item o máximo que o jogador pode escolher (1 a 3 unidades; cada unidade conta no limite total). A loja some após confirmar e reabre se ele morrer e usar <strong>Reiniciar Tudo</strong>.
             </span>
           </div>
         </div>
@@ -31678,6 +31678,7 @@ body.mode-modern .story-intro-badge {
         }
         if (wipeStarterShop && rootMap.starterShop) {
           rootMap.starterShop.itemIds = [];
+          rootMap.starterShop.itemLimits = {};
         }
         if (rootMap.localHeroStates && typeof rootMap.localHeroStates === 'object') {
           Object.keys(rootMap.localHeroStates).forEach(mId => {
@@ -43650,8 +43651,11 @@ body.mode-modern .story-intro-badge {
                       it.ammoItemId = '';
                     }
                   });
-                  if (root.starterShop && Array.isArray(root.starterShop.itemIds)) {
+                    if (root.starterShop && Array.isArray(root.starterShop.itemIds)) {
                     root.starterShop.itemIds = root.starterShop.itemIds.filter(id => id !== item.id);
+                    if (root.starterShop.itemLimits && typeof root.starterShop.itemLimits === 'object') {
+                      delete root.starterShop.itemLimits[item.id];
+                    }
                   }
                   purgeRefsRecursive(root);
                   if (Array.isArray(root.pinTemplates) && root.pinTemplates.length) {
@@ -52524,14 +52528,25 @@ if (kind === 'subBoom') {
       ========================================================= */
       let tempStarterShopSelection = {};
 
+            const STARTER_SHOP_MAX_PER_ITEM = 3;
+
       function createDefaultStarterShop() {
         return {
           enabled: false,
           title: 'Equipamento Inicial',
           instructions: '',
           maxItems: 2,
-          itemIds: []
+          itemIds: [],
+          itemLimits: {}
         };
+      }
+
+      function getStarterShopItemLimit(shop, itemId) {
+        const raw = parseInt(shop?.itemLimits?.[itemId], 10);
+        if (Number.isFinite(raw)) {
+          return Math.max(1, Math.min(STARTER_SHOP_MAX_PER_ITEM, raw));
+        }
+        return 1;
       }
 
       function normalizeStarterShopObject(raw, itemsList = null) {
@@ -52540,12 +52555,22 @@ if (kind === 'subBoom') {
         const validSet = Array.isArray(itemsList) ? new Set(itemsList.map(it => it.id)) : null;
         const rawIds = Array.isArray(raw.itemIds) ? raw.itemIds.map(String).filter(Boolean) : [];
         const uniqueIds = Array.from(new Set(rawIds)).filter(id => (!validSet || validSet.has(id)));
+        const maxItems = Math.max(1, Math.min(20, parseInt(raw.maxItems, 10) || 2));
+        const rawLimits = raw.itemLimits && typeof raw.itemLimits === 'object' ? raw.itemLimits : null;
+        const itemLimits = {};
+        uniqueIds.forEach(id => {
+          const parsed = rawLimits ? parseInt(rawLimits[id], 10) : NaN;
+          itemLimits[id] = Number.isFinite(parsed)
+            ? Math.max(1, Math.min(STARTER_SHOP_MAX_PER_ITEM, parsed))
+            : 1;
+        });
         return {
           enabled: Boolean(raw.enabled),
           title: String(raw.title || def.title).trim() || def.title,
           instructions: String(raw.instructions || '').trim(),
-          maxItems: Math.max(1, Math.min(20, parseInt(raw.maxItems, 10) || 2)),
-          itemIds: uniqueIds
+          maxItems,
+          itemIds: uniqueIds,
+          itemLimits
         };
       }
 
@@ -52698,14 +52723,19 @@ if (kind === 'subBoom') {
           return false;
         }
 
-        // Expande a lista de itens ordenando armas antes de munições (para preencher a arma primeiro)
+        // Expande a lista de itens respeitando o limite individual (1 a 3) e ordenando armas antes de munições
         const chosenItems = [];
-        Object.entries(tempStarterShopSelection).forEach(([itemId, count]) => {
+        for (const [itemId, count] of Object.entries(tempStarterShopSelection)) {
           const qty = Math.max(0, parseInt(count, 10) || 0);
           const item = findItemById(itemId);
-          if (!item || qty <= 0) return;
+          if (!item || qty <= 0) continue;
+          const itemCap = Math.min(getStarterShopItemLimit(shop, itemId), shop.maxItems);
+          if (qty > itemCap) {
+            showToast(`"${item.name}" permite no máximo ${itemCap} unidade(s).`, 'warning');
+            return false;
+          }
           for (let i = 0; i < qty; i++) chosenItems.push(item);
-        });
+        }
         const priorityOf = (it) => (isWeaponItemType(it.type) ? 0 : (it.type === 'ammo' ? 2 : 1));
         chosenItems.sort((a, b) => priorityOf(a) - priorityOf(b));
 
@@ -52769,21 +52799,28 @@ if (kind === 'subBoom') {
         box.classList.toggle('hidden', !shouldShow);
         if (!shouldShow) return;
 
-        const shop = getMapStarterShop(root);
+                const shop = getMapStarterShop(root);
         const items = getValidStarterShopItems(root);
         const validIds = new Set(items.map(it => it.id));
+        const maxAllowed = shop.maxItems;
         Object.keys(tempStarterShopSelection).forEach(id => {
-          if (!validIds.has(id)) delete tempStarterShopSelection[id];
+          if (!validIds.has(id)) {
+            delete tempStarterShopSelection[id];
+            return;
+          }
+          const cap = Math.min(getStarterShopItemLimit(shop, id), maxAllowed);
+          const cur = Math.max(0, parseInt(tempStarterShopSelection[id], 10) || 0);
+          if (cur <= 0) delete tempStarterShopSelection[id];
+          else if (cur > cap) tempStarterShopSelection[id] = cap;
         });
 
         const totalPicked = getStarterShopSelectionTotal();
-        const maxAllowed = shop.maxItems;
         const remaining = Math.max(0, maxAllowed - totalPicked);
 
         $('starter-shop-player-title').textContent = shop.title || 'Equipamento Inicial';
         $('starter-shop-player-counter').textContent = `${totalPicked} / ${maxAllowed} escolhido(s)`;
         $('starter-shop-player-desc').textContent = shop.instructions
-          || `Escolha até ${maxAllowed} item(ns) gratuito(s) para iniciar sua jornada (você pode repetir o mesmo item).`;
+          || `Escolha até ${maxAllowed} item(ns) gratuito(s) para iniciar sua jornada (respeitando o limite de cada item).`;
 
         const confirmBtn = $('btn-starter-shop-confirm');
         if (confirmBtn) {
@@ -52796,7 +52833,8 @@ if (kind === 'subBoom') {
         const listEl = $('starter-shop-player-list');
         listEl.innerHTML = '';
         items.forEach(item => {
-          const qty = Math.max(0, parseInt(tempStarterShopSelection[item.id], 10) || 0);
+          const itemCap = Math.min(getStarterShopItemLimit(shop, item.id), maxAllowed);
+          const qty = Math.max(0, Math.min(itemCap, parseInt(tempStarterShopSelection[item.id], 10) || 0));
           const badgeText = formatItemModifierBadge(item);
           const thumbHtml = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" draggable="false" />`
@@ -52811,6 +52849,7 @@ if (kind === 'subBoom') {
               <div class="item-row-name">${escapeHtml(item.name)}</div>
               <div class="item-row-meta">
                 <span class="item-mod-pill ${getItemPillClass(item)}">${escapeHtml(badgeText)}</span>
+                <span class="item-mod-pill gold">Máx. ${itemCap}x</span>
                 ${(item.type !== 'accessory' && Number(item.hpBonus) > 0) ? `<span class="item-mod-pill vitality">+${item.hpBonus} HP</span>` : ''}
                 ${item.equipSlot && item.equipSlot !== 'none' ? `<span class="item-mod-pill slot-tag">${escapeHtml(slotCfg.shortLabel)}</span>` : ''}
                 ${getItemSlotSize(item) === 2 ? '<span class="item-mod-pill size-tag">2 Esp.</span>' : ''}
@@ -52819,8 +52858,8 @@ if (kind === 'subBoom') {
             </div>
             <div class="starter-shop-stepper">
               <button type="button" class="btn btn-icon btn-sm" style="width:28px;height:28px;" data-ss-minus="${item.id}" ${qty <= 0 ? 'disabled' : ''} title="Remover 1">−</button>
-              <span class="starter-shop-qty">${qty}</span>
-              <button type="button" class="btn btn-icon btn-sm btn-primary" style="width:28px;height:28px;" data-ss-plus="${item.id}" ${remaining <= 0 ? 'disabled' : ''} title="Adicionar 1">+</button>
+              <span class="starter-shop-qty">${qty}/${itemCap}</span>
+              <button type="button" class="btn btn-icon btn-sm btn-primary" style="width:28px;height:28px;" data-ss-plus="${item.id}" ${(remaining <= 0 || qty >= itemCap) ? 'disabled' : ''} title="Adicionar 1">+</button>
             </div>
           `;
 
@@ -52830,7 +52869,7 @@ if (kind === 'subBoom') {
             renderStarterShopPlayerBox();
           });
           row.querySelector('[data-ss-plus]')?.addEventListener('click', () => {
-            if (getStarterShopSelectionTotal() >= maxAllowed) return;
+            if (getStarterShopSelectionTotal() >= maxAllowed || qty >= itemCap) return;
             tempStarterShopSelection[item.id] = qty + 1;
             renderStarterShopPlayerBox();
           });
@@ -52891,7 +52930,8 @@ if (kind === 'subBoom') {
           return;
         }
 
-        chosenItems.forEach(item => {
+                chosenItems.forEach(item => {
+          const curLimit = getStarterShopItemLimit(shop, item.id);
           const thumbHtml = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" />`
             : getItemTypeSvg(item.type);
@@ -52903,13 +52943,26 @@ if (kind === 'subBoom') {
               <div class="item-row-name" style="font-size:0.79rem;">${escapeHtml(item.name)}</div>
               <div class="item-row-meta"><span class="item-mod-pill ${getItemPillClass(item)}">${escapeHtml(formatItemModifierBadge(item))}</span></div>
             </div>
+            <select class="select-field" data-ss-limit="${item.id}" title="Quantia máxima deste item que o jogador pode escolher (1 a 3)" style="width:auto; min-width:84px; padding:4px 7px; font-size:0.74rem; flex-shrink:0;">
+              <option value="1" ${curLimit === 1 ? 'selected' : ''}>Máx. 1</option>
+              <option value="2" ${curLimit === 2 ? 'selected' : ''}>Máx. 2</option>
+              <option value="3" ${curLimit === 3 ? 'selected' : ''}>Máx. 3</option>
+            </select>
             <button type="button" class="btn btn-icon btn-sm btn-danger" style="width:28px;height:28px;" data-ss-remove="${item.id}" title="Remover da Loja Inicial">
               <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           `;
-           row.querySelector('[data-ss-remove]')?.addEventListener('click', async () => {
+          row.querySelector('[data-ss-limit]')?.addEventListener('change', async (e) => {
+            if (isExplorationMode()) return;
+            syncStarterShopFieldsFromCreatorUI();
+            if (!shop.itemLimits || typeof shop.itemLimits !== 'object') shop.itemLimits = {};
+            shop.itemLimits[item.id] = Math.max(1, Math.min(STARTER_SHOP_MAX_PER_ITEM, parseInt(e.target.value, 10) || 1));
+            await persistCurrentMap();
+          });
+          row.querySelector('[data-ss-remove]')?.addEventListener('click', async () => {
             syncStarterShopFieldsFromCreatorUI();
             shop.itemIds = (shop.itemIds || []).filter(id => id !== item.id);
+            if (shop.itemLimits && typeof shop.itemLimits === 'object') delete shop.itemLimits[item.id];
             await persistCurrentMap();
             renderStarterShopCreatorBox();
           });
@@ -52943,20 +52996,23 @@ if (kind === 'subBoom') {
           }
           const shop = getMapStarterShop();
           if (!Array.isArray(shop.itemIds)) shop.itemIds = [];
+          if (!shop.itemLimits || typeof shop.itemLimits !== 'object') shop.itemLimits = {};
           if (!shop.itemIds.includes(chosenId)) {
             shop.itemIds.push(chosenId);
+            shop.itemLimits[chosenId] = 1;
             syncStarterShopFieldsFromCreatorUI();
             await persistCurrentMap();
             renderStarterShopCreatorBox();
           }
         });
 
-    $('btn-creator-starter-shop-clear')?.addEventListener('click', async () => {
+        $('btn-creator-starter-shop-clear')?.addEventListener('click', async () => {
           if (isExplorationMode()) return;
           const shop = getMapStarterShop();
           if (!shop.itemIds?.length) return;
           syncStarterShopFieldsFromCreatorUI();
           shop.itemIds = [];
+          shop.itemLimits = {};
           await persistCurrentMap();
           renderStarterShopCreatorBox();
           showToast('Lista da Loja Inicial limpa!', 'info');
