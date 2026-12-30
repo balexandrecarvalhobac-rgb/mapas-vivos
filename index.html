@@ -1297,18 +1297,59 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24), 0 0 18px rgba(247, 217, 118, 0.35);
     }
 
-    .lighting-preview-btn {
+        .creator-preview-controls {
       position: absolute;
       bottom: 20px;
       left: 20px;
       z-index: 22;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 210px);
     }
 
     @media (max-width: 820px) {
-      .lighting-preview-btn {
+      .creator-preview-controls {
         bottom: calc(14px + env(safe-area-inset-bottom, 0px));
         left: 12px;
+        max-width: calc(100% - 175px);
       }
+    }
+
+    .map-zone-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 12px;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.24) 1px, transparent 1px);
+      background-size: calc(100% / var(--zone-cols, 8)) calc(100% / var(--zone-rows, 5));
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.3);
+    }
+
+    body.theme-dark .map-zone-grid-overlay {
+      background-image:
+        linear-gradient(to right, rgba(212, 175, 55, 0.26) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.26) 1px, transparent 1px);
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.34);
+    }
+
+    .explorer-active-zone.is-creator-preview {
+      border-style: dashed;
+      border-color: rgba(37, 99, 235, 0.56);
+      background: radial-gradient(circle at center, rgba(59, 130, 246, 0.12) 0%, rgba(37, 99, 235, 0.04) 100%);
+    }
+
+    body.theme-dark .explorer-active-zone.is-creator-preview {
+      border-color: rgba(212, 175, 55, 0.65);
+      background: radial-gradient(circle at center, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0.03) 100%);
+    }
+
+    .explorer-active-zone.is-dense-zone .explorer-active-zone-tag {
+      display: none;
     }
 
     .item-mod-pill.light {
@@ -2511,7 +2552,7 @@
       letter-spacing: 0.02em;
     }
 
-    .explorer-pin-tag {
+        .explorer-pin-tag {
       margin-top: 6px;
       padding: 3px 10px;
       border-radius: 999px;
@@ -2524,6 +2565,95 @@
       white-space: nowrap;
       box-shadow: 0 4px 12px rgba(15, 38, 78, 0.14);
       pointer-events: none;
+    }
+
+    /* Seguidores (Aliados Recrutados acompanhando o Explorador) */
+    .ally-follower-pin {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(var(--pin-scale, 1)) translate(var(--ally-ox, -68px), var(--ally-oy, 16px)) scale(0.78);
+      transform-origin: center center;
+      pointer-events: none;
+      z-index: 23;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition:
+        left var(--ally-lag, 0.28s) cubic-bezier(0.22, 1, 0.36, 1),
+        top var(--ally-lag, 0.28s) cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ally-follower-pin.is-knocked-out {
+      opacity: 0.58;
+      filter: grayscale(0.75);
+    }
+
+    .ally-follower-token {
+      border-color: #10b981;
+      background: linear-gradient(145deg, #ffffff, #ecfdf5);
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.8);
+      color: #059669;
+    }
+
+    .ally-follower-hp {
+      border-color: rgba(16, 185, 129, 0.9);
+    }
+
+    .ally-follower-tag {
+      border-color: rgba(16, 185, 129, 0.78);
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ally-follower-pin.is-png-token .explorer-token-stage {
+      padding-bottom: 6px;
+    }
+
+    .ally-follower-pin.is-png-token .ally-follower-base {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(5, 150, 105, 0.32) 0%, rgba(15, 23, 42, 0.08) 72%, transparent 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 5px 12px rgba(5, 150, 105, 0.26);
+      pointer-events: none;
+    }
+
+    .ally-follower-pin.is-png-token .ally-follower-token {
+      width: auto;
+      height: auto;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .ally-follower-pin.is-png-token .ally-follower-token img {
+      width: auto;
+      height: auto;
+      max-width: 78px;
+      max-height: 90px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.92)) drop-shadow(0 7px 12px rgba(15, 38, 78, 0.32));
+    }
+
+    #map-viewport.lighting-strict-dark .ally-follower-token {
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 0 14px rgba(16, 185, 129, 0.32);
+    }
+
+    body.theme-dark .ally-follower-tag {
+      background: rgba(15, 15, 19, 0.92);
+      border-color: rgba(52, 211, 153, 0.58);
+      color: #f3f1eb;
     }
 
     /* Selo de Desafio no Pin */
@@ -14871,14 +15001,21 @@ body.mode-modern .story-intro-badge {
 
         <div id="map-stage">
           <img id="map-image" alt="Mapa interativo" draggable="false" />
+          <div id="map-zone-grid-overlay" class="map-zone-grid-overlay hidden" aria-hidden="true"></div>
           <canvas id="map-lighting-canvas" class="hidden" width="320" height="200" aria-hidden="true"></canvas>
           <div id="pins-layer"></div>
         </div>
 
-        <button type="button" id="btn-toggle-lighting-preview" class="btn btn-sm lighting-preview-btn hidden" title="Alternar entre visão de edição e visão real do jogador neste mapa">
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
-          <span id="lighting-preview-label">Luz: Visão Criador</span>
-        </button>
+        <div class="creator-preview-controls">
+          <button type="button" id="btn-toggle-grid-preview" class="btn btn-sm hidden" title="Mostrar ou ocultar a prévia dos quadradões (áreas de interação) no Modo Criação">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span id="grid-preview-label">Grade: Oculta</span>
+          </button>
+          <button type="button" id="btn-toggle-lighting-preview" class="btn btn-sm hidden" title="Alternar entre visão de edição e visão real do jogador neste mapa">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+            <span id="lighting-preview-label">Luz: Visão Criador</span>
+          </button>
+        </div>
 
         <div class="zoom-controls">
           <button id="btn-zoom-out" class="btn btn-icon btn-sm" title="Diminuir zoom">
@@ -15118,6 +15255,17 @@ body.mode-modern .story-intro-badge {
             <option value="2">Grande (Dobro • 2x)</option>
           </select>
           <span style="font-size:0.73rem; color:var(--text-muted);">Aumenta a área do mapa mantendo os pins no tamanho original, criando mais espaço entre eles.</span>
+        </div>
+        <div class="form-group" id="map-zone-size-group">
+          <label for="map-zone-size-input">Tamanho da Área Atual (Quadradões)</label>
+          <select id="map-zone-size-input" class="select-field">
+            <option value="large">Grande — interiores pequenos (~6×4)</option>
+            <option value="normal" selected>Normal — padrão (~8×5)</option>
+            <option value="medium">Médio — fortalezas / mapas 1,5x (~12×8)</option>
+            <option value="small">Pequeno — cidades / mapas 2x (~16×10)</option>
+            <option value="micro">Micro — mapas muito extensos (~20×13)</option>
+          </select>
+          <span style="font-size:0.73rem; color:var(--text-muted);">Define o alcance de interação e iluminação por quadrado (ajusta colunas e linhas automaticamente à proporção da imagem).</span>
         </div>
         <div class="form-group" id="map-block-reset-group">
           <label class="checkbox-row">
@@ -15623,13 +15771,25 @@ body.mode-modern .story-intro-badge {
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="pin-submap-lighting-input">Iluminação do Mapa Interno</label>
-              <select id="pin-submap-lighting-input" class="select-field">
-                <option value="normal">Luz Normal (padrão)</option>
-                <option value="low">Luz Baixa (penumbra / sombra)</option>
-                <option value="dark">Escuro (preto total)</option>
-              </select>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pin-submap-lighting-input">Iluminação do Mapa Interno</label>
+                <select id="pin-submap-lighting-input" class="select-field">
+                  <option value="normal">Luz Normal (padrão)</option>
+                  <option value="low">Luz Baixa (penumbra / sombra)</option>
+                  <option value="dark">Escuro (preto total)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pin-submap-zone-size-input">Tamanho dos Quadradões</label>
+                <select id="pin-submap-zone-size-input" class="select-field">
+                  <option value="large">Grande (~6×4)</option>
+                  <option value="normal" selected>Normal (~8×5)</option>
+                  <option value="medium">Médio (~12×8)</option>
+                  <option value="small">Pequeno (~16×10)</option>
+                  <option value="micro">Micro (~20×13)</option>
+                </select>
+              </div>
             </div>
 
             <div class="form-group" style="margin-bottom:0;">
@@ -16296,7 +16456,7 @@ body.mode-modern .story-intro-badge {
                   <label for="pin-challenge-auto-zone-input" style="margin:0; color:inherit;">Tamanho do Quadradão (área de gatilho)</label>
                   <span id="pin-challenge-auto-zone-label">20%</span>
                 </div>
-                <input id="pin-challenge-auto-zone-input" type="range" min="8" max="45" step="1" value="20" style="width:100%; accent-color:#dc2626;" />
+                <input id="pin-challenge-auto-zone-input" type="range" min="3" max="45" step="1" value="20" style="width:100%; accent-color:#dc2626;" />
                 <label class="checkbox-row" style="font-size:0.79rem;">
                   <input id="pin-challenge-auto-zone-visible-input" type="checkbox" checked />
                   <span>Mostrar borda do quadradão no modo Exploração</span>
@@ -19297,6 +19457,8 @@ body.mode-modern .story-intro-badge {
       let saveQueue = Promise.resolve(); // fila serializada para evitar conflito no IndexedDB
       let pendingDbWrites = 0;
       let tempMapImageData = '';
+      let tempMapImageDims = { w: 1600, h: 1000 };
+      let tempSubmapImageDims = null;
       let tempMapCoverData = '';
       let tempMapIntroImageData = '';
       let tempMapDeathImageData = '';
@@ -22257,6 +22419,21 @@ body.mode-modern .story-intro-badge {
         return Boolean(cfg && cfg.sourceType === 'npc' && cfg.linkedPinId && pin.id === cfg.linkedPinId);
       }
 
+      function isPinRecruitedOnCurrentMap(pin) {
+        if (!pin) return false;
+        const exp = getExplorer();
+        if (!exp || !Array.isArray(exp.allies) || !exp.allies.length) return false;
+        return exp.allies.some(a =>
+          a &&
+          a.sourcePinId === pin.id &&
+          isAllyActiveOnMap(a, currentMap?.id)
+        );
+      }
+
+      function isPinHiddenAsRecruitedAlly(pin) {
+        return Boolean(isExplorationMode() && isPinRecruitedOnCurrentMap(pin));
+      }
+
       function ensureWorldExplorer(root) {
         if (!root.explorer) {
           root.explorer = createDefaultExplorer();
@@ -22458,9 +22635,11 @@ body.mode-modern .story-intro-badge {
           deathResetBtn.textContent = getDeathResetButtonLabel();
           deathResetBtn.classList.toggle('hidden', hp > 0);
         }
+        const inCombatEquipMode = Boolean($('modal-explorer')?.classList.contains('is-combat-equip-mode'));
+
         const resetCharBtn = $('btn-explorer-reset-char');
         if (resetCharBtn) {
-          const showResetChar = !isExplorationMode() || (!exp.setupCompleted && !isCustomHeroActive());
+          const showResetChar = !inCombatEquipMode && (!isExplorationMode() || (!exp.setupCompleted && !isCustomHeroActive()));
           resetCharBtn.classList.toggle('hidden', !showResetChar);
           resetCharBtn.textContent = !isExplorationMode()
             ? 'Resetar Personagem'
@@ -22470,11 +22649,11 @@ body.mode-modern .story-intro-badge {
             : 'Desfaz escolhas iniciais (Loja Inicial, Perfil e equipamentos) para recomeçar a criação';
         }
 
-          const resetMapBtn = $('btn-explorer-reset-map');
+        const resetMapBtn = $('btn-explorer-reset-map');
         if (resetMapBtn) {
           const resetBlockedHere = Boolean(isExplorationMode() && currentMap?.blockReset);
           const starterShopFocused = Boolean(isExplorationMode() && !isCustomHeroActive() && isStarterShopPendingForExplorer(exp));
-          resetMapBtn.classList.toggle('hidden', resetBlockedHere || starterShopFocused || (isExplorationMode() && (hp <= 0 || (!isCustomHeroActive() && !exp.setupCompleted))));
+          resetMapBtn.classList.toggle('hidden', inCombatEquipMode || resetBlockedHere || starterShopFocused || (isExplorationMode() && (hp <= 0 || (!isCustomHeroActive() && !exp.setupCompleted))));
           resetMapBtn.title = (!isExplorationMode() && currentMap?.blockReset)
             ? 'Reset bloqueado no Modo Exploração (no Modo Criação segue liberado para testes)'
             : 'Reseta desafios, estados e itens/equipamentos obtidos apenas neste mapa';
@@ -22575,8 +22754,27 @@ body.mode-modern .story-intro-badge {
           if (pinTagEl && !tokenPin.classList.contains('drop-target-active')) {
             pinTagEl.textContent = getExplorerTokenTagText(exp);
           }
-          tokenPin.title = `${exp.name} (${hp}/${maxHp} HP) — Arraste para mover ou clique para abrir Ficha`;
+        tokenPin.title = `${exp.name} (${hp}/${maxHp} HP) — Arraste para mover ou clique para abrir Ficha`;
         }
+
+        (Array.isArray(exp.allies) ? exp.allies : []).forEach(ally => {
+          const fEl = document.querySelector(`#pins-layer .ally-follower-pin[data-ally-id="${escapeCssAttr(ally.id)}"]`);
+          if (!fEl) return;
+          const aHp = Math.max(0, Number(ally.hp) || 0);
+          const aMax = Math.max(1, Number(ally.maxHp) || 15);
+          const aPct = Math.max(0, Math.min(100, (aHp / aMax) * 100));
+          const aFill = fEl.querySelector('.explorer-token-hp-fill');
+          const aText = fEl.querySelector('.explorer-token-hp-text');
+          if (aFill) {
+            aFill.style.width = `${aPct.toFixed(1)}%`;
+            aFill.classList.toggle('low', aPct <= 25);
+            aFill.classList.toggle('mid', aPct > 25 && aPct <= 50);
+          }
+          if (aText) aText.textContent = `${aHp}/${aMax}`;
+          const aTag = fEl.querySelector('.ally-follower-tag');
+          if (aTag) aTag.textContent = ally.name;
+          fEl.classList.toggle('is-knocked-out', aHp <= 0);
+        });
 
           if (!$('modal-explorer').classList.contains('hidden')) {
           const goldDisp = $('explorer-gold-display');
@@ -22683,7 +22881,7 @@ body.mode-modern .story-intro-badge {
 
         async function useVitalityElixirFromSlot(slotIdx) {
         const exp = getExplorer();
-        if (!exp || !isVitalityElixirSlot(slotIdx)) return null;
+        if (!exp || !isVitalityElixirSlot(slotIdx) || (activeCombat && !activeCombat.ended)) return null;
         if (Dice3DEngine.isRolling()) return null;
         if (exp.hp <= 0) {
           showToast('Seu personagem morreu (0 HP). Reinicie o jogo para continuar.', 'error');
@@ -22717,9 +22915,9 @@ body.mode-modern .story-intro-badge {
         return { bonus, usedName };
       }
 
-      async function usePotionFromSlot(slotIdx) {
+        async function usePotionFromSlot(slotIdx) {
         const exp = getExplorer();
-        if (!exp || !isPotionSlot(slotIdx)) return null;
+        if (!exp || !isPotionSlot(slotIdx) || (activeCombat && !activeCombat.ended)) return null;
 
         if (exp.hp <= 0) {
           showToast('Seu personagem morreu (0 HP). Reinicie o jogo para continuar.', 'error');
@@ -23446,7 +23644,7 @@ body.mode-modern .story-intro-badge {
             return Number.isNaN(f) ? 4 : Math.max(0, Math.min(6, f));
           })(),
           challengeAutoCombat: Boolean(raw.challengeAutoCombat),
-          challengeAutoZoneSize: Math.max(8, Math.min(45, parseInt(raw.challengeAutoZoneSize, 10) || 20)),
+          challengeAutoZoneSize: Math.max(3, Math.min(45, parseInt(raw.challengeAutoZoneSize, 10) || 20)),
           challengeAutoZoneVisible: raw.challengeAutoZoneVisible !== false,
           challengeReqItems: Array.isArray(raw.challengeReqItems)
             ? [String(raw.challengeReqItems[0] || ''), String(raw.challengeReqItems[1] || ''), String(raw.challengeReqItems[2] || '')]
@@ -23849,6 +24047,9 @@ body.mode-modern .story-intro-badge {
           audioTrackId: String(src.audioTrackId || ''),
           storyMode: src.storyMode === 'modern' ? 'modern' : 'rpg',
           mapScale: [1, 1.5, 2].includes(Number(src.mapScale)) ? Number(src.mapScale) : 1,
+          zoneSize: MAP_ZONE_PRESETS[src.zoneSize] ? src.zoneSize : 'normal',
+          zoneCols: ((parseInt(src.zoneCols, 10) >= 2 && parseInt(src.zoneRows, 10) >= 2 && Math.max(parseInt(src.zoneCols, 10), parseInt(src.zoneRows, 10)) >= 4) ? Math.min(30, parseInt(src.zoneCols, 10)) : 0),
+          zoneRows: ((parseInt(src.zoneCols, 10) >= 2 && parseInt(src.zoneRows, 10) >= 2 && Math.max(parseInt(src.zoneCols, 10), parseInt(src.zoneRows, 10)) >= 4) ? Math.min(30, parseInt(src.zoneRows, 10)) : 0),
           independentReset: Boolean(src.independentReset),
           blockReset: Boolean(src.blockReset),
           customHero: normalizeCustomHeroConfig(src.customHero),
@@ -24159,10 +24360,10 @@ body.mode-modern .story-intro-badge {
             if (spawn && typeof spawn.x === 'number' && typeof spawn.y === 'number') {
               nextInitialPositions[mId] = { x: spawn.x, y: spawn.y };
               nextPositions[mId] = { x: spawn.x, y: spawn.y };
-              if (depth > 0) {
+            if (depth > 0) {
                 const autoExit = (mapNode.pins || []).find(p => p.isExitSubmap && p.isAutoExit);
                 if (autoExit) {
-                  const ec = getSameZoneExitCoords(spawn.x, spawn.y);
+                  const ec = getSameZoneExitCoords(spawn.x, spawn.y, mapNode);
                   autoExit.x = ec.x;
                   autoExit.y = ec.y;
                 }
@@ -25932,6 +26133,9 @@ body.mode-modern .story-intro-badge {
         $('story-book-dock')?.classList.remove('is-expanded');
         $('story-book-dock')?.classList.add('hidden');
         $('map-viewport')?.classList.remove('story-book-open', 'has-story-book', 'lighting-strict-dark');
+        $('map-zone-grid-overlay')?.classList.add('hidden');
+        $('btn-toggle-grid-preview')?.classList.add('hidden');
+        creatorGridPreviewEnabled = false;
         $('map-lighting-canvas')?.classList.add('hidden');
         $('btn-toggle-lighting-preview')?.classList.add('hidden');
         creatorLightingPreviewAsPlayer = false;
@@ -26506,16 +26710,91 @@ body.mode-modern .story-intro-badge {
         );
       }
 
-      const MAP_ZONE_COLS = 8;
-      const MAP_ZONE_ROWS = 5;
+        const MAP_ZONE_PRESETS = {
+        large:  { label: 'Grande',  baseLong: 6,  baseShort: 4 },
+        normal: { label: 'Normal',  baseLong: 8,  baseShort: 5 },
+        medium: { label: 'Médio',   baseLong: 12, baseShort: 8 },
+        small:  { label: 'Pequeno', baseLong: 16, baseShort: 10 },
+        micro:  { label: 'Micro',   baseLong: 20, baseShort: 13 }
+      };
 
-      function getMapZoneCoords(xPct, yPct) {
+      function alignSubmapAutoExitPin(mapNode) {
+        if (!mapNode || !Array.isArray(mapNode.pins)) return null;
+        const autoExit = mapNode.pins.find(p => p.isExitSubmap && p.isAutoExit);
+        if (!autoExit) return null;
+        const prev = { pin: autoExit, x: autoExit.x, y: autoExit.y };
+        const exp = getExplorer();
+        const anchor = exp?.initialPositions?.[mapNode.id]
+          || exp?.positions?.[mapNode.id]
+          || { x: 50, y: 50 };
+        const ec = getSameZoneExitCoords(anchor.x, anchor.y, mapNode);
+        autoExit.x = ec.x;
+        autoExit.y = ec.y;
+        return prev;
+      }
+      let creatorGridPreviewEnabled = false;
+
+      function computeZoneGridForAspect(zoneSize = 'normal', width = 1600, height = 1000) {
+        const key = MAP_ZONE_PRESETS[zoneSize] ? zoneSize : 'normal';
+        const preset = MAP_ZONE_PRESETS[key];
+        const w = Number(width) > 0 ? Number(width) : 1600;
+        const h = Number(height) > 0 ? Number(height) : 1000;
+        const ratio = w / h;
+        let cols;
+        let rows;
+        if (ratio >= 1) {
+          cols = preset.baseLong;
+          rows = Math.max(2, Math.min(28, Math.round(preset.baseLong / ratio)));
+        } else {
+          rows = preset.baseLong;
+          cols = Math.max(2, Math.min(28, Math.round(preset.baseLong * ratio)));
+        }
+        return { zoneSize: key, zoneCols: cols, zoneRows: rows };
+      }
+
+      function getMapZoneDimensions(mapObj = null) {
+        const m = mapObj || currentMap;
+        if (m && Number(m.zoneCols) >= 2 && Number(m.zoneRows) >= 2) {
+          return { cols: Number(m.zoneCols), rows: Number(m.zoneRows) };
+        }
+        const key = MAP_ZONE_PRESETS[m?.zoneSize] ? m.zoneSize : 'normal';
+        const preset = MAP_ZONE_PRESETS[key];
+        return { cols: preset.baseLong, rows: preset.baseShort };
+      }
+
+      function getMapZoneCoords(xPct, yPct, mapObj = null) {
+        const { cols, rows } = getMapZoneDimensions(mapObj);
         const cx = Math.max(0, Math.min(99.999, Number(xPct) || 0));
         const cy = Math.max(0, Math.min(99.999, Number(yPct) || 0));
         return {
-          col: Math.floor((cx / 100) * MAP_ZONE_COLS),
-          row: Math.floor((cy / 100) * MAP_ZONE_ROWS)
+          col: Math.floor((cx / 100) * cols),
+          row: Math.floor((cy / 100) * rows)
         };
+      }
+
+      function renderMapZoneGridOverlay() {
+        const overlay = $('map-zone-grid-overlay');
+        const btn = $('btn-toggle-grid-preview');
+        const lbl = $('grid-preview-label');
+        const isCreator = Boolean(currentMap && !isExplorationMode());
+
+        if (btn) {
+          btn.classList.toggle('hidden', !isCreator);
+          if (isCreator) {
+            const { cols, rows } = getMapZoneDimensions(currentMap);
+            btn.classList.toggle('btn-active', creatorGridPreviewEnabled);
+            if (lbl) lbl.textContent = creatorGridPreviewEnabled ? `Grade: ${cols}×${rows}` : 'Grade: Oculta';
+          }
+        }
+
+        if (!overlay) return;
+        const showGrid = Boolean(isCreator && creatorGridPreviewEnabled);
+        overlay.classList.toggle('hidden', !showGrid);
+        if (showGrid) {
+          const { cols, rows } = getMapZoneDimensions(currentMap);
+          overlay.style.setProperty('--zone-cols', String(cols));
+          overlay.style.setProperty('--zone-rows', String(rows));
+        }
       }
 
       function isPinInExplorerZone(pin) {
@@ -26580,7 +26859,8 @@ body.mode-modern .story-intro-badge {
         return sources;
       }
 
-      function buildLitZoneGrid(sources) {
+    function buildLitZoneGrid(sources) {
+        const { cols, rows } = getMapZoneDimensions(currentMap);
         const list = Array.isArray(sources) ? sources : [];
         if (list.some(s => s.level >= 3)) {
           return { allLit: true, litSet: null, sources: list };
@@ -26589,9 +26869,9 @@ body.mode-modern .story-intro-badge {
         list.forEach(s => {
           const radius = s.level === 2 ? 2 : 1;
           const minC = Math.max(0, s.col - radius);
-          const maxC = Math.min(MAP_ZONE_COLS - 1, s.col + radius);
+          const maxC = Math.min(cols - 1, s.col + radius);
           const minR = Math.max(0, s.row - radius);
-          const maxR = Math.min(MAP_ZONE_ROWS - 1, s.row + radius);
+          const maxR = Math.min(rows - 1, s.row + radius);
           for (let r = minR; r <= maxR; r++) {
             for (let c = minC; c <= maxC; c++) {
               litSet.add(`${c}:${r}`);
@@ -26652,10 +26932,11 @@ body.mode-modern .story-intro-badge {
         const ctx2d = canvas.getContext('2d');
         if (!ctx2d) return;
 
+        const { cols, rows } = getMapZoneDimensions(currentMap);
         const W = canvas.width;
         const H = canvas.height;
-        const cellW = W / MAP_ZONE_COLS;
-        const cellH = H / MAP_ZONE_ROWS;
+        const cellW = W / cols;
+        const cellH = H / rows;
 
         ctx2d.clearRect(0, 0, W, H);
         ctx2d.globalCompositeOperation = 'source-over';
@@ -26669,7 +26950,7 @@ body.mode-modern .story-intro-badge {
           ctx2d.globalCompositeOperation = 'destination-out';
           ctx2d.fillStyle = '#000000';
           ctx2d.shadowColor = '#000000';
-          ctx2d.shadowBlur = 14;
+          ctx2d.shadowBlur = Math.max(4, Math.min(14, Math.round(Math.min(cellW, cellH) * 0.35)));
           lit.litSet.forEach(key => {
             const [cStr, rStr] = key.split(':');
             const c = Number(cStr);
@@ -26738,23 +27019,30 @@ body.mode-modern .story-intro-badge {
         applyLightingClassesToRenderedPins(lit, pinById);
       }
 
-      function updateExplorerActiveZoneVisual(xPct, yPct, pinById = null) {
+        function updateExplorerActiveZoneVisual(xPct, yPct, pinById = null) {
         if (!currentMap) return;
-        if (isExplorationMode()) {
+        const { cols, rows } = getMapZoneDimensions(currentMap);
+        const showZone = isExplorationMode() || creatorGridPreviewEnabled;
+        if (showZone) {
           const zone = getMapZoneCoords(xPct, yPct);
           const zoneEl = $('explorer-active-zone');
           if (zoneEl) {
-            zoneEl.style.left = `${(zone.col * (100 / MAP_ZONE_COLS)).toFixed(3)}%`;
-            zoneEl.style.top = `${(zone.row * (100 / MAP_ZONE_ROWS)).toFixed(3)}%`;
+            zoneEl.style.left = `${(zone.col * (100 / cols)).toFixed(3)}%`;
+            zoneEl.style.top = `${(zone.row * (100 / rows)).toFixed(3)}%`;
+            zoneEl.style.width = `${(100 / cols).toFixed(3)}%`;
+            zoneEl.style.height = `${(100 / rows).toFixed(3)}%`;
+            zoneEl.classList.toggle('is-dense-zone', cols >= 14 || rows >= 10);
           }
-          const lookup = pinById || new Map(currentMap.pins.map(p => [p.id, p]));
-          document.querySelectorAll('#pins-layer .map-pin').forEach(pinEl => {
-            const p = lookup.get(pinEl.dataset.pinId);
-            if (!p) return;
-            const pz = getMapZoneCoords(p.x, p.y);
-            const inZone = (pz.col === zone.col && pz.row === zone.row) || isPointInsideAutoProximityZone(xPct, yPct, p);
-            pinEl.classList.toggle('is-out-of-zone', !inZone);
-          });
+          if (isExplorationMode()) {
+            const lookup = pinById || new Map(currentMap.pins.map(p => [p.id, p]));
+            document.querySelectorAll('#pins-layer .map-pin').forEach(pinEl => {
+              const p = lookup.get(pinEl.dataset.pinId);
+              if (!p) return;
+              const pz = getMapZoneCoords(p.x, p.y);
+              const inZone = (pz.col === zone.col && pz.row === zone.row) || isPointInsideAutoProximityZone(xPct, yPct, p);
+              pinEl.classList.toggle('is-out-of-zone', !inZone);
+            });
+          }
         }
         updateMapLightingAndPins(pinById);
       }
@@ -26806,7 +27094,7 @@ body.mode-modern .story-intro-badge {
           challengeBossPhase2: normalizeBossPhase2(src.challengeBossPhase2),
           challengeFleeDifficulty: Number.isNaN(fRaw) ? 4 : Math.max(0, Math.min(6, fRaw)),
           challengeAutoCombat: Boolean(src.challengeAutoCombat),
-          challengeAutoZoneSize: Math.max(8, Math.min(45, parseInt(src.challengeAutoZoneSize, 10) || 20)),
+          challengeAutoZoneSize: Math.max(3, Math.min(45, parseInt(src.challengeAutoZoneSize, 10) || 20)),
           challengeAutoZoneVisible: src.challengeAutoZoneVisible !== false,
           challengeReqItems: Array.isArray(src.challengeReqItems)
             ? [String(src.challengeReqItems[0] || ''), String(src.challengeReqItems[1] || ''), String(src.challengeReqItems[2] || '')]
@@ -27032,12 +27320,14 @@ body.mode-modern .story-intro-badge {
           return;
         }
         if (!pin.submap) {
+          const defaultSubGrid = { zoneSize: 'normal', zoneCols: 8, zoneRows: 5 };
           pin.submap = {
             id: uid(),
             name: pin.title,
             description: '',
+            ...defaultSubGrid,
             image: generateGridFallbackImage(),
-            pins: [createDefaultExitPin({ x: 50, y: 50 })],
+            pins: [createDefaultExitPin({ x: 50, y: 50 }, defaultSubGrid)],
             createdAt: Date.now(),
             updatedAt: Date.now()
           };
@@ -27131,25 +27421,31 @@ body.mode-modern .story-intro-badge {
         }
       }
 
-      function getSameZoneExitCoords(xPct = 50, yPct = 50) {
-        const z = getMapZoneCoords(xPct, yPct);
-        const cellW = 100 / MAP_ZONE_COLS;
-        const cellH = 100 / MAP_ZONE_ROWS;
-        const minX = z.col * cellW + 1.4;
-        const maxX = (z.col + 1) * cellW - 1.4;
-        const minY = z.row * cellH + 2.5;
-        const maxY = (z.row + 1) * cellH - 2.0;
-        const preferRight = (xPct + 4.2) <= maxX;
-        const nx = preferRight ? (xPct + 4.2) : Math.max(minX, xPct - 4.2);
-        const ny = Math.max(minY, Math.min(maxY, yPct + 2.0));
+        function getSameZoneExitCoords(xPct = 50, yPct = 50, mapObj = null) {
+        const { cols, rows } = getMapZoneDimensions(mapObj);
+        const z = getMapZoneCoords(xPct, yPct, mapObj);
+        const cellW = 100 / cols;
+        const cellH = 100 / rows;
+        const padX = Math.min(1.4, cellW * 0.16);
+        const padYTop = Math.min(2.5, cellH * 0.2);
+        const padYBot = Math.min(2.0, cellH * 0.16);
+        const stepX = Math.min(4.2, cellW * 0.34);
+        const stepY = Math.min(2.0, cellH * 0.18);
+        const minX = z.col * cellW + padX;
+        const maxX = (z.col + 1) * cellW - padX;
+        const minY = z.row * cellH + padYTop;
+        const maxY = (z.row + 1) * cellH - padYBot;
+        const preferRight = (xPct + stepX) <= maxX;
+        const nx = preferRight ? (xPct + stepX) : Math.max(minX, xPct - stepX);
+        const ny = Math.max(minY, Math.min(maxY, yPct + stepY));
         return {
           x: Number(Math.max(minX, Math.min(maxX, nx)).toFixed(2)),
           y: Number(Math.max(minY, Math.min(maxY, ny)).toFixed(2))
         };
       }
 
-      function createDefaultExitPin(anchorPos = { x: 50, y: 50 }) {
-        const coords = getSameZoneExitCoords(anchorPos?.x ?? 50, anchorPos?.y ?? 50);
+      function createDefaultExitPin(anchorPos = { x: 50, y: 50 }, mapObj = null) {
+        const coords = getSameZoneExitCoords(anchorPos?.x ?? 50, anchorPos?.y ?? 50, mapObj);
         return normalizePinObject({
           id: uid(),
           x: coords.x,
@@ -27585,7 +27881,7 @@ body.mode-modern .story-intro-badge {
         const query = $('pin-search').value.trim().toLowerCase();
         const cat = $('pin-category-filter').value;
         return currentMap.pins.filter(p => {
-          if (readOnly && (p.storyHideFromMap || isPinBlockedByCondition(p) || isPinHiddenByCompletion(p) || isPinHiddenAsActiveHeroClone(p))) return false;
+          if (readOnly && (p.storyHideFromMap || isPinBlockedByCondition(p) || isPinHiddenByCompletion(p) || isPinHiddenAsActiveHeroClone(p) || isPinHiddenAsRecruitedAlly(p))) return false;
           const matchCat = cat === 'all' || p.category === cat;
           const searchableBody = isPinLocked(p)
             ? (p.passwordPrompt || '')
@@ -27606,6 +27902,7 @@ body.mode-modern .story-intro-badge {
           !(isExplorationMode() && isPinBlockedByCondition(pin)) &&
           !(isExplorationMode() && isPinHiddenByCompletion(pin)) &&
           !isPinHiddenAsActiveHeroClone(pin) &&
+          !isPinHiddenAsRecruitedAlly(pin) &&
           !isPinLocked(pin) &&
           isChallengePending(pin) &&
           !isChallengeExhausted(pin) &&
@@ -27638,7 +27935,7 @@ body.mode-modern .story-intro-badge {
         const natW = img?.naturalWidth || 1600;
         const natH = img?.naturalHeight || 1000;
         const cView = getPinWithActiveChallenge(pin);
-        const sizePct = Math.max(8, Math.min(45, Number(cView?.challengeAutoZoneSize) || 20));
+        const sizePct = Math.max(3, Math.min(45, Number(cView?.challengeAutoZoneSize) || 20));
         const sidePx = (sizePct / 100) * Math.min(natW, natH);
         const widthPct = (sidePx / natW) * 100;
         const heightPct = (sidePx / natH) * 100;
@@ -27795,17 +28092,18 @@ body.mode-modern .story-intro-badge {
         const listFrag = document.createDocumentFragment();
 
         const expNow = getExplorer();
-        if (isExplorationMode() && expNow && expNow.visibleOnMap !== false) {
+        const { cols: zCols, rows: zRows } = getMapZoneDimensions(currentMap);
+        if ((isExplorationMode() || creatorGridPreviewEnabled) && expNow && expNow.visibleOnMap !== false) {
           const expPos = getExplorerPosition(currentMap.id);
           const ez = getMapZoneCoords(expPos.x, expPos.y);
           const activeZoneEl = document.createElement('div');
           activeZoneEl.id = 'explorer-active-zone';
-          activeZoneEl.className = 'explorer-active-zone';
-          activeZoneEl.style.left = `${(ez.col * (100 / MAP_ZONE_COLS)).toFixed(3)}%`;
-          activeZoneEl.style.top = `${(ez.row * (100 / MAP_ZONE_ROWS)).toFixed(3)}%`;
-          activeZoneEl.style.width = `${(100 / MAP_ZONE_COLS).toFixed(3)}%`;
-          activeZoneEl.style.height = `${(100 / MAP_ZONE_ROWS).toFixed(3)}%`;
-          activeZoneEl.innerHTML = '<span class="explorer-active-zone-tag">Área Atual</span>';
+          activeZoneEl.className = `explorer-active-zone${!isExplorationMode() ? ' is-creator-preview' : ''}${(zCols >= 14 || zRows >= 10) ? ' is-dense-zone' : ''}`;
+          activeZoneEl.style.left = `${(ez.col * (100 / zCols)).toFixed(3)}%`;
+          activeZoneEl.style.top = `${(ez.row * (100 / zRows)).toFixed(3)}%`;
+          activeZoneEl.style.width = `${(100 / zCols).toFixed(3)}%`;
+          activeZoneEl.style.height = `${(100 / zRows).toFixed(3)}%`;
+          activeZoneEl.innerHTML = `<span class="explorer-active-zone-tag">${isExplorationMode() ? 'Área Atual' : `Área (${zCols}×${zRows})`}</span>`;
           layerFrag.appendChild(activeZoneEl);
         }
 
@@ -27813,7 +28111,7 @@ body.mode-modern .story-intro-badge {
         const readOnlyNow = isExplorationMode();
         const filteredIds = new Set(filtered.map(p => p.id));
         const pinsToDraw = readOnlyNow
-          ? currentMap.pins.filter(p => !p.storyHideFromMap && !isPinBlockedByCondition(p) && !isPinHiddenByCompletion(p) && !isPinHiddenAsActiveHeroClone(p))
+          ? currentMap.pins.filter(p => !p.storyHideFromMap && !isPinBlockedByCondition(p) && !isPinHiddenByCompletion(p) && !isPinHiddenAsActiveHeroClone(p) && !isPinHiddenAsRecruitedAlly(p))
           : filtered;
         let sidebarCount = 0;
 
@@ -27845,7 +28143,7 @@ body.mode-modern .story-intro-badge {
           const condClass = (!readOnlyNow && pin.unlockEnabled && pin.unlockSourcePinId) ? 'is-cond-locked-pin' : '';
           const visibilityClass = readOnlyNow
             ? (stealthUnrevealed ? 'is-stealth-pin' : '')
-            : (pin.visible === false ? 'is-hidden-pin' : '');
+            : ((pin.visible === false || isPinRecruitedOnCurrentMap(pin)) ? 'is-hidden-pin' : '');
           const outOfZone = readOnlyNow && !isPinInExplorerZone(pin);
           pinEl.className = `map-pin ${pin.animation && pin.animation !== 'none' ? 'anim-' + pin.animation : ''} ${pin.id === selectedPinId ? 'selected' : ''} ${visibilityClass} ${condClass} ${outOfZone ? 'is-out-of-zone' : ''}`;
           pinEl.style.left = `${pin.x}%`;
@@ -28204,6 +28502,7 @@ body.mode-modern .story-intro-badge {
           const tempLootTag = (!isExplorationMode() && pin.spawnedFromLoot) ? ' • Loot temp.' : '';
           const condTag = (!readOnlyNow && pin.unlockEnabled && pin.unlockSourcePinId) ? ' • Condicional' : '';
           const completeTag = (!readOnlyNow && pin.completeEnabled) ? ' • Completo' : '';
+          const recruitedTag = (!readOnlyNow && isPinRecruitedOnCurrentMap(pin)) ? ' • No grupo' : '';
           const quickEditHtml = !isExplorationMode()
             ? `<button type="button" class="btn btn-icon btn-sm pin-list-edit-btn" title="Editar pin"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>`
             : '';
@@ -28229,7 +28528,7 @@ body.mode-modern .story-intro-badge {
             </div>
             <div class="pin-list-info">
               <div class="pin-list-title">${escapeHtml(pin.title)}</div>
-            <div class="pin-list-cat">${escapeHtml(pin.category || 'Local')}${storyTag}${dialogueTag}${lockTag}${challengeTag}${portalTag}${exitTag}${shopTag}${tempLootTag}${condTag}${completeTag}${pin.visible === false ? ' • Oculto' : ''}</div>
+            <div class="pin-list-cat">${escapeHtml(pin.category || 'Local')}${storyTag}${dialogueTag}${lockTag}${challengeTag}${portalTag}${exitTag}${shopTag}${tempLootTag}${condTag}${completeTag}${recruitedTag}${pin.visible === false ? ' • Oculto' : ''}</div>
             </div>
             ${quickEditHtml}
           `;
@@ -28257,8 +28556,8 @@ body.mode-modern .story-intro-badge {
           }
           listFrag.appendChild(item);
         });
-        const totalForSidebar = readOnlyNow
-          ? currentMap.pins.filter(p => !p.storyHideFromMap && !isPinBlockedByCondition(p) && !isPinHiddenByCompletion(p) && !isPinHiddenAsActiveHeroClone(p) && !isPinStealth(p) && isPinDiscoveredForSidebar(p)).length
+    const totalForSidebar = readOnlyNow
+          ? currentMap.pins.filter(p => !p.storyHideFromMap && !isPinBlockedByCondition(p) && !isPinHiddenByCompletion(p) && !isPinHiddenAsActiveHeroClone(p) && !isPinHiddenAsRecruitedAlly(p) && !isPinStealth(p) && isPinDiscoveredForSidebar(p)).length
           : currentMap.pins.length;
         $('pin-count-badge').textContent = readOnlyNow && sidebarCount === totalForSidebar
           ? String(sidebarCount)
@@ -28279,6 +28578,7 @@ body.mode-modern .story-intro-badge {
           </div>`;
         }
         renderExplorerPin();
+        renderMapZoneGridOverlay();
         updateMapLightingAndPins();
       }
 
@@ -28391,8 +28691,9 @@ body.mode-modern .story-intro-badge {
           exp.positions[currentMap.id] = { x: xFixed, y: yFixed };
           el.style.left = `${xFixed}%`;
           el.style.top = `${yFixed}%`;
+          updateAllyFollowerPositions(xFixed, yFixed);
 
-          if (isExplorationMode() || getMapLightingMode() !== 'normal') {
+        if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') {
             const zNow = getMapZoneCoords(xFixed, yFixed);
             const zKey = `${zNow.col}:${zNow.row}`;
             if (zKey !== draggingExplorer.lastZoneKey) {
@@ -28480,13 +28781,70 @@ body.mode-modern .story-intro-badge {
           exp.positions[currentMap.id] = { x: draggingExplorer.origX, y: draggingExplorer.origY };
           el.style.left = `${draggingExplorer.origX}%`;
           el.style.top = `${draggingExplorer.origY}%`;
-        if (isExplorationMode() || getMapLightingMode() !== 'normal') {
+          updateAllyFollowerPositions(draggingExplorer.origX, draggingExplorer.origY);
+        if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') {
             updateExplorerActiveZoneVisual(draggingExplorer.origX, draggingExplorer.origY);
           }
           draggingExplorer = null;
         });
 
+                renderExplorerAllyFollowers(layer, exp, pos);
         layer.appendChild(el);
+      }
+
+      function updateAllyFollowerPositions(xPct, yPct) {
+        document.querySelectorAll('#pins-layer .ally-follower-pin').forEach(fEl => {
+          fEl.style.left = `${xPct}%`;
+          fEl.style.top = `${yPct}%`;
+        });
+      }
+
+      function renderExplorerAllyFollowers(layer, exp, pos) {
+        if (!layer || !exp || !currentMap) return;
+        const activeAllies = (Array.isArray(exp.allies) ? exp.allies : [])
+          .filter(a => a && isAllyActiveOnMap(a, currentMap.id))
+          .slice(0, 2);
+        if (!activeAllies.length) return;
+
+        const offsets = activeAllies.length === 1
+          ? [{ x: -68, y: 16, lag: '0.26s' }]
+          : [{ x: -68, y: 16, lag: '0.26s' }, { x: 68, y: 16, lag: '0.38s' }];
+
+        activeAllies.forEach((ally, idx) => {
+          const aHp = Math.max(0, Number(ally.hp) || 0);
+          const aMax = Math.max(1, Number(ally.maxHp) || 15);
+          const aPct = Math.max(0, Math.min(100, (aHp / aMax) * 100));
+          const hpStateClass = aPct <= 25 ? 'low' : (aPct <= 50 ? 'mid' : '');
+          const isPng = Boolean(ally.image && isPngTokenImage(ally.image, ally.imageIsPng));
+          const off = offsets[idx] || offsets[0];
+
+          const fEl = document.createElement('div');
+          fEl.className = `ally-follower-pin ${isPng ? 'is-png-token' : ''} ${aHp <= 0 ? 'is-knocked-out' : ''}`;
+          fEl.dataset.allyId = ally.id;
+          fEl.style.left = `${pos.x}%`;
+          fEl.style.top = `${pos.y}%`;
+          fEl.style.setProperty('--ally-ox', `${off.x}px`);
+          fEl.style.setProperty('--ally-oy', `${off.y}px`);
+          fEl.style.setProperty('--ally-lag', off.lag);
+
+          const avatarHtml = ally.image
+            ? `<img src="${ally.image}" alt="${escapeHtml(ally.name)}" draggable="false" />`
+            : getPinIconSvg(ally.icon || 'user', 'ui-icon ui-icon-lg');
+
+          fEl.innerHTML = `
+            <div class="explorer-token-hp ally-follower-hp">
+              <div class="explorer-token-hp-fill ${hpStateClass}" style="width:${aPct.toFixed(1)}%"></div>
+              <span class="explorer-token-hp-text">${aHp}/${aMax}</span>
+            </div>
+            <div class="explorer-token-stage">
+              <span class="explorer-token-base ally-follower-base" aria-hidden="true"></span>
+              <div class="explorer-token ally-follower-token">${avatarHtml}</div>
+            </div>
+            <div class="explorer-pin-tag ally-follower-tag">${escapeHtml(ally.name)}</div>
+          `;
+
+          layer.appendChild(fEl);
+        });
       }
 
       function hidePinHoverPopup() {
@@ -28590,7 +28948,7 @@ body.mode-modern .story-intro-badge {
         hidePinHoverPopup();
         const pin = currentMap.pins.find(p => p.id === pinId);
         if (!pin) return;
-        if (isExplorationMode() && (isPinBlockedByCondition(pin) || isPinHiddenByCompletion(pin) || isPinHiddenAsActiveHeroClone(pin))) return;
+        if (isExplorationMode() && (isPinBlockedByCondition(pin) || isPinHiddenByCompletion(pin) || isPinHiddenAsActiveHeroClone(pin) || isPinHiddenAsRecruitedAlly(pin))) return;
         if (isExplorationMode() && isPinInDarkness(pin)) {
           centerOnPin(pin);
           showToast('Está escuro demais para enxergar aqui. Use uma fonte de luz.', 'info');
@@ -30804,11 +31162,16 @@ body.mode-modern .story-intro-badge {
         let spawnX = Math.max(4, Math.min(96, sourcePin.x + Math.cos(rad) * radius));
         let spawnY = Math.max(6, Math.min(94, sourcePin.y + Math.sin(rad) * radius));
         if (isExplorationMode()) {
+          const { cols, rows } = getMapZoneDimensions(currentMap);
           const z = getMapZoneCoords(sourcePin.x, sourcePin.y);
-          const minX = z.col * (100 / MAP_ZONE_COLS) + 1.5;
-          const maxX = (z.col + 1) * (100 / MAP_ZONE_COLS) - 1.5;
-          const minY = z.row * (100 / MAP_ZONE_ROWS) + 2;
-          const maxY = (z.row + 1) * (100 / MAP_ZONE_ROWS) - 2;
+          const cellW = 100 / cols;
+          const cellH = 100 / rows;
+          const padX = Math.min(1.5, cellW * 0.18);
+          const padY = Math.min(2.0, cellH * 0.18);
+          const minX = z.col * cellW + padX;
+          const maxX = (z.col + 1) * cellW - padX;
+          const minY = z.row * cellH + padY;
+          const maxY = (z.row + 1) * cellH - padY;
           spawnX = Math.max(minX, Math.min(maxX, spawnX));
           spawnY = Math.max(minY, Math.min(maxY, spawnY));
         }
@@ -33393,12 +33756,17 @@ body.mode-modern .story-intro-badge {
         let finalX = Math.max(2, Math.min(98, xPct));
         let finalY = Math.max(2, Math.min(98, yPct));
         if (isExplorationMode()) {
+          const { cols, rows } = getMapZoneDimensions(currentMap);
           const expPos = getExplorerPosition(currentMap.id);
           const z = getMapZoneCoords(expPos.x, expPos.y);
-          const minX = z.col * (100 / MAP_ZONE_COLS) + 1.5;
-          const maxX = (z.col + 1) * (100 / MAP_ZONE_COLS) - 1.5;
-          const minY = z.row * (100 / MAP_ZONE_ROWS) + 2;
-          const maxY = (z.row + 1) * (100 / MAP_ZONE_ROWS) - 2;
+          const cellW = 100 / cols;
+          const cellH = 100 / rows;
+          const padX = Math.min(1.5, cellW * 0.18);
+          const padY = Math.min(2.0, cellH * 0.18);
+          const minX = z.col * cellW + padX;
+          const maxX = (z.col + 1) * cellW - padX;
+          const minY = z.row * cellH + padY;
+          const maxY = (z.row + 1) * cellH - padY;
           finalX = Math.max(minX, Math.min(maxX, finalX));
           finalY = Math.max(minY, Math.min(maxY, finalY));
         }
@@ -34604,9 +34972,10 @@ body.mode-modern .story-intro-badge {
         return found ? found.dataset.value : fallback;
       }
 
-      function openCreateMapModal() {
+    function openCreateMapModal() {
         editingMapMode = 'create';
         tempMapImageData = '';
+        tempMapImageDims = { w: 1600, h: 1000 };
         $('modal-map-title').textContent = 'Criar Novo Mapa';
         $('map-name-input').value = '';
         $('map-desc-input').value = '';
@@ -34617,6 +34986,7 @@ body.mode-modern .story-intro-badge {
         $('map-style-group')?.classList.remove('hidden');
         if ($('map-style-input')) $('map-style-input').value = 'rpg';
         if ($('map-scale-input')) $('map-scale-input').value = '1';
+        if ($('map-zone-size-input')) $('map-zone-size-input').value = 'normal';
         if ($('map-block-reset-input')) $('map-block-reset-input').checked = false;
         if ($('map-lighting-input')) $('map-lighting-input').value = 'normal';
         populateMapCoverAndIntroFields(null, true);
@@ -34636,6 +35006,9 @@ body.mode-modern .story-intro-badge {
         $('map-style-group')?.classList.toggle('hidden', !isRootLevel);
         if ($('map-style-input')) $('map-style-input').value = getRootMap()?.storyMode === 'modern' ? 'modern' : 'rpg';
         if ($('map-scale-input')) $('map-scale-input').value = String(getCurrentMapScale());
+        if ($('map-zone-size-input')) {
+          $('map-zone-size-input').value = MAP_ZONE_PRESETS[currentMap.zoneSize] ? currentMap.zoneSize : 'normal';
+        }
         if ($('map-block-reset-input')) $('map-block-reset-input').checked = Boolean(currentMap.blockReset);
         if ($('map-lighting-input')) $('map-lighting-input').value = getMapLightingMode(currentMap);
         populateMapCoverAndIntroFields(currentMap, isRootLevel);
@@ -36922,7 +37295,7 @@ body.mode-modern .story-intro-badge {
             : normalizeBossPhase2(null),
           challengeFleeDifficulty: Number.isNaN(rawFlee) ? 4 : Math.max(0, Math.min(6, rawFlee)),
           challengeAutoCombat: Boolean(canAuto && $('pin-challenge-auto-combat-input')?.checked),
-          challengeAutoZoneSize: Math.max(8, Math.min(45, parseInt($('pin-challenge-auto-zone-input')?.value, 10) || 20)),
+          challengeAutoZoneSize: Math.max(3, Math.min(45, parseInt($('pin-challenge-auto-zone-input')?.value, 10) || 20)),
           challengeAutoZoneVisible: Boolean($('pin-challenge-auto-zone-visible-input')?.checked),
           challengeReqItems: selType === 'item' ? [0, 1, 2].map(i => $(`pin-challenge-req-item-${i}`)?.value || '') : ['', '', ''],
           challengeReqGold: selType === 'item' ? Math.max(0, parseInt($('pin-challenge-req-gold-input')?.value, 10) || 0) : 0,
@@ -37031,7 +37404,7 @@ body.mode-modern .story-intro-badge {
         populatePinExtraEnemiesEditor(c.challengeExtraEnemies || []);
         populateBossPhase2Editor(c.challengeBossPhase2);
         $('pin-challenge-auto-combat-input').checked = Boolean(c.challengeAutoCombat);
-        const z = Math.max(8, Math.min(45, parseInt(c.challengeAutoZoneSize, 10) || 20));
+        const z = Math.max(3, Math.min(45, parseInt(c.challengeAutoZoneSize, 10) || 20));
         $('pin-challenge-auto-zone-input').value = String(z);
         $('pin-challenge-auto-zone-label').textContent = `${z}%`;
         $('pin-challenge-auto-zone-visible-input').checked = c.challengeAutoZoneVisible !== false;
@@ -37113,6 +37486,11 @@ body.mode-modern .story-intro-badge {
         if ($('pin-submap-lighting-input')) {
           $('pin-submap-lighting-input').value = pinToEdit?.submap ? getMapLightingMode(pinToEdit.submap) : 'normal';
         }
+        if ($('pin-submap-zone-size-input')) {
+          const savedSubZone = pinToEdit?.submap?.zoneSize;
+          $('pin-submap-zone-size-input').value = MAP_ZONE_PRESETS[savedSubZone] ? savedSubZone : 'normal';
+        }
+        tempSubmapImageDims = null;
         if ($('pin-submap-scale-input')) {
           const subScale = Number(pinToEdit?.submap?.mapScale);
           $('pin-submap-scale-input').value = [1, 1.5, 2].includes(subScale) ? String(subScale) : '1';
@@ -37168,7 +37546,7 @@ body.mode-modern .story-intro-badge {
         populatePinExtraEnemiesEditor(pinToEdit?.challengeExtraEnemies || []);
         populateBossPhase2Editor(pinToEdit?.challengeBossPhase2);
         $('pin-challenge-auto-combat-input').checked = Boolean(pinToEdit?.challengeAutoCombat);
-        const autoZoneSize = Math.max(8, Math.min(45, parseInt(pinToEdit?.challengeAutoZoneSize, 10) || 20));
+        const autoZoneSize = Math.max(3, Math.min(45, parseInt(pinToEdit?.challengeAutoZoneSize, 10) || 20));
         $('pin-challenge-auto-zone-input').value = String(autoZoneSize);
         $('pin-challenge-auto-zone-label').textContent = `${autoZoneSize}%`;
         $('pin-challenge-auto-zone-visible-input').checked = pinToEdit ? pinToEdit.challengeAutoZoneVisible !== false : true;
@@ -38389,6 +38767,10 @@ body.mode-modern .story-intro-badge {
         exp.allies.push(newAlly);
         await persistExplorerProgress();
         renderExplorerAlliesList();
+        if (selectedPinId === pin.id && isPinHiddenAsRecruitedAlly(pin)) {
+          selectedPinId = null;
+          $('pin-card')?.classList.add('hidden');
+        }
         renderPins();
         if (selectedPinId === pin.id) openPinCard(pin);
         const mapNames = getAllyAllowedMapNames(newAlly.allowedMapIds);
@@ -42642,12 +43024,21 @@ body.mode-modern .story-intro-badge {
             o.triggeredSecondChance = true;
           }
 
-            if (t.isExplorer) {
+          if (t.isExplorer) {
+            const canSelfRevive = Boolean(
+              explorerWasAliveBeforeHit &&
+              t.hp <= 0 &&
+              getExplorerTacticalSlots('revive_item').length > 0
+            );
             if (t.hp <= 0 && activeCombat.deathEnabled) {
-              t.isDead = true;
-              exp.hp = 0;
               activeCombat.fatalEnemyPinId = enemy.sourcePinId || activeCombat.pin?.id || '';
               activeCombat.fatalEnemyName = enemy.name || activeCombat.pin?.title || '';
+              if (canSelfRevive) {
+                exp.hp = 1;
+              } else {
+                t.isDead = true;
+                exp.hp = 0;
+              }
             } else {
               exp.hp = activeCombat.deathEnabled ? t.hp : Math.max(1, t.hp);
             }
@@ -43208,11 +43599,12 @@ body.mode-modern .story-intro-badge {
             if (exp && currentMap) {
               exp.positions[currentMap.id] = { x: draggingExplorer.origX, y: draggingExplorer.origY };
             }
-            if (draggingExplorer.el) {
+           if (draggingExplorer.el) {
               draggingExplorer.el.style.left = `${draggingExplorer.origX}%`;
               draggingExplorer.el.style.top = `${draggingExplorer.origY}%`;
+              updateAllyFollowerPositions(draggingExplorer.origX, draggingExplorer.origY);
             }
-            if (isExplorationMode() || getMapLightingMode() !== 'normal') updateExplorerActiveZoneVisual(draggingExplorer.origX, draggingExplorer.origY);
+            if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') updateExplorerActiveZoneVisual(draggingExplorer.origX, draggingExplorer.origY);
             draggingExplorer = null;
           }
           const hadPointer = activePointers.delete(e.pointerId);
@@ -43245,7 +43637,8 @@ body.mode-modern .story-intro-badge {
             }
             draggingExplorer.el.style.left = `${draggingExplorer.origX}%`;
             draggingExplorer.el.style.top = `${draggingExplorer.origY}%`;
-            if (isExplorationMode() || getMapLightingMode() !== 'normal') updateExplorerActiveZoneVisual(draggingExplorer.origX, draggingExplorer.origY);
+            updateAllyFollowerPositions(draggingExplorer.origX, draggingExplorer.origY);
+            if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') updateExplorerActiveZoneVisual(draggingExplorer.origX, draggingExplorer.origY);
             draggingExplorer = null;
           }
             if (floatingDrag) {
@@ -43634,6 +44027,8 @@ body.mode-modern .story-intro-badge {
             const res = await compressImageFile(file, { maxDimension: 2560, quality: 0.85 });
             if (seq !== uploadSeqMap['map-bg'] || mapSessionSeq !== sessionAtStart || currentMap !== targetMap || isExplorationMode()) return;
             const prevImage = currentMap.image;
+            const prevZoneCols = currentMap.zoneCols;
+            const prevZoneRows = currentMap.zoneRows;
             const mapImgEl = $('map-image');
             const applyBgSrc = (src) => {
               mapImgEl.onload = null;
@@ -43653,10 +44048,20 @@ body.mode-modern .story-intro-badge {
               if (mapImgEl.complete && mapImgEl.naturalWidth > 0 && mapImgEl.getAttribute('src') === src) onReady();
             };
             currentMap.image = res.dataUrl;
+            const nextGrid = computeZoneGridForAspect(currentMap.zoneSize || 'normal', res.width, res.height);
+            currentMap.zoneCols = nextGrid.zoneCols;
+            currentMap.zoneRows = nextGrid.zoneRows;
+            const prevAutoExit = mapStack.length > 1 ? alignSubmapAutoExitPin(currentMap) : null;
             applyBgSrc(res.dataUrl);
             const saved = await persistCurrentMap();
             if (!saved) {
               currentMap.image = prevImage;
+              currentMap.zoneCols = prevZoneCols;
+              currentMap.zoneRows = prevZoneRows;
+              if (prevAutoExit) {
+                prevAutoExit.pin.x = prevAutoExit.x;
+                prevAutoExit.pin.y = prevAutoExit.y;
+              }
               applyBgSrc(prevImage);
               return;
             }
@@ -43676,6 +44081,11 @@ body.mode-modern .story-intro-badge {
           zoomAtPoint(1 / 1.25, r.left + r.width / 2, r.top + r.height / 2);
         });
         $('btn-zoom-reset').addEventListener('click', fitMapToViewport);
+        $('btn-toggle-grid-preview')?.addEventListener('click', () => {
+          if (isExplorationMode()) return;
+          creatorGridPreviewEnabled = !creatorGridPreviewEnabled;
+          renderPins();
+        });
         $('btn-toggle-lighting-preview')?.addEventListener('click', () => {
           if (isExplorationMode()) return;
           creatorLightingPreviewAsPlayer = !creatorLightingPreviewAsPlayer;
@@ -45314,6 +45724,7 @@ body.mode-modern .story-intro-badge {
             const res = await compressImageFile(file, { maxDimension: 2560, quality: 0.85 });
             if (seq !== uploadSeqMap['map-img'] || $('modal-map').classList.contains('hidden')) return;
             tempMapImageData = res.dataUrl;
+            tempMapImageDims = { w: res.width || 1600, h: res.height || 1000 };
             $('map-img-preview').src = res.dataUrl;
             $('map-img-preview').classList.remove('hidden');
             $('map-img-info').textContent = `Otimizada (${res.format} ${res.width}x${res.height}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)} (-${res.savedPct}%)`;
@@ -45326,6 +45737,7 @@ body.mode-modern .story-intro-badge {
           $('btn-generate-grid-map').addEventListener('click', () => {
           nextUploadSeq('map-img');
           tempMapImageData = generateGridFallbackImage();
+          tempMapImageDims = { w: 1600, h: 1000 };
           $('map-img-preview').src = tempMapImageData;
           $('map-img-preview').classList.remove('hidden');
           $('map-img-info').textContent = 'Mapa em grade cartográfica gerado (1600×1000).';
@@ -45369,9 +45781,12 @@ body.mode-modern .story-intro-badge {
             }
           }
 
-          const selectedStyle = $('map-style-input')?.value === 'modern' ? 'modern' : 'rpg';
+        const selectedStyle = $('map-style-input')?.value === 'modern' ? 'modern' : 'rpg';
           const rawMapScale = Number($('map-scale-input')?.value);
           const selectedScale = [1, 1.5, 2].includes(rawMapScale) ? rawMapScale : 1;
+          const selectedZoneSize = MAP_ZONE_PRESETS[$('map-zone-size-input')?.value]
+            ? $('map-zone-size-input').value
+            : 'normal';
           const selectedBlockReset = Boolean($('map-block-reset-input')?.checked);
 
           if (editingMapMode === 'edit-meta' && currentMap) {
@@ -45380,6 +45795,9 @@ body.mode-modern .story-intro-badge {
             const prevDesc = currentMap.description;
             const prevStyle = currentMap.storyMode || 'rpg';
             const prevScale = currentMap.mapScale || 1;
+            const prevZoneSize = currentMap.zoneSize || 'normal';
+            const prevZoneCols = currentMap.zoneCols || 0;
+            const prevZoneRows = currentMap.zoneRows || 0;
             const prevBlockReset = Boolean(currentMap.blockReset);
             const prevCustomHero = deepCloneData(currentMap.customHero || createDefaultCustomHeroConfig());
             const prevLocalStates = deepCloneData(root?.localHeroStates || {});
@@ -45388,10 +45806,20 @@ body.mode-modern .story-intro-badge {
             const selectedLighting = ['normal', 'low', 'dark'].includes($('map-lighting-input')?.value)
               ? $('map-lighting-input').value
               : 'normal';
+            const mapImgNow = $('map-image');
+            const computedGrid = computeZoneGridForAspect(
+              selectedZoneSize,
+              mapImgNow?.naturalWidth || 1600,
+              mapImgNow?.naturalHeight || 1000
+            );
             currentMap.name = name;
             currentMap.description = description;
             currentMap.lightingMode = selectedLighting;
             currentMap.mapScale = selectedScale;
+            currentMap.zoneSize = computedGrid.zoneSize;
+            currentMap.zoneCols = computedGrid.zoneCols;
+            currentMap.zoneRows = computedGrid.zoneRows;
+            const prevAutoExit = mapStack.length > 1 ? alignSubmapAutoExitPin(currentMap) : null;
             currentMap.blockReset = selectedBlockReset;
             currentMap.customHero = readMapCustomHeroFields(currentMap);
             syncLocalHeroStateAfterMapEdit(currentMap, prevCustomHero);
@@ -45427,6 +45855,13 @@ body.mode-modern .story-intro-badge {
               currentMap.description = prevDesc;
               currentMap.lightingMode = prevLighting;
               currentMap.mapScale = prevScale;
+              currentMap.zoneSize = prevZoneSize;
+              currentMap.zoneCols = prevZoneCols;
+              currentMap.zoneRows = prevZoneRows;
+              if (prevAutoExit) {
+                prevAutoExit.pin.x = prevAutoExit.x;
+                prevAutoExit.pin.y = prevAutoExit.y;
+              }
               currentMap.blockReset = prevBlockReset;
               currentMap.customHero = prevCustomHero;
               if (root) root.localHeroStates = prevLocalStates;
@@ -45462,6 +45897,11 @@ body.mode-modern .story-intro-badge {
           const starterExplorer = createDefaultExplorer();
           if (selectedStyle === 'modern') starterExplorer.name = 'Protagonista';
 
+          const newMapGrid = computeZoneGridForAspect(
+            selectedZoneSize,
+            tempMapImageDims?.w || 1600,
+            tempMapImageDims?.h || 1000
+          );
           const newMap = {
             id: uid(),
             name,
@@ -45470,6 +45910,9 @@ body.mode-modern .story-intro-badge {
             customHero: readMapCustomHeroFields(null),
             storyMode: selectedStyle,
             mapScale: selectedScale,
+            zoneSize: newMapGrid.zoneSize,
+            zoneCols: newMapGrid.zoneCols,
+            zoneRows: newMapGrid.zoneRows,
             blockReset: selectedBlockReset,
             image: tempMapImageData,
             explorer: starterExplorer,
@@ -46010,6 +46453,7 @@ body.mode-modern .story-intro-badge {
             const res = await compressImageFile(file, { maxDimension: 2560, quality: 0.85 });
             if (seq !== uploadSeqMap['submap-img'] || $('modal-pin').classList.contains('hidden')) return;
             tempSubmapImageData = res.dataUrl;
+            tempSubmapImageDims = { w: res.width || 1600, h: res.height || 1000 };
             $('pin-submap-img-preview').src = res.dataUrl;
             $('pin-submap-img-preview').classList.remove('hidden');
             $('pin-submap-img-info').textContent = `Otimizada (${res.format} ${res.width}x${res.height}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)} (-${res.savedPct}%)`;
@@ -46022,6 +46466,7 @@ body.mode-modern .story-intro-badge {
         $('btn-generate-submap-grid').addEventListener('click', () => {
           nextUploadSeq('submap-img');
           tempSubmapImageData = generateGridFallbackImage();
+          tempSubmapImageDims = { w: 1600, h: 1000 };
           $('pin-submap-img-preview').src = tempSubmapImageData;
           $('pin-submap-img-preview').classList.remove('hidden');
           $('pin-submap-img-info').textContent = 'Grade cartográfica gerada para o mapa interno.';
@@ -46092,7 +46537,7 @@ body.mode-modern .story-intro-badge {
           const challengeFleeDifficulty = Number.isNaN(rawFleeDiff) ? 4 : Math.max(0, Math.min(6, rawFleeDiff));
           const canUseAutoProximity = selectedChalType === 'combat' || payload.category === 'Perigo';
           const challengeAutoCombat = canUseAutoProximity && $('pin-challenge-auto-combat-input').checked;
-          const challengeAutoZoneSize = Math.max(8, Math.min(45, parseInt($('pin-challenge-auto-zone-input').value, 10) || 20));
+          const challengeAutoZoneSize = Math.max(3, Math.min(45, parseInt($('pin-challenge-auto-zone-input').value, 10) || 20));
           const challengeAutoZoneVisible = $('pin-challenge-auto-zone-visible-input').checked;
           const challengeReqItems = [0, 1, 2].map(i => $(`pin-challenge-req-item-${i}`).value || '');
           const challengeReqGold = Math.max(0, parseInt($('pin-challenge-req-gold-input').value, 10) || 0);
@@ -46513,8 +46958,11 @@ body.mode-modern .story-intro-badge {
           }
           const hasSubmap = $('pin-has-submap-input').checked;
           const submapName = $('pin-submap-name-input').value.trim() || payload.title;
-          const submapLighting = ['normal', 'low', 'dark'].includes($('pin-submap-lighting-input')?.value)
+                    const submapLighting = ['normal', 'low', 'dark'].includes($('pin-submap-lighting-input')?.value)
             ? $('pin-submap-lighting-input').value
+            : 'normal';
+          const submapZoneSize = MAP_ZONE_PRESETS[$('pin-submap-zone-size-input')?.value]
+            ? $('pin-submap-zone-size-input').value
             : 'normal';
           const rawSubScale = Number($('pin-submap-scale-input')?.value);
           const submapScale = [1, 1.5, 2].includes(rawSubScale) ? rawSubScale : 1;
@@ -46523,30 +46971,81 @@ body.mode-modern .story-intro-badge {
           const existingPin = editingPinId ? currentMap.pins.find(p => p.id === editingPinId) : null;
 
           if (hasSubmap) {
-            if (existingPin && existingPin.submap) {
+                        if (existingPin && existingPin.submap) {
+              const prevSub = existingPin.submap;
+              const subPreviewEl = $('pin-submap-img-preview');
+              const hasLoadedSubPreview = Boolean(
+                subPreviewEl &&
+                subPreviewEl.naturalWidth > 0 &&
+                subPreviewEl.naturalHeight > 0 &&
+                subPreviewEl.getAttribute('src') === tempSubmapImageData
+              );
+              const subRealW = tempSubmapImageDims?.w
+                || (hasLoadedSubPreview ? subPreviewEl.naturalWidth : 0)
+                || (Number(prevSub.zoneCols) >= 2 ? Number(prevSub.zoneCols) : 1600);
+              const subRealH = tempSubmapImageDims?.h
+                || (hasLoadedSubPreview ? subPreviewEl.naturalHeight : 0)
+                || (Number(prevSub.zoneRows) >= 2 ? Number(prevSub.zoneRows) : 1000);
+              const subGrid = (
+                !tempSubmapImageDims &&
+                prevSub.zoneSize === submapZoneSize &&
+                Number(prevSub.zoneCols) >= 2 &&
+                Number(prevSub.zoneRows) >= 2
+              )
+                ? { zoneSize: submapZoneSize, zoneCols: Number(prevSub.zoneCols), zoneRows: Number(prevSub.zoneRows) }
+                : computeZoneGridForAspect(submapZoneSize, subRealW, subRealH);
+              const subGridChanged = Boolean(
+                subGrid.zoneCols !== prevSub.zoneCols ||
+                subGrid.zoneRows !== prevSub.zoneRows
+              );
+              const nextSubPins = Array.isArray(prevSub.pins)
+                ? prevSub.pins.map(p => {
+                    if (subGridChanged && p.isExitSubmap && p.isAutoExit) {
+                      const expSub = getExplorer();
+                      const anchor = expSub?.initialPositions?.[prevSub.id]
+                        || expSub?.positions?.[prevSub.id]
+                        || { x: 50, y: 50 };
+                      const ec = getSameZoneExitCoords(anchor.x, anchor.y, subGrid);
+                      return { ...p, x: ec.x, y: ec.y };
+                    }
+                    return p;
+                  })
+                : [];
               payload.hasSubmap = true;
               payload.submap = {
-                ...existingPin.submap,
+                ...prevSub,
                 name: submapName,
                 mapScale: submapScale,
+                zoneSize: subGrid.zoneSize,
+                zoneCols: subGrid.zoneCols,
+                zoneRows: subGrid.zoneRows,
+                pins: nextSubPins,
                 independentReset: submapIndependentReset,
                 blockReset: submapBlockReset,
                 lightingMode: submapLighting,
-                image: tempSubmapImageData || existingPin.submap.image || generateGridFallbackImage(),
+                image: tempSubmapImageData || prevSub.image || generateGridFallbackImage(),
                 updatedAt: Date.now()
               };
             } else {
+              const subGrid = computeZoneGridForAspect(
+                submapZoneSize,
+                tempSubmapImageDims?.w || 1600,
+                tempSubmapImageDims?.h || 1000
+              );
               payload.hasSubmap = true;
               payload.submap = {
                 id: uid(),
                 name: submapName,
                 mapScale: submapScale,
+                zoneSize: subGrid.zoneSize,
+                zoneCols: subGrid.zoneCols,
+                zoneRows: subGrid.zoneRows,
                 lightingMode: submapLighting,
                 independentReset: submapIndependentReset,
                 blockReset: submapBlockReset,
                 description: '',
                 image: tempSubmapImageData || generateGridFallbackImage(),
-                pins: [createDefaultExitPin({ x: 50, y: 50 })],
+                pins: [createDefaultExitPin({ x: 50, y: 50 }, subGrid)],
                 createdAt: Date.now(),
                 updatedAt: Date.now()
               };
