@@ -1745,7 +1745,6 @@
       max-width: 510px;
       max-height: 92vh;
       overflow-y: auto;
-      overflow-y: auto;
       background: rgba(255, 255, 255, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: var(--radius-lg);
@@ -4972,6 +4971,21 @@
     .explorer-floating-popup.is-dragging-popup {
       will-change: transform;
       user-select: none;
+    }
+
+    .explorer-floating-popup.is-combat-equip-mode {
+      z-index: 140 !important;
+      width: 540px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 76px);
+    }
+
+    .explorer-floating-popup.is-combat-equip-mode .btn-drop-slot,
+    .explorer-floating-popup.is-combat-equip-mode .btn-use-slot,
+    .explorer-floating-popup.is-combat-equip-mode [data-sell-equip],
+    .explorer-floating-popup.is-combat-equip-mode [data-sell-slot],
+    .explorer-floating-popup.is-combat-equip-mode .ammo-step-btn {
+      display: none !important;
     }
 
     .explorer-floating-popup.drop-zone-active {
@@ -13419,14 +13433,22 @@ body.mode-modern .story-intro-badge {
     }
 
     #modal-combat .combat-actions-grid {
-      grid-template-columns: 1.16fr 0.92fr 0.92fr;
+      grid-template-columns: 1fr 1fr;
       margin-bottom: 0;
       gap: 6px;
+    }
+
+    #modal-combat .combat-actions-grid #btn-combat-attack {
+      grid-column: auto;
     }
 
     #modal-combat .combat-actions-grid.is-ally-turn,
     #modal-combat .combat-actions-grid.has-help-btn {
       grid-template-columns: 1fr 1fr;
+    }
+
+    #modal-combat .combat-actions-grid.has-help-btn #btn-combat-help {
+      grid-column: 1 / -1;
     }
 
     #modal-combat .combat-actions-grid.single-action {
@@ -17115,7 +17137,7 @@ body.mode-modern .story-intro-badge {
               </select>
             </div>
 
-            <div class="form-group hidden" id="item-tactical-targets-wrap"
+            <div class="form-group hidden" id="item-tactical-targets-wrap" style="margin-bottom:0;">
               <label for="item-tactical-targets-input">Quantia de Inimigos atingidos</label>
               <select id="item-tactical-targets-input" class="select-field">
                 <option value="1">1 inimigo (alvo)</option>
@@ -17325,7 +17347,7 @@ body.mode-modern .story-intro-badge {
 
           <span id="combat-turn-pill" class="combat-turn-pill">Sua vez</span>
 
-          <div class="combat-top-right">
+            <div class="combat-top-right">
             <span id="combat-xp-reward-pill" class="challenge-stat-pill gold">+1 XP</span>
             <button type="button" id="btn-toggle-combat-info" class="btn btn-sm combat-hud-mini-btn" title="Ver equipamentos, classe e bônus ativos" aria-expanded="false">
               <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -17358,6 +17380,10 @@ body.mode-modern .story-intro-badge {
           <button type="button" id="btn-combat-attack" class="btn btn-sm btn-primary">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>
             Atacar
+          </button>
+          <button type="button" id="btn-toggle-combat-equip" class="btn btn-sm" title="Trocar armas, armaduras e acessórios da mochila (sem gastar o turno)" aria-expanded="false">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M6 8h12l1.5 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <span>Equipar</span>
           </button>
           <button type="button" id="btn-combat-potion" class="btn btn-sm btn-success">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -17710,7 +17736,7 @@ body.mode-modern .story-intro-badge {
               <li><strong>Cor dos Dados 3D:</strong> escolha o estilo visual dos seus dados na Ficha (<em>Clássico, Azul Safira, Rubi, Esmeralda, Ametista, Obsidiana, Quartzo Rosa</em> ou <em>Ouro Real</em>) e teste com <strong>Testar 1D6</strong>. Dados extras de Armas Lendárias mantêm as cores e efeitos do elemento.</li>
               <li><strong>Ponto Inicial do Token (Modo Criação):</strong> posicione o personagem no mapa ou submapa e clique em <strong>Fixar Posição Atual como Início</strong> na Ficha para travar onde ele nasce na Exploração e nos resets.</li>
               <li><strong>Explorador Pronto para Jogar:</strong> marque essa opção no Modo Criação para que o jogador entre direto com o personagem configurado, pulando o guia inicial.</li>
-              <li><strong>Loja Inicial Temporária e Resetar Personagem:</strong> na aba <em>Loja Inicial</em> da Ficha (Modo Criação), monte uma vitrine gratuita com limite compartilhado de escolhas (permite repetir itens) que aparece só na criação e reabre ao usar <strong>Reiniciar Tudo</strong>. Use <strong>Resetar Personagem</strong> para zerar o personagem ou <strong>Refazer Personagem</strong> durante a criação.</li>
+              <li><strong>Loja Inicial Temporária e Resetar Personagem:</strong> na aba <em>Loja Inicial</em> da Ficha (Modo Criação), monte uma vitrine gratuita com limite total de escolhas e limite individual por item (<strong>1 a 3 unidades</strong>) que aparece só na criação e reabre ao usar <strong>Reiniciar Tudo</strong>. Use <strong>Resetar Personagem</strong> para zerar o personagem ou <strong>Refazer Personagem</strong> durante a criação.</li>
             </ul>
           </div>
 
@@ -17858,7 +17884,7 @@ body.mode-modern .story-intro-badge {
             </div>
             <ul class="tutorial-list">
               <li><strong>Combate / Executar Tarefa:</strong> arena por turnos transparente sobre o mapa. Configure HP, dados (<strong>0 a 20D6</strong>, sendo 0 = não ataca), modificador, até <strong>4 inimigos/etapas</strong>, <strong>Transformação de Boss (Fase 2)</strong> ao vivo na arena ao zerar o HP, mensagens de vitória/derrota e limite de tentativas. Em grupo, clique no inimigo na arena para escolher o alvo.</li>
-              <li><strong>Armas de 2 Mãos e Combate com Duas Armas:</strong> armas de <strong>2 mãos</strong> atingem até <strong>2 alvos</strong> ao mesmo tempo e somam <strong>+1 de dano por cada face 6</strong> rolada. Com 2 armas de 1 mão equipadas, o botão <em>Atacar</em> permite escolher entre atacar com <strong>Ambas</strong> ou apenas com uma delas.</li>
+            <li><strong>Armas de 2 Mãos, Duas Armas e Troca em Combate:</strong> armas de <strong>2 mãos</strong> atingem até <strong>2 alvos</strong> ao mesmo tempo e somam <strong>+1 de dano por cada face 6</strong> rolada. Com 2 armas de 1 mão equipadas, o botão <em>Atacar</em> permite escolher entre <strong>Ambas</strong> ou apenas uma delas. Na sua vez, o botão <strong>Equipar</strong> (ao lado de <em>Atacar</em>) abre sua mochila e corpo para trocar armas, armaduras e acessórios livremente sem gastar o turno.</li>
               <li><strong>Habilitar "Morte" e "Morte para Aliado":</strong> com <strong>Morte</strong> ativa, chegar a 0 HP abre a <strong>Tela de Morte</strong> (com mensagem própria do desafio e opção de reviver com <em>Item de Vida</em> ou reiniciar tudo/capítulo); desativada, você retorna com <strong>1 HP</strong>. Se tiver um <em>Item de Reviver</em> na mochila, pode levantar na hora dentro da arena. Com <strong>Morte para Aliado</strong> ativa, aliados que zerarem o HP morrem definitivamente mesmo se você vencer.</li>
               <li><strong>Dificuldade para Fugir / Desistir (0 a 6):</strong> usa <strong>1D6</strong> contra o alvo de <strong>1 a 6</strong> (somando <strong>+1</strong> por inimigo extra vivo até o teto 6), ou <strong>0</strong> para fuga automática sem rolagem. O perfil <em>Furtivo</em> rola <strong>2D6</strong> mantendo o maior.</li>
             </ul>
@@ -25909,6 +25935,8 @@ body.mode-modern .story-intro-badge {
         $('map-lighting-canvas')?.classList.add('hidden');
         $('btn-toggle-lighting-preview')?.classList.add('hidden');
         creatorLightingPreviewAsPlayer = false;
+        $('modal-explorer').classList.remove('is-combat-equip-mode');
+        $('modal-explorer').classList.add('hidden');
         $('modal-explorer').classList.add('hidden');
         $('modal-items-catalog')?.classList.add('hidden');
         $('btn-open-items-catalog')?.classList.remove('btn-active');
@@ -29843,6 +29871,10 @@ body.mode-modern .story-intro-badge {
           showToast('Seu personagem morreu (0 HP). Reinicie o jogo para continuar.', 'error');
           return;
         }
+        if (activeCombat && (activeCombat.ended || activeCombat.busy || activeCombat.pendingRevive || !getActiveCombatant()?.isExplorer)) {
+          showToast('Só é possível trocar equipamentos na sua vez em combate.', 'info');
+          return;
+        }
 
         syncExplorerItemsWithCatalog();
 
@@ -30006,7 +30038,8 @@ body.mode-modern .story-intro-badge {
         renderExplorerBodyEquipment();
         renderExplorerInventorySlots();
         renderPins();
-        if (selectedPinId) {
+        syncExplorerCombatantFromEquipment();
+        if (!activeCombat && selectedPinId) {
           const p = currentMap?.pins.find(x => x.id === selectedPinId);
           if (p) openPinCard(p);
         }
@@ -30032,6 +30065,10 @@ body.mode-modern .story-intro-badge {
         if (!exp || !exp.equipment || Dice3DEngine.isRolling()) return;
         if (isExplorationMode() && (exp.hp || 0) <= 0) {
           showToast('Seu personagem morreu (0 HP). Reinicie o jogo para continuar.', 'error');
+          return;
+        }
+        if (activeCombat && (activeCombat.ended || activeCombat.busy || activeCombat.pendingRevive || !getActiveCombatant()?.isExplorer)) {
+          showToast('Só é possível trocar equipamentos na sua vez em combate.', 'info');
           return;
         }
         const entry = exp.equipment[equipKey];
@@ -30070,7 +30107,8 @@ body.mode-modern .story-intro-badge {
         renderExplorerBodyEquipment();
         renderExplorerInventorySlots();
         renderPins();
-        if (selectedPinId) {
+        syncExplorerCombatantFromEquipment();
+        if (!activeCombat && selectedPinId) {
           const p = currentMap?.pins.find(x => x.id === selectedPinId);
           if (p) openPinCard(p);
         }
@@ -31649,6 +31687,7 @@ body.mode-modern .story-intro-badge {
         selectedPinId = null;
         justSpawnedPinId = null;
         $('pin-card')?.classList.add('hidden');
+        $('modal-explorer')?.classList.remove('is-combat-equip-mode');
         $('modal-explorer')?.classList.add('hidden');
         $('modal-levelup-hp')?.classList.add('hidden');
         $('modal-attribute-tree')?.classList.add('hidden');
@@ -33621,6 +33660,31 @@ body.mode-modern .story-intro-badge {
 
         // source.kind === 'backpack' ou 'body'
         const resolved = resolveSourceItemData(source);
+
+        if (activeCombat && !activeCombat.ended) {
+          if (!inExplorer) return null;
+          if (source.kind === 'backpack') {
+            const equipCard = els.find(el => el.classList?.contains('equip-slot-card'));
+            const itemSlot = resolved?.item?.equipSlot || 'none';
+            const targetKey = equipCard?.dataset.slot || '';
+            const slotCompatible = Boolean(
+              itemSlot !== 'none' && (
+                itemSlot === targetKey ||
+                ((itemSlot === 'hand' || itemSlot === 'two_hands') && (targetKey === 'hand1' || targetKey === 'hand2')) ||
+                ((itemSlot === 'accessory' || itemSlot === 'two_accessories') && (targetKey === 'acc1' || targetKey === 'acc2'))
+              )
+            );
+            if (equipCard && slotCompatible) {
+              return { type: 'equip-on-body', el: equipCard, slotKey: targetKey, hint: 'Equipar aqui' };
+            }
+          } else if (source.kind === 'body') {
+            const invList = els.find(el => el.id === 'explorer-inventory-list');
+            if (invList) {
+              return { type: 'unequip-to-backpack', el: invList, hint: 'Guardar na Mochila' };
+            }
+          }
+          return null;
+        }
         const shopCard = els.find(el => el.classList?.contains('shop-item-card'));
         if (shopCard) {
           const shopPin = currentMap?.pins.find(p => p.id === shopCard.dataset.shopPinId);
@@ -33769,7 +33833,7 @@ body.mode-modern .story-intro-badge {
           const x = floatingDrag.lastX;
           const y = floatingDrag.lastY;
 
-          if ((floatingDrag.source.kind === 'backpack' || floatingDrag.source.kind === 'body') && window.innerWidth <= 820) {
+            if ((floatingDrag.source.kind === 'backpack' || floatingDrag.source.kind === 'body') && window.innerWidth <= 820 && !(activeCombat && !activeCombat.ended)) {
             if (!floatingDrag.passedThroughExplorer) {
               const expRect = floatingDrag.expRect;
               const isNearEdge = Boolean(
@@ -38977,9 +39041,11 @@ body.mode-modern .story-intro-badge {
           persistExplorerProgress();
         }
 
-                const heroCtx = getActiveHeroContext();
+        const heroCtx = getActiveHeroContext();
         const isCustomHero = Boolean(heroCtx.isCustom);
-        const isOnboarding = Boolean(!isCustomHero && (options.onboarding || (isExplorationMode() && !exp.setupCompleted)));
+        const isCombatEquip = Boolean(options.combatEquip && activeCombat && !activeCombat.ended);
+        const isOnboarding = Boolean(!isCombatEquip && !isCustomHero && (options.onboarding || (isExplorationMode() && !exp.setupCompleted)));
+        $('modal-explorer')?.classList.toggle('is-combat-equip-mode', isCombatEquip);
 
         tempExplorerImageData = exp.image || '';
         tempExplorerImageIsPng = Boolean(tempExplorerImageData && isPngTokenImage(tempExplorerImageData, exp.imageIsPng));
@@ -38990,9 +39056,11 @@ body.mode-modern .story-intro-badge {
 
         const expHeader = document.querySelector('#explorer-popup-drag-handle h3');
         if (expHeader && expHeader.lastChild) {
-          expHeader.lastChild.textContent = isCustomHero
-            ? ` Personagem do Mapa`
-            : (isModernMode() ? ' Ficha do Protagonista' : ' Ficha do Explorador');
+          expHeader.lastChild.textContent = isCombatEquip
+            ? ' Equipar em Combate'
+            : (isCustomHero
+              ? ' Personagem do Mapa'
+              : (isModernMode() ? ' Ficha do Protagonista' : ' Ficha do Explorador'));
         }
 
         const nameInputEl = $('explorer-name-input');
@@ -39101,10 +39169,10 @@ body.mode-modern .story-intro-badge {
         const isStarterShopFocused = Boolean(
           !isOnboarding && isExplorationMode() && !isCustomHero && isStarterShopPendingForExplorer(exp)
         );
-        if (isOnboarding || isStarterShopFocused) {
-          const popW = popup.offsetWidth || Math.min(680, window.innerWidth - 24);
+        if (isCombatEquip || isOnboarding || isStarterShopFocused) {
+          const popW = popup.offsetWidth || Math.min(isCombatEquip ? 540 : 680, window.innerWidth - 24);
           popup.style.left = `${Math.max(10, Math.round((window.innerWidth - popW) / 2))}px`;
-          popup.style.top = '58px';
+          popup.style.top = isCombatEquip ? '48px' : '58px';
           const body = popup.querySelector('.explorer-popup-body');
           if (body) body.scrollTop = 0;
           if (isOnboarding && explorerWizardStep === 0) {
@@ -39914,6 +39982,13 @@ body.mode-modern .story-intro-badge {
           return;
         }
 
+        closeCombatEquipPopup();
+        $('modal-explorer')?.classList.add('hidden');
+        if (!isExplorationMode()) {
+          toggleItemsCatalogPopup(false);
+          togglePinTemplatesPopup(false);
+        }
+
         combatSessionSeq += 1;
         const sessionId = combatSessionSeq;
         const enemyDefs = [];
@@ -40418,6 +40493,51 @@ body.mode-modern .story-intro-badge {
         });
       }
 
+            function closeCombatEquipPopup() {
+        const popup = $('modal-explorer');
+        if (popup?.classList.contains('is-combat-equip-mode')) {
+          popup.classList.remove('is-combat-equip-mode');
+          popup.classList.add('hidden');
+        }
+        const btn = $('btn-toggle-combat-equip');
+        btn?.classList.remove('btn-active');
+        btn?.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleCombatEquipPopup() {
+        const activeActor = getActiveCombatant();
+        if (!activeCombat || activeCombat.ended || activeCombat.busy || activeCombat.pendingRevive || !activeActor?.isExplorer) return;
+        const popup = $('modal-explorer');
+        if (!popup) return;
+        if (popup.classList.contains('is-combat-equip-mode') && !popup.classList.contains('hidden')) {
+          closeCombatEquipPopup();
+          return;
+        }
+        $('combat-potion-picker')?.classList.add('hidden');
+        openExplorerModal({ combatEquip: true });
+        const btn = $('btn-toggle-combat-equip');
+        btn?.classList.add('btn-active');
+        btn?.setAttribute('aria-expanded', 'true');
+      }
+
+      function syncExplorerCombatantFromEquipment() {
+        if (!activeCombat || activeCombat.ended) return;
+        const exp = getExplorer();
+        const explorerC = getCombatantByUid('explorer');
+        if (!exp || !explorerC) return;
+        recalculateExplorerMaxHp(exp);
+        explorerC.maxHp = exp.maxHp;
+        explorerC.hp = Math.min(explorerC.hp, exp.hp, exp.maxHp);
+        const attrBonuses = getExplorerAttributeBonuses(exp);
+        const activeHeroCtx = getActiveHeroContext();
+        explorerC.resistances = Array.from(new Set([
+          ...(activeHeroCtx.isCustom ? (activeHeroCtx.resistances || []) : attrBonuses.resistElements),
+          ...getExplorerEquipmentResistances(exp)
+        ]));
+        $('combat-potion-picker')?.classList.add('hidden');
+        renderCombatArena();
+      }
+
       function renderCombatArena() {
         if (!activeCombat) return;
         const exp = getExplorer();
@@ -40608,6 +40728,13 @@ body.mode-modern .story-intro-badge {
           activeActor.controlMode === 'player'
         );
         const isExplorerTurn = Boolean(isManualTurn && activeActor.isExplorer);
+        const equipBtn = $('btn-toggle-combat-equip');
+        if (equipBtn) {
+          equipBtn.disabled = !isExplorerTurn;
+          if (!isExplorerTurn && $('modal-explorer')?.classList.contains('is-combat-equip-mode')) {
+            closeCombatEquipPopup();
+          }
+        }
         const isManualAllyTurn = Boolean(
           !activeCombat.ended &&
           activeActor &&
@@ -40645,7 +40772,8 @@ body.mode-modern .story-intro-badge {
               : `Atacar${dualArrow}`)
         }`;
 
-        if (isManualAllyTurn) {
+          if (isManualAllyTurn) {
+          equipBtn?.classList.add('hidden');
           potionBtn.classList.add('hidden');
           fleeBtn.classList.add('hidden');
           helpBtn?.classList.add('hidden');
@@ -40671,6 +40799,7 @@ body.mode-modern .story-intro-badge {
             actionsGrid.classList.add('is-ally-turn', 'single-action');
           }
         } else {
+          equipBtn?.classList.remove('hidden');
           potionBtn.classList.remove('hidden');
           fleeBtn.classList.remove('hidden');
           skillBtn.classList.add('hidden');
@@ -41319,10 +41448,11 @@ body.mode-modern .story-intro-badge {
         return parts.join(' • ');
       }
 
-      function toggleCombatAttackWeaponPicker(target) {
+        function toggleCombatAttackWeaponPicker(target) {
         const exp = getExplorer();
         const dual = getExplorerDualWeapons(exp);
         if (!activeCombat || activeCombat.busy || activeCombat.ended || !dual || !target) return;
+        closeCombatEquipPopup();
 
         const picker = $('combat-potion-picker');
         if (!picker) return;
@@ -41453,6 +41583,7 @@ body.mode-modern .story-intro-badge {
           c => c.side === 'ally' && !c.isExplorer && c.hp > 0 && ((Number(c.helpUses) || 0) >= 99 || (Number(c.helpUsesLeft) || 0) > 0)
         );
         if (!aliveAllies.length) return;
+        closeCombatEquipPopup();
 
         const picker = $('combat-potion-picker');
         if (!picker.classList.contains('hidden') && picker.dataset.mode === 'help') {
@@ -42100,6 +42231,7 @@ body.mode-modern .story-intro-badge {
         );
         const canHeal = potions.length > 0 && injured.length > 0;
         if (!canHeal && !tactItems.length) return;
+        closeCombatEquipPopup();
 
         const picker = $('combat-potion-picker');
         if (!picker.classList.contains('hidden') && picker.dataset.mode === 'potion') {
@@ -42890,6 +43022,7 @@ body.mode-modern .story-intro-badge {
 
         async function closeCombatArena() {
         if (!activeCombat) return;
+        closeCombatEquipPopup();
         const exp = getExplorer();
         const pin = activeCombat.pin;
         const sourcePins = activeCombat.sourcePins?.length ? activeCombat.sourcePins : [pin];
@@ -43606,6 +43739,7 @@ body.mode-modern .story-intro-badge {
         $('btn-combat-skill').addEventListener('click', handleCombatAllySkill);
         $('btn-combat-help').addEventListener('click', toggleCombatHelpPicker);
         $('btn-combat-finish').addEventListener('click', closeCombatArena);
+        $('btn-toggle-combat-equip')?.addEventListener('click', toggleCombatEquipPopup);
         $('btn-toggle-combat-info')?.addEventListener('click', () => {
           if (!activeCombat) return;
           const infoEl = $('combat-items-summary');
@@ -44306,6 +44440,10 @@ body.mode-modern .story-intro-badge {
 
         // Modal Explorador
           const closeExplorerModal = () => {
+          if ($('modal-explorer')?.classList.contains('is-combat-equip-mode')) {
+            closeCombatEquipPopup();
+            return;
+          }
           const exp = getExplorer();
           if (isExplorationMode() && exp && !isCustomHeroActive()) {
             if (!exp.setupCompleted) {
@@ -44326,7 +44464,8 @@ body.mode-modern .story-intro-badge {
           }
           nextUploadSeq('explorer-img');
           nextUploadSeq('explorer-dlg-img');
-          $('modal-explorer').classList.add('hidden');
+        $('modal-explorer').classList.remove('is-combat-equip-mode');
+        $('modal-explorer').classList.add('hidden');
           tempExplorerImageData = '';
           tempExplorerImageIsPng = false;
           tempExplorerDialogueImageData = '';
@@ -46789,7 +46928,9 @@ body.mode-modern .story-intro-badge {
               return;
             }
               if (!$('modal-combat').classList.contains('hidden')) {
-              if (!$('combat-potion-picker')?.classList.contains('hidden') && !activeCombat?.pendingRevive) {
+              if ($('modal-explorer')?.classList.contains('is-combat-equip-mode') && !$('modal-explorer')?.classList.contains('hidden')) {
+                closeCombatEquipPopup();
+              } else if (!$('combat-potion-picker')?.classList.contains('hidden') && !activeCombat?.pendingRevive) {
                 $('combat-potion-picker').classList.add('hidden');
               } else if (!$('combat-items-summary')?.classList.contains('hidden') || !$('combat-log')?.classList.contains('hidden')) {
                 if (activeCombat) activeCombat.infoOpen = false;
@@ -53359,6 +53500,29 @@ if (kind === 'subBoom') {
           invBadge.textContent = String(totalInv);
           invBadge.classList.toggle('hidden', totalInv === 0);
         }
+
+                // ===== MODO 0: EQUIPAR EM COMBATE =====
+        const isCombatEquip = Boolean(popup.classList.contains('is-combat-equip-mode') && activeCombat && !activeCombat.ended);
+        $('explorer-custom-hero-banner')?.classList.toggle('exp-tab-hidden', isCombatEquip);
+        if (isCombatEquip) {
+          popup.classList.remove('is-onboarding', 'is-creator-tabbed');
+          creatorTabsEl?.classList.add('hidden');
+          stepperEl?.classList.add('hidden');
+          summaryEl?.classList.add('hidden');
+          prevBtn?.classList.add('hidden');
+          nextBtn?.classList.add('hidden');
+          submitBtn?.classList.add('hidden');
+          $('btn-explorer-reset-char')?.classList.add('hidden');
+          $('btn-explorer-reset-map')?.classList.add('hidden');
+          $('btn-close-explorer-x')?.classList.remove('hidden');
+          if (cancelBtn) {
+            cancelBtn.classList.remove('hidden');
+            cancelBtn.textContent = 'Voltar ao Combate';
+          }
+          setVisibleSections([refs.bodySec, refs.ammoBar, refs.backpackGrp]);
+          return;
+        }
+        if (cancelBtn) cancelBtn.textContent = 'Fechar';
 
         // ===== MODO 1: WIZARD DE CRIAÇÃO INICIAL (JOGADOR) =====
         if (isOnboarding) {
