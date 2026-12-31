@@ -1979,6 +1979,19 @@
       transform: scaleX(-1);
     }
 
+    .explorer-token img,
+    .ally-follower-token img {
+      transition: transform 0.14s ease;
+    }
+
+    .facing-select-inline {
+      width: auto !important;
+      padding: 5px 8px !important;
+      font-size: 0.74rem !important;
+      border-radius: 8px !important;
+      min-height: 29px;
+    }
+
     .compression-note {
       font-size: 0.76rem;
       font-weight: 600;
@@ -5639,6 +5652,17 @@
       border-color: #fca5a5;
     }
 
+    .pin-challenge-dot.enemy-dead {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #fecaca;
+    }
+
+    .map-pin.is-enemy-dead .pin-marker,
+    .map-pin.is-enemy-dead .pin-token-body {
+      filter: grayscale(1) contrast(0.92);
+      opacity: 0.84;
+    }
+
     .challenge-custom-msg {
       padding: 9px 11px;
       border-radius: 10px;
@@ -8027,6 +8051,39 @@
     /* Quando o NPC (direita) fala, a placa do nome acompanha para a direita */
     .dialogue-card-top.speaker-npc {
       flex-direction: row-reverse;
+    }
+
+    /* Quando o Explorador está à direita do Pin no mapa, o palco e o chat invertem os lados */
+    .dialogue-scene-wrap.sides-swapped .dialogue-portraits-row {
+      flex-direction: row-reverse;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-card-top.speaker-npc {
+      flex-direction: row;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-card-top.speaker-explorer {
+      flex-direction: row-reverse;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-msg.from-explorer {
+      align-self: flex-end;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 4px;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-msg.from-explorer .dialogue-msg-author {
+      text-align: right;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-msg.from-npc {
+      align-self: flex-start;
+      border-top-right-radius: 15px;
+      border-top-left-radius: 4px;
+    }
+
+    .dialogue-scene-wrap.sides-swapped .dialogue-msg.from-npc .dialogue-msg-author {
+      text-align: left;
     }
 
     .dialogue-speaker-plate {
@@ -13422,6 +13479,24 @@ body.mode-modern .story-intro-badge {
       left: 2px;
     }
 
+    #modal-combat .combat-fighters-grid.sides-swapped #combat-enemies-stage {
+      order: 1;
+    }
+
+    #modal-combat .combat-fighters-grid.sides-swapped #combat-allies-stage {
+      order: 2;
+    }
+
+    #modal-combat .combat-fighters-grid.sides-swapped .fighter-card:not(.enemy) .combat-weapon-orbs {
+      right: auto;
+      left: 2px;
+    }
+
+    #modal-combat .combat-fighters-grid.sides-swapped .fighter-card.enemy .combat-weapon-orbs {
+      left: auto;
+      right: 2px;
+    }
+
     #modal-combat .fighter-card.active-turn .combat-weapon-orbs,
     #modal-combat .fighter-card:hover .combat-weapon-orbs {
       opacity: 1;
@@ -15507,13 +15582,18 @@ body.mode-modern .story-intro-badge {
               <input id="map-hero-gold-input" class="input-field" type="number" min="0" max="999999" value="0" />
             </div>
 
-            <div class="form-group" style="margin-bottom:0;">
+                        <div class="form-group" style="margin-bottom:0;">
               <label>Imagem / Token PNG (opcional — vazio herda do NPC se vinculado)</label>
               <div class="upload-box">
                 <input id="map-hero-img-input" type="file" accept="image/*" style="max-width:100%;" />
                 <div id="map-hero-img-preview-wrap" class="hidden" style="margin-top:8px;">
                   <img id="map-hero-img-preview" class="upload-preview" alt="Prévia do personagem exclusivo" />
-                  <div style="margin-top:8px;">
+                  <div style="margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select id="map-hero-facing-input" class="select-field facing-select-inline" title="Direção original para onde a imagem está virada">
+                      <option value="front">Direção: Frontal</option>
+                      <option value="left">Olha p/ Esquerda</option>
+                      <option value="right">Olha p/ Direita</option>
+                    </select>
                     <button type="button" id="btn-remove-map-hero-img" class="btn btn-sm btn-danger">Remover imagem</button>
                   </div>
                 </div>
@@ -15527,7 +15607,12 @@ body.mode-modern .story-intro-badge {
                 <input id="map-hero-dlg-img-input" type="file" accept="image/*" style="max-width:100%;" />
                 <div id="map-hero-dlg-img-preview-wrap" class="hidden" style="margin-top:8px;">
                   <img id="map-hero-dlg-img-preview" class="upload-preview" alt="Prévia da imagem de conversa" />
-                  <div style="margin-top:8px;">
+                  <div style="margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select id="map-hero-dlg-facing-input" class="select-field facing-select-inline" title="Direção original da imagem de conversa">
+                      <option value="front">Direção: Frontal</option>
+                      <option value="left">Olha p/ Esquerda</option>
+                      <option value="right">Olha p/ Direita</option>
+                    </select>
                     <button type="button" id="btn-remove-map-hero-dlg-img" class="btn btn-sm btn-danger">Remover imagem de conversa</button>
                   </div>
                 </div>
@@ -15666,9 +15751,14 @@ body.mode-modern .story-intro-badge {
           <label>Imagem do Pin (opcional — comprimida automaticamente)</label>
           <div class="upload-box">
             <input id="pin-img-input" type="file" accept="image/*" style="max-width:100%;" />
-          <div id="pin-img-preview-wrap" class="hidden" style="margin-top:8px;">
+            <div id="pin-img-preview-wrap" class="hidden" style="margin-top:8px;">
               <img id="pin-img-preview" class="upload-preview" alt="Prévia do pin" />
-              <div style="margin-top:8px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <div style="margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select id="pin-img-facing-input" class="select-field facing-select-inline" title="Direção original da arte (usada para espelhar em Combate, Conversa e como Aliado)">
+                  <option value="front">Direção: Frontal</option>
+                  <option value="left">Olha p/ Esquerda</option>
+                  <option value="right">Olha p/ Direita</option>
+                </select>
                 <button type="button" id="btn-flip-pin-img" class="btn btn-sm" aria-pressed="false" title="Espelhar a imagem horizontalmente no mapa">Espelhar ↔</button>
                 <button type="button" id="btn-remove-pin-img" class="btn btn-sm btn-danger">Remover imagem</button>
               </div>
@@ -16429,9 +16519,14 @@ body.mode-modern .story-intro-badge {
                     <input id="pin-boss-p2-msg" class="input-field" type="text" placeholder="Ex: Uma aura sombria envolve o inimigo e ele desperta sua verdadeira forma!" />
                   </div>
 
-                  <div class="extra-enemy-img-row">
+                <div class="extra-enemy-img-row">
                     <img id="pin-boss-p2-thumb" class="extra-enemy-thumb hidden" alt="Imagem Fase 2" />
                     <button type="button" id="btn-boss-p2-upload" class="btn btn-sm" style="padding:4px 9px; font-size:0.74rem;">Imagem da Fase 2</button>
+                    <select id="pin-boss-p2-facing" class="select-field facing-select-inline hidden" title="Direção original da imagem da Fase 2">
+                      <option value="front">Direção: Frontal</option>
+                      <option value="left">Olha p/ Esquerda</option>
+                      <option value="right">Olha p/ Direita</option>
+                    </select>
                     <button type="button" id="btn-boss-p2-clear-img" class="btn btn-sm btn-danger hidden" style="padding:4px 8px; font-size:0.74rem;">Usar do Pin</button>
                     <input id="pin-boss-p2-img-input" type="file" accept="image/*" class="hidden" />
                     <span id="pin-boss-p2-img-note" style="font-size:0.7rem; color:var(--text-muted);">Vazio = mantém a imagem da Fase 1</span>
@@ -16554,6 +16649,12 @@ body.mode-modern .story-intro-badge {
                 <span><strong>Morte para Aliado</strong> — se um aliado chegar a 0 HP neste combate, ele morre definitivamente (mesmo se você vencer)</span>
               </label>
             </div>
+            <div id="pin-challenge-show-enemy-death-group" class="form-group hidden" style="margin-bottom:0;">
+              <label class="checkbox-row">
+                <input id="pin-challenge-show-enemy-death-input" type="checkbox" />
+                <span><strong>Mostrar Morte</strong> — ao ser derrotado, o token fica em preto e branco com um <strong>X vermelho</strong> no lugar do OK</span>
+              </label>
+            </div>
             <span style="font-size:0.74rem; color:var(--text-muted);">Se o pin também tiver Senha, a senha será pedida primeiro e o desafio logo em seguida.</span>
           </div>
         </div>
@@ -16578,7 +16679,12 @@ body.mode-modern .story-intro-badge {
                 <input id="pin-dialogue-img-input" type="file" accept="image/*" style="max-width:100%;" />
                 <div id="pin-dialogue-img-preview-wrap" class="hidden" style="margin-top:8px;">
                   <img id="pin-dialogue-img-preview" class="upload-preview" alt="Prévia da imagem de conversa" />
-                  <div style="margin-top:8px;">
+                  <div style="margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select id="pin-dialogue-facing-input" class="select-field facing-select-inline" title="Direção original da imagem de conversa">
+                      <option value="front">Direção: Frontal</option>
+                      <option value="left">Olha p/ Esquerda</option>
+                      <option value="right">Olha p/ Direita</option>
+                    </select>
                     <button type="button" id="btn-remove-pin-dialogue-img" class="btn btn-sm btn-danger">Remover imagem de conversa</button>
                   </div>
                 </div>
@@ -16787,9 +16893,22 @@ body.mode-modern .story-intro-badge {
               <input id="explorer-img-input" type="file" accept="image/*" class="hidden" />
               <input id="explorer-dlg-img-input" type="file" accept="image/*" class="hidden" />
             </div>
-            <div id="explorer-dlg-img-preview-row" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+            <div id="explorer-facing-row" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">Token olha para:</span>
+              <select id="explorer-img-facing-input" class="select-field facing-select-inline" title="Direção original da imagem (vira ao andar no mapa, conversar e combater)">
+                <option value="front">Frontal (não virar)</option>
+                <option value="left">Esquerda</option>
+                <option value="right">Direita</option>
+              </select>
+            </div>
+            <div id="explorer-dlg-img-preview-row" class="hidden" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px;">
               <img id="explorer-dlg-img-preview" alt="Imagem de conversa" style="width:36px; height:36px; border-radius:9px; object-fit:contain; border:1.25px solid rgba(212,175,55,0.85); background:rgba(255,255,255,0.85); padding:2px;" />
-              <span style="font-size:0.73rem; font-weight:700; color:var(--accent-hover);">Imagem exclusiva para conversa ativa</span>
+              <span style="font-size:0.73rem; font-weight:700; color:var(--accent-hover);">Img. conversa</span>
+              <select id="explorer-dlg-facing-input" class="select-field facing-select-inline" title="Direção original da imagem de conversa">
+                <option value="front">Frontal</option>
+                <option value="left">Olha p/ Esquerda</option>
+                <option value="right">Olha p/ Direita</option>
+              </select>
             </div>
             <div id="explorer-img-info" class="compression-note" style="margin-top:0;"></div>
           </div>
@@ -19469,8 +19588,32 @@ body.mode-modern .story-intro-badge {
       let tempPinImageData = '';
       let tempPinImageIsPng = false;
       let tempPinImageFlipX = false;
+      let tempPinImageFacing = 'front';
       let tempBossPhase2ImageData = '';
       let tempBossPhase2ImageIsPng = false;
+      let tempBossPhase2ImageFacing = 'front';
+
+      function normalizeImageFacing(val) {
+        return (val === 'left' || val === 'right') ? val : 'front';
+      }
+
+      function shouldFlipFacingTo(imageFacing, desiredDir) {
+        const f = normalizeImageFacing(imageFacing);
+        if (f === 'front' || (desiredDir !== 'left' && desiredDir !== 'right')) return false;
+        return f !== desiredDir;
+      }
+
+      function isExplorerRightOfPins(pinOrPins) {
+        if (!currentMap) return false;
+        const exp = getExplorer();
+        if (!exp || exp.visibleOnMap === false) return false;
+        const list = (Array.isArray(pinOrPins) ? pinOrPins : [pinOrPins])
+          .filter(p => p && typeof p.x === 'number');
+        if (!list.length) return false;
+        const avgX = list.reduce((acc, p) => acc + p.x, 0) / list.length;
+        const expPos = getExplorerPosition(currentMap.id);
+        return expPos.x > avgX;
+      }
 
       function syncPinImageFlipUI() {
         $('pin-img-preview')?.classList.toggle('is-flipped-x', tempPinImageFlipX);
@@ -19484,10 +19627,13 @@ body.mode-modern .story-intro-badge {
       let tempSubmapImageData = '';
       let tempExplorerImageData = '';
       let tempExplorerImageIsPng = false;
+      let tempExplorerImageFacing = 'front';
       let tempExplorerDialogueImageData = '';
       let tempExplorerDialogueImageIsPng = false;
+      let tempExplorerDialogueImageFacing = 'front';
       let tempPinDialogueImageData = '';
       let tempPinDialogueImageIsPng = false;
+      let tempPinDialogueImageFacing = 'front';
       let tempExplorerDiceColor = 'default';
       let tempExplorerProfile = '';
       let tempExplorerProfilePerks = [];
@@ -21031,8 +21177,11 @@ body.mode-modern .story-intro-badge {
           name: 'Explorador',
           image: '',
           imageIsPng: false,
+          imageFacing: 'front',
           dialogueImage: '',
           dialogueImageIsPng: false,
+          dialogueImageFacing: 'front',
+          mapMoveDir: '',
           diceColor: 'default',
           profile: '',
           profilePerks: [],
@@ -21129,6 +21278,7 @@ body.mode-modern .story-intro-badge {
                               helpUses: src.helpUses === undefined || src.helpUses === null ? 2 : Math.max(0, Math.min(99, parseInt(src.helpUses, 10) || 0)),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng)),
+          imageFacing: imgUrl ? normalizeImageFacing(src.imageFacing) : 'front',
           icon: String(src.icon || 'user'),
           equipment: normalizePinEquipment(src.equipment),
           extraDice: Math.max(0, Math.min(6, parseInt(src.extraDice, 10) || 0)),
@@ -21183,8 +21333,11 @@ body.mode-modern .story-intro-badge {
           name: String(raw.name || 'Explorador'),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
+          imageFacing: imgUrl ? normalizeImageFacing(raw.imageFacing) : 'front',
           dialogueImage: dlgImgUrl,
           dialogueImageIsPng: Boolean(dlgImgUrl && isPngTokenImage(dlgImgUrl, raw.dialogueImageIsPng)),
+          dialogueImageFacing: dlgImgUrl ? normalizeImageFacing(raw.dialogueImageFacing) : 'front',
+          mapMoveDir: (raw.mapMoveDir === 'left' || raw.mapMoveDir === 'right') ? raw.mapMoveDir : '',
           diceColor: DICE_COLOR_OPTIONS.some(c => c.id === raw.diceColor) ? raw.diceColor : 'default',
           profile: EXPLORER_PROFILES[raw.profile] ? raw.profile : '',
           profilePerks: raw.profile === 'multiclasse' ? normalizeProfilePerks(raw.profilePerks) : [],
@@ -21870,8 +22023,8 @@ body.mode-modern .story-intro-badge {
         return totals;
       }
 
-      const HERO_ISOLATED_KEYS = new Set([
-        'isLocalHero', 'ownerMapId','name', 'description', 'image', 'imageIsPng', 'dialogueImage', 'dialogueImageIsPng', 'diceColor', 'profile', 'profilePerks',
+    const HERO_ISOLATED_KEYS = new Set([
+        'isLocalHero', 'ownerMapId', 'name', 'description', 'image', 'imageIsPng', 'imageFacing', 'dialogueImage', 'dialogueImageIsPng', 'dialogueImageFacing', 'mapMoveDir', 'diceColor', 'profile', 'profilePerks',
         'baseMaxHp', 'xpHpBonus', 'permHpBonus', 'hp', 'maxHp',
         'xp', 'gold', 'ammo', 'mapAmmoDelta',
         'claimedHpMilestones', 'pendingHpMilestones', 'hpMilestoneRolls', 'unlockedAttributeIds',
@@ -21892,8 +22045,10 @@ body.mode-modern .story-intro-badge {
           description: '',
           image: '',
           imageIsPng: false,
+          imageFacing: 'front',
           dialogueImage: '',
           dialogueImageIsPng: false,
+          dialogueImageFacing: 'front',
           hp: 20,
           dice: 1,
           mod: 0,
@@ -21929,8 +22084,10 @@ body.mode-modern .story-intro-badge {
           description: String(raw.description || '').trim(),
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
+          imageFacing: imgUrl ? normalizeImageFacing(raw.imageFacing) : 'front',
           dialogueImage: sanitizeImageDataUrl(raw.dialogueImage),
           dialogueImageIsPng: Boolean(sanitizeImageDataUrl(raw.dialogueImage) && isPngTokenImage(sanitizeImageDataUrl(raw.dialogueImage), raw.dialogueImageIsPng)),
+          dialogueImageFacing: sanitizeImageDataUrl(raw.dialogueImage) ? normalizeImageFacing(raw.dialogueImageFacing) : 'front',
           hp: Math.max(1, Math.min(500, parseInt(raw.hp, 10) || 20)),
           dice: Math.max(1, Math.min(20, parseInt(raw.dice, 10) || 1)),
           mod: Math.max(0, Math.min(3, parseInt(raw.mod, 10) || 0)),
@@ -21979,7 +22136,7 @@ body.mode-modern .story-intro-badge {
         const cfg = normalizeCustomHeroConfig(mapNode?.customHero);
         const root = rootMap || getRootMap();
         const itemsList = Array.isArray(root?.items) ? root.items : getMapItems();
-        let linkedPin = null;
+                let linkedPin = null;
         if (cfg.mode === 'custom' && cfg.sourceType === 'npc' && cfg.linkedPinId && root) {
           linkedPin = findPinByIdInTree(cfg.linkedPinId, root);
         }
@@ -21988,10 +22145,16 @@ body.mode-modern .story-intro-badge {
         const imageIsPng = cfg.image
           ? Boolean(isPngTokenImage(cfg.image, cfg.imageIsPng))
           : Boolean(hasNpc && linkedPin.image && isPngTokenImage(linkedPin.image, linkedPin.imageIsPng));
+        const imageFacing = cfg.image
+          ? normalizeImageFacing(cfg.imageFacing)
+          : (hasNpc && linkedPin.image ? normalizeImageFacing(linkedPin.imageFacing) : 'front');
         const dialogueImage = cfg.dialogueImage || (hasNpc ? (linkedPin.dialogueImage || '') : '');
         const dialogueImageIsPng = cfg.dialogueImage
           ? Boolean(isPngTokenImage(cfg.dialogueImage, cfg.dialogueImageIsPng))
           : Boolean(hasNpc && linkedPin.dialogueImage && isPngTokenImage(linkedPin.dialogueImage, linkedPin.dialogueImageIsPng));
+        const dialogueImageFacing = cfg.dialogueImage
+          ? normalizeImageFacing(cfg.dialogueImageFacing)
+          : (hasNpc && linkedPin.dialogueImage ? normalizeImageFacing(linkedPin.dialogueImageFacing) : 'front');
 
         let eq = normalizeEquipmentObject(cfg.equipment);
         const hasManualEquip = ALL_EQUIP_SLOT_KEYS.some(k => Boolean(eq[k]));
@@ -22015,8 +22178,10 @@ body.mode-modern .story-intro-badge {
           description: cfg.description || (hasNpc ? (linkedPin.description || '') : ''),
           image,
           imageIsPng,
+          imageFacing,
           dialogueImage,
           dialogueImageIsPng,
+          dialogueImageFacing,
           hp: cfg.hp,
           dice: cfg.dice,
           mod: cfg.mod,
@@ -22042,8 +22207,11 @@ body.mode-modern .story-intro-badge {
           description: bp.description,
           image: bp.image,
           imageIsPng: bp.imageIsPng,
+          imageFacing: bp.imageFacing,
           dialogueImage: bp.dialogueImage,
           dialogueImageIsPng: bp.dialogueImageIsPng,
+          dialogueImageFacing: bp.dialogueImageFacing,
+          mapMoveDir: '',
           diceColor: 'default',
           profile: '',
           profilePerks: [],
@@ -22121,8 +22289,11 @@ body.mode-modern .story-intro-badge {
           description: bp.description,
           image: bp.image,
           imageIsPng: bp.imageIsPng,
+          imageFacing: bp.imageFacing,
           dialogueImage: bp.dialogueImage,
           dialogueImageIsPng: bp.dialogueImageIsPng,
+          dialogueImageFacing: bp.dialogueImageFacing,
+          mapMoveDir: (raw.mapMoveDir === 'left' || raw.mapMoveDir === 'right') ? raw.mapMoveDir : '',
           diceColor: DICE_COLOR_OPTIONS.some(c => c.id === raw.diceColor) ? raw.diceColor : 'default',
           baseMaxHp,
           permHpBonus,
@@ -22519,8 +22690,10 @@ body.mode-modern .story-intro-badge {
         st.description = bp.description;
         st.image = bp.image;
         st.imageIsPng = bp.imageIsPng;
+        st.imageFacing = bp.imageFacing;
         st.dialogueImage = bp.dialogueImage;
         st.dialogueImageIsPng = bp.dialogueImageIsPng;
+        st.dialogueImageFacing = bp.dialogueImageFacing;
       }
 
       function ensureLocalHeroState(ownerMap, root) {
@@ -23512,7 +23685,8 @@ body.mode-modern .story-intro-badge {
           mod: Math.max(0, Math.min(3, parseInt(src.mod, 10) || 0)),
           msg: String(src.msg || '').trim(),
           image: imgUrl,
-          imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng))
+          imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng)),
+          imageFacing: imgUrl ? normalizeImageFacing(src.imageFacing) : 'front'
         };
       }
 
@@ -23529,7 +23703,8 @@ body.mode-modern .story-intro-badge {
           })(),
           mod: Math.max(0, Math.min(3, parseInt(src.mod, 10) || 0)),
           image: imgUrl,
-          imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng))
+          imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, src.imageIsPng)),
+          imageFacing: imgUrl ? normalizeImageFacing(src.imageFacing) : 'front'
         };
       }
 
@@ -23562,6 +23737,7 @@ body.mode-modern .story-intro-badge {
           hitsAllTargets: Boolean(eqStats.hitsAllTargets),
           image: pin.image || '',
           imageIsPng: Boolean(pin.image && isPngTokenImage(pin.image, pin.imageIsPng)),
+          imageFacing: pin.image ? normalizeImageFacing(pin.imageFacing) : 'front',
           icon: pin.icon || 'user',
           bossPhase2: normalizeBossPhase2(pin.challengeBossPhase2)
         };
@@ -23574,6 +23750,9 @@ body.mode-modern .story-intro-badge {
                 imageIsPng: norm.image
                   ? norm.imageIsPng
                   : Boolean(pin.image && isPngTokenImage(pin.image, pin.imageIsPng)),
+                imageFacing: norm.image
+                  ? normalizeImageFacing(norm.imageFacing)
+                  : (pin.image ? normalizeImageFacing(pin.imageFacing) : 'front'),
                 icon: pin.icon || 'user'
               };
             })
@@ -23615,6 +23794,7 @@ body.mode-modern .story-intro-badge {
           image: imgUrl,
           imageIsPng: Boolean(imgUrl && isPngTokenImage(imgUrl, raw.imageIsPng)),
           imageFlipX: Boolean(imgUrl && raw.imageFlipX),
+          imageFacing: imgUrl ? normalizeImageFacing(raw.imageFacing) : 'front',
           visible: raw.visible !== false,
           hasSubmap: hasSub,
           submap: hasSub ? normalizeMapObject(raw.submap, { forceReadOnly: locked, isRoot: false, depth: depth + 1 }) : null,
@@ -23723,6 +23903,7 @@ body.mode-modern .story-intro-badge {
           dialogueAutoOpen: raw.dialogueAutoOpen !== false,
           dialogueImage: sanitizeImageDataUrl(raw.dialogueImage),
           dialogueImageIsPng: Boolean(sanitizeImageDataUrl(raw.dialogueImage) && isPngTokenImage(sanitizeImageDataUrl(raw.dialogueImage), raw.dialogueImageIsPng)),
+          dialogueImageFacing: sanitizeImageDataUrl(raw.dialogueImage) ? normalizeImageFacing(raw.dialogueImageFacing) : 'front',
           dialogueNodes: normalizeDialogueNodes(raw.dialogueNodes),
           dialogueAfterWin: normalizeDialogueNodes(raw.dialogueAfterWin),
           dialogueAfterLoss: normalizeDialogueNodes(raw.dialogueAfterLoss),
@@ -23743,8 +23924,9 @@ body.mode-modern .story-intro-badge {
           storyHideFromMap: Boolean(raw.storyHideFromMap),
           challengeFailDamage: Math.max(0, Math.min(500, parseInt(raw.challengeFailDamage, 10) || 0)),
           challengeDeathEnabled: Boolean(raw.challengeDeathEnabled),
-          challengeDeathMsg: String(raw.challengeDeathMsg || '').trim(),
+         challengeDeathMsg: String(raw.challengeDeathMsg || '').trim(),
           challengeAllyDeathEnabled: Boolean(raw.challengeAllyDeathEnabled),
+          challengeShowEnemyDeath: Boolean(raw.challengeShowEnemyDeath),
           extraChallenges: normalizeExtraChallengesList(raw.extraChallenges, cat, extraTreesNorm),
           storyIsEnding: Boolean(raw.storyIsEnding),
                     unlockEnabled: Boolean(raw.unlockEnabled && String(raw.unlockSourcePinId || '').trim()),
@@ -24699,8 +24881,10 @@ body.mode-modern .story-intro-badge {
         if (typedName) exp.name = typedName;
         exp.image = tempExplorerImageData;
         exp.imageIsPng = tempExplorerImageData ? tempExplorerImageIsPng : false;
+        exp.imageFacing = tempExplorerImageData ? normalizeImageFacing(tempExplorerImageFacing) : 'front';
         exp.dialogueImage = tempExplorerDialogueImageData;
         exp.dialogueImageIsPng = tempExplorerDialogueImageData ? tempExplorerDialogueImageIsPng : false;
+        exp.dialogueImageFacing = tempExplorerDialogueImageData ? normalizeImageFacing(tempExplorerDialogueImageFacing) : 'front';
         exp.diceColor = tempExplorerDiceColor || 'default';
         if ($('explorer-visible-input')) exp.visibleOnMap = $('explorer-visible-input').checked;
 
@@ -27110,7 +27294,8 @@ body.mode-modern .story-intro-badge {
           challengeFailDamage: Math.max(0, Math.min(500, parseInt(src.challengeFailDamage, 10) || 0)),
           challengeDeathEnabled: Boolean(src.challengeDeathEnabled),
           challengeDeathMsg: String(src.challengeDeathMsg || '').trim(),
-          challengeAllyDeathEnabled: Boolean(src.challengeAllyDeathEnabled)
+          challengeAllyDeathEnabled: Boolean(src.challengeAllyDeathEnabled),
+          challengeShowEnemyDeath: Boolean(src.challengeShowEnemyDeath)
         };
       }
 
@@ -27161,7 +27346,8 @@ body.mode-modern .story-intro-badge {
           challengeFailDamage: pin.challengeFailDamage,
           challengeDeathEnabled: pin.challengeDeathEnabled,
           challengeDeathMsg: pin.challengeDeathMsg || '',
-          challengeAllyDeathEnabled: pin.challengeAllyDeathEnabled
+          challengeAllyDeathEnabled: pin.challengeAllyDeathEnabled,
+          challengeShowEnemyDeath: pin.challengeShowEnemyDeath
         };
       const extras = (Array.isArray(pin.extraChallenges) ? pin.extraChallenges : []).map((c, idx) => ({
           ...c,
@@ -27214,7 +27400,8 @@ body.mode-modern .story-intro-badge {
           challengeFailDamage: active.challengeFailDamage,
           challengeDeathEnabled: active.challengeDeathEnabled,
           challengeDeathMsg: active.challengeDeathMsg || '',
-          challengeAllyDeathEnabled: active.challengeAllyDeathEnabled
+          challengeAllyDeathEnabled: active.challengeAllyDeathEnabled,
+          challengeShowEnemyDeath: active.challengeShowEnemyDeath
         };
       }
 
@@ -28145,7 +28332,11 @@ body.mode-modern .story-intro-badge {
             ? (stealthUnrevealed ? 'is-stealth-pin' : '')
             : ((pin.visible === false || isPinRecruitedOnCurrentMap(pin)) ? 'is-hidden-pin' : '');
           const outOfZone = readOnlyNow && !isPinInExplorerZone(pin);
-          pinEl.className = `map-pin ${pin.animation && pin.animation !== 'none' ? 'anim-' + pin.animation : ''} ${pin.id === selectedPinId ? 'selected' : ''} ${visibilityClass} ${condClass} ${outOfZone ? 'is-out-of-zone' : ''}`;
+          const showEnemyDeadVisual = Boolean(
+            isChallengeCompleted(pin) &&
+            getPinChallengesList(pin).some(c => c.challengeType === 'combat' && c.challengeShowEnemyDeath)
+          );
+          pinEl.className = `map-pin ${pin.animation && pin.animation !== 'none' ? 'anim-' + pin.animation : ''} ${pin.id === selectedPinId ? 'selected' : ''} ${visibilityClass} ${condClass} ${outOfZone ? 'is-out-of-zone' : ''} ${showEnemyDeadVisual ? 'is-enemy-dead' : ''}`;
           pinEl.style.left = `${pin.x}%`;
           pinEl.style.top = `${pin.y}%`;
           pinEl.style.setProperty('--pin-color', pin.color || '#6366f1');
@@ -28203,16 +28394,18 @@ body.mode-modern .story-intro-badge {
             (!isExplorationMode() || !locked)
           );
           const challengeBadge = showChallengeDot
-            ? `<span class="pin-challenge-dot ${chalTypeClass} ${challengeDone ? 'done' : ''} ${challengeExhausted ? 'failed' : ''}" title="${chalTooltip}">${
-                challengeDone
-                  ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
-                  : (challengeExhausted
+            ? `<span class="pin-challenge-dot ${chalTypeClass} ${showEnemyDeadVisual ? 'enemy-dead' : (challengeDone ? 'done' : '')} ${challengeExhausted ? 'failed' : ''}" title="${chalTooltip}">${
+                showEnemyDeadVisual
+                  ? '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+                  : (challengeDone
+                    ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+                    : (challengeExhausted
                     ? '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
                     : (isCombatChal
                       ? '<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>'
                       : (isItemChal
                         ? '<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg>'
-                        : '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="15" r="1.4"/></svg>')))
+                        : '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="15" r="1.4"/></svg>'))))
               }</span>`
             : '';
 
@@ -28601,8 +28794,9 @@ body.mode-modern .story-intro-badge {
         el.style.top = `${pos.y}%`;
         el.title = `${exp.name} (${hp}/${maxHp} HP) — Arraste para mover ou clique para abrir Ficha`;
 
+        const expMapFlip = shouldFlipFacingTo(exp.imageFacing, exp.mapMoveDir || '');
         const avatarHtml = exp.image
-          ? `<img src="${exp.image}" alt="${escapeHtml(exp.name)}" draggable="false" />`
+          ? `<img src="${exp.image}" alt="${escapeHtml(exp.name)}"${expMapFlip ? ' class="is-flipped-x"' : ''} draggable="false" />`
           : `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
 
         const eq = exp.equipment || createEmptyEquipment();
@@ -28634,13 +28828,26 @@ body.mode-modern .story-intro-badge {
         `;
 
         el.addEventListener('pointerdown', (e) => {
-          if (isAddingPin || draggingPin || draggingExplorer || activePointers.size > 0) return;
+          if (isAddingPin) return;
           if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (draggingExplorer && (!draggingExplorer.el?.isConnected || draggingExplorer.pointerId === e.pointerId)) {
+            draggingExplorer = null;
+          }
+          if (draggingPin && !draggingPin.el?.isConnected) {
+            draggingPin = null;
+          }
+          if (e.pointerType === 'mouse' || e.isPrimary) {
+            activePointers.clear();
+            isPanning = false;
+            pinchStart.dist = 0;
+          }
+          if (draggingPin || draggingExplorer || activePointers.size > 0) return;
           if (isExplorationMode() && (exp.hp || 0) <= 0) {
             e.stopPropagation();
             openDeathScreenModal();
             return;
           }
+          e.preventDefault();
           e.stopPropagation();
           const curPos = getExplorerPosition(currentMap.id);
           const curZone = getMapZoneCoords(curPos.x, curPos.y);
@@ -28656,13 +28863,15 @@ body.mode-modern .story-intro-badge {
               startedInsideIds.add(p.id);
             }
           });
-          draggingExplorer = {
+        draggingExplorer = {
             el,
             pointerId: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
             origX: curPos.x,
             origY: curPos.y,
+            lastDirX: curPos.x,
+            origMoveDir: exp.mapMoveDir || '',
             imgRect: $('map-image').getBoundingClientRect(),
             pinById: new Map(currentMap.pins.map(p => [p.id, p])),
             proximityCache,
@@ -28691,6 +28900,19 @@ body.mode-modern .story-intro-badge {
           exp.positions[currentMap.id] = { x: xFixed, y: yFixed };
           el.style.left = `${xFixed}%`;
           el.style.top = `${yFixed}%`;
+          const deltaMoveX = xFixed - draggingExplorer.lastDirX;
+          if (Math.abs(deltaMoveX) >= 0.35) {
+            const nextMoveDir = deltaMoveX > 0 ? 'right' : 'left';
+            draggingExplorer.lastDirX = xFixed;
+            if (exp.mapMoveDir !== nextMoveDir) {
+              exp.mapMoveDir = nextMoveDir;
+              const expTokenImg = el.querySelector('.explorer-token img');
+              if (expTokenImg) {
+                expTokenImg.classList.toggle('is-flipped-x', shouldFlipFacingTo(exp.imageFacing, nextMoveDir));
+              }
+              updateAllyFollowerFacing(exp, nextMoveDir);
+            }
+          }
           updateAllyFollowerPositions(xFixed, yFixed);
 
         if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') {
@@ -28757,14 +28979,18 @@ body.mode-modern .story-intro-badge {
           if (!draggingExplorer || draggingExplorer.pointerId !== e.pointerId) return;
           e.stopPropagation();
           el.classList.remove('dragging');
-        const wasMoved = draggingExplorer.moved;
+          const wasMoved = draggingExplorer.moved;
+          const pinLookup = draggingExplorer.pinById;
           draggingExplorer = null;
 
           if (wasMoved) {
+            const finalPos = getExplorerPosition(currentMap.id);
+            if (isExplorationMode() || creatorGridPreviewEnabled || getMapLightingMode() !== 'normal') {
+              updateExplorerActiveZoneVisual(finalPos.x, finalPos.y, pinLookup);
+            }
             await persistExplorerProgress();
-            if (isExplorationMode()) renderPins();
           } else {
-        const expPopup = $('modal-explorer');
+            const expPopup = $('modal-explorer');
             if (expPopup && !expPopup.classList.contains('hidden')) {
               bringFloatingPopupToFront('modal-explorer');
               clampExplorerPopupToViewport();
@@ -28779,6 +29005,12 @@ body.mode-modern .story-intro-badge {
           e.stopPropagation();
           el.classList.remove('dragging');
           exp.positions[currentMap.id] = { x: draggingExplorer.origX, y: draggingExplorer.origY };
+          exp.mapMoveDir = draggingExplorer.origMoveDir || '';
+          const expTokenImgCancel = el.querySelector('.explorer-token img');
+          if (expTokenImgCancel) {
+            expTokenImgCancel.classList.toggle('is-flipped-x', shouldFlipFacingTo(exp.imageFacing, exp.mapMoveDir));
+          }
+          updateAllyFollowerFacing(exp, exp.mapMoveDir);
           el.style.left = `${draggingExplorer.origX}%`;
           el.style.top = `${draggingExplorer.origY}%`;
           updateAllyFollowerPositions(draggingExplorer.origX, draggingExplorer.origY);
@@ -28792,23 +29024,120 @@ body.mode-modern .story-intro-badge {
         layer.appendChild(el);
       }
 
+              const allyFollowerAnim = { rafId: 0, lastTs: 0, items: [] };
+
+      function stopAllyFollowerLoop() {
+        if (allyFollowerAnim.rafId) {
+          cancelAnimationFrame(allyFollowerAnim.rafId);
+          allyFollowerAnim.rafId = 0;
+        }
+        allyFollowerAnim.lastTs = 0;
+      }
+
+      function stepAllyFollowerLoop(ts) {
+        allyFollowerAnim.rafId = 0;
+        allyFollowerAnim.items = allyFollowerAnim.items.filter(it => it.el && it.el.isConnected);
+        if (!allyFollowerAnim.items.length) {
+          allyFollowerAnim.lastTs = 0;
+          return;
+        }
+
+        const dt = allyFollowerAnim.lastTs
+          ? Math.min(0.05, Math.max(0.001, (ts - allyFollowerAnim.lastTs) / 1000))
+          : (1 / 60);
+        allyFollowerAnim.lastTs = ts;
+
+        let keepGoing = false;
+        for (let i = 0; i < allyFollowerAnim.items.length; i++) {
+          const it = allyFollowerAnim.items[i];
+          const dx = it.targetX - it.curX;
+          const dy = it.targetY - it.curY;
+          const dox = it.targetOx - it.curOx;
+          const doy = it.targetOy - it.curOy;
+
+          if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(dox) < 0.25 && Math.abs(doy) < 0.25) {
+            it.curX = it.targetX;
+            it.curY = it.targetY;
+            it.curOx = it.targetOx;
+            it.curOy = it.targetOy;
+          } else {
+            const posAlpha = 1 - Math.exp(-it.followSpeed * dt);
+            const offAlpha = 1 - Math.exp(-10 * dt);
+            it.curX += dx * posAlpha;
+            it.curY += dy * posAlpha;
+            it.curOx += dox * offAlpha;
+            it.curOy += doy * offAlpha;
+            keepGoing = true;
+          }
+
+          it.el.style.left = `${it.curX.toFixed(3)}%`;
+          it.el.style.top = `${it.curY.toFixed(3)}%`;
+          it.el.style.setProperty('--ally-ox', `${it.curOx.toFixed(1)}px`);
+          it.el.style.setProperty('--ally-oy', `${it.curOy.toFixed(1)}px`);
+        }
+
+        if (keepGoing) {
+          allyFollowerAnim.rafId = requestAnimationFrame(stepAllyFollowerLoop);
+        } else {
+          allyFollowerAnim.lastTs = 0;
+        }
+      }
+
+      function startAllyFollowerLoop() {
+        if (!allyFollowerAnim.items.length || allyFollowerAnim.rafId) return;
+        allyFollowerAnim.lastTs = 0;
+        allyFollowerAnim.rafId = requestAnimationFrame(stepAllyFollowerLoop);
+      }
+
+      function getAllyFollowerOffsets(count, moveDir = '') {
+        const behindSign = moveDir === 'left' ? 1 : -1;
+        if (count <= 1) {
+          return [{ x: 68 * behindSign, y: 16, speed: 11 }];
+        }
+        return [
+          { x: 66 * behindSign, y: 12, speed: 11 },
+          { x: 124 * behindSign, y: 22, speed: 7.5 }
+        ];
+      }
+
       function updateAllyFollowerPositions(xPct, yPct) {
-        document.querySelectorAll('#pins-layer .ally-follower-pin').forEach(fEl => {
-          fEl.style.left = `${xPct}%`;
-          fEl.style.top = `${yPct}%`;
+        if (!allyFollowerAnim.items.length) return;
+        allyFollowerAnim.items.forEach(it => {
+          it.targetX = xPct;
+          it.targetY = yPct;
         });
+        startAllyFollowerLoop();
+      }
+
+      function updateAllyFollowerFacing(exp, moveDir) {
+        if (!exp || !allyFollowerAnim.items.length) return;
+        const alliesById = new Map((Array.isArray(exp.allies) ? exp.allies : []).map(a => [a.id, a]));
+        const offsets = getAllyFollowerOffsets(allyFollowerAnim.items.length, moveDir);
+        allyFollowerAnim.items.forEach((it, idx) => {
+          const off = offsets[idx] || offsets[0];
+          if (off) {
+            it.targetOx = off.x;
+            it.targetOy = off.y;
+          }
+          const ally = alliesById.get(it.allyId);
+          const img = it.el?.querySelector('.ally-follower-token img');
+          if (ally && img) {
+            img.classList.toggle('is-flipped-x', shouldFlipFacingTo(ally.imageFacing, moveDir));
+          }
+        });
+        startAllyFollowerLoop();
       }
 
       function renderExplorerAllyFollowers(layer, exp, pos) {
+        stopAllyFollowerLoop();
+        allyFollowerAnim.items = [];
         if (!layer || !exp || !currentMap) return;
         const activeAllies = (Array.isArray(exp.allies) ? exp.allies : [])
           .filter(a => a && isAllyActiveOnMap(a, currentMap.id))
           .slice(0, 2);
         if (!activeAllies.length) return;
 
-        const offsets = activeAllies.length === 1
-          ? [{ x: -68, y: 16, lag: '0.26s' }]
-          : [{ x: -68, y: 16, lag: '0.26s' }, { x: 68, y: 16, lag: '0.38s' }];
+        const offsets = getAllyFollowerOffsets(activeAllies.length, exp.mapMoveDir || '');
 
         activeAllies.forEach((ally, idx) => {
           const aHp = Math.max(0, Number(ally.hp) || 0);
@@ -28821,14 +29150,17 @@ body.mode-modern .story-intro-badge {
           const fEl = document.createElement('div');
           fEl.className = `ally-follower-pin ${isPng ? 'is-png-token' : ''} ${aHp <= 0 ? 'is-knocked-out' : ''}`;
           fEl.dataset.allyId = ally.id;
+          fEl.style.pointerEvents = 'none';
+          fEl.style.transition = 'none';
           fEl.style.left = `${pos.x}%`;
           fEl.style.top = `${pos.y}%`;
           fEl.style.setProperty('--ally-ox', `${off.x}px`);
           fEl.style.setProperty('--ally-oy', `${off.y}px`);
-          fEl.style.setProperty('--ally-lag', off.lag);
+          fEl.style.setProperty('--ally-lag', '0s');
 
+          const allyMapFlip = shouldFlipFacingTo(ally.imageFacing, exp.mapMoveDir || '');
           const avatarHtml = ally.image
-            ? `<img src="${ally.image}" alt="${escapeHtml(ally.name)}" draggable="false" />`
+            ? `<img src="${ally.image}" alt="${escapeHtml(ally.name)}"${allyMapFlip ? ' class="is-flipped-x"' : ''} draggable="false" />`
             : getPinIconSvg(ally.icon || 'user', 'ui-icon ui-icon-lg');
 
           fEl.innerHTML = `
@@ -28844,6 +29176,19 @@ body.mode-modern .story-intro-badge {
           `;
 
           layer.appendChild(fEl);
+          allyFollowerAnim.items.push({
+            el: fEl,
+            allyId: ally.id,
+            curX: pos.x,
+            curY: pos.y,
+            targetX: pos.x,
+            targetY: pos.y,
+            curOx: off.x,
+            curOy: off.y,
+            targetOx: off.x,
+            targetOy: off.y,
+            followSpeed: off.speed || 11
+          });
         });
       }
 
@@ -36181,12 +36526,12 @@ body.mode-modern .story-intro-badge {
         if (textBox) textBox.scrollTop = textBox.scrollHeight;
       }
 
-      function renderDialogueActorAvatar(el, imageUrl, isPngFlag, altText, fallbackSvg) {
+    function renderDialogueActorAvatar(el, imageUrl, isPngFlag, altText, fallbackSvg, flipX = false) {
         el.classList.remove('is-png-sprite', 'is-portrait-sprite', 'is-icon-sprite');
         if (imageUrl) {
           const isPng = isPngTokenImage(imageUrl, isPngFlag);
           el.classList.add(isPng ? 'is-png-sprite' : 'is-portrait-sprite');
-          el.innerHTML = `<img src="${imageUrl}" alt="${escapeHtml(altText)}" draggable="false" />`;
+          el.innerHTML = `<img src="${imageUrl}" alt="${escapeHtml(altText)}"${flipX ? ' class="is-flipped-x"' : ''} draggable="false" />`;
         } else {
           el.classList.add('is-icon-sprite');
           el.innerHTML = fallbackSvg;
@@ -36269,24 +36614,33 @@ body.mode-modern .story-intro-badge {
           ? nodes.find(n => n.id === saved.nodeId)
           : ((startNodeId && nodes.find(n => n.id === startNodeId)) || nodes[0]);
 
-                const expDlgImg = exp?.dialogueImage || exp?.image || '';
+        const playerOnRight = isExplorerRightOfPins(pin);
+        $('dialogue-overlay')?.querySelector('.dialogue-scene-wrap')?.classList.toggle('sides-swapped', playerOnRight);
+
+        const expDlgImg = exp?.dialogueImage || exp?.image || '';
         const expDlgIsPng = exp?.dialogueImage ? exp.dialogueImageIsPng : exp?.imageIsPng;
+        const expDlgFacing = exp?.dialogueImage ? exp.dialogueImageFacing : exp?.imageFacing;
+        const expDlgFlip = shouldFlipFacingTo(expDlgFacing, playerOnRight ? 'left' : 'right');
         renderDialogueActorAvatar(
           $('dialogue-explorer-avatar'),
           expDlgImg,
           expDlgIsPng,
           exp?.name || 'Explorador',
-          `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+          `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+          expDlgFlip
         );
 
         const pinDlgImg = pin.dialogueImage || pin.image || '';
         const pinDlgIsPng = pin.dialogueImage ? pin.dialogueImageIsPng : pin.imageIsPng;
+        const pinDlgFacing = pin.dialogueImage ? pin.dialogueImageFacing : pin.imageFacing;
+        const pinDlgFlip = shouldFlipFacingTo(pinDlgFacing, playerOnRight ? 'right' : 'left');
         renderDialogueActorAvatar(
           $('dialogue-npc-avatar'),
           pinDlgImg,
           pinDlgIsPng,
           pin.title || 'Personagem',
-          getPinIconSvg(pin.icon || 'user', 'ui-icon ui-icon-lg')
+          getPinIconSvg(pin.icon || 'user', 'ui-icon ui-icon-lg'),
+          pinDlgFlip
         );
 
         activeDialogue = {
@@ -36830,6 +37184,7 @@ body.mode-modern .story-intro-badge {
         row.dataset.enemyId = data.id;
         row.dataset.image = data.image || '';
         row.dataset.imageIsPng = data.imageIsPng ? '1' : '0';
+        row.dataset.imageFacing = normalizeImageFacing(data.imageFacing);
 
         row.innerHTML = `
           <div class="extra-enemy-row-top">
@@ -36857,9 +37212,14 @@ body.mode-modern .story-intro-badge {
               </select>
             </div>
           </div>
-          <div class="extra-enemy-img-row">
+            <div class="extra-enemy-img-row">
             <img class="extra-enemy-thumb ${data.image ? '' : 'hidden'}" src="${data.image || ''}" alt="Imagem do inimigo" />
             <button type="button" class="btn btn-sm extra-enemy-upload-btn" style="padding:4px 9px; font-size:0.74rem;">Imagem própria</button>
+            <select class="select-field facing-select-inline extra-enemy-facing ${data.image ? '' : 'hidden'}" title="Direção original da imagem deste inimigo">
+              <option value="front" ${data.imageFacing === 'front' ? 'selected' : ''}>Direção: Frontal</option>
+              <option value="left" ${data.imageFacing === 'left' ? 'selected' : ''}>Olha p/ Esquerda</option>
+              <option value="right" ${data.imageFacing === 'right' ? 'selected' : ''}>Olha p/ Direita</option>
+            </select>
             <button type="button" class="btn btn-sm btn-danger extra-enemy-clear-img ${data.image ? '' : 'hidden'}" style="padding:4px 8px; font-size:0.74rem;">Usar do Pin</button>
             <input type="file" accept="image/*" class="hidden extra-enemy-file-input" />
             <span class="extra-enemy-img-note" style="font-size:0.7rem; color:var(--text-muted);">${data.image ? 'Imagem própria ativa' : 'Vazio = herda imagem do Pin'}</span>
@@ -36868,8 +37228,13 @@ body.mode-modern .story-intro-badge {
 
         const fileInput = row.querySelector('.extra-enemy-file-input');
         const thumb = row.querySelector('.extra-enemy-thumb');
+        const facingSel = row.querySelector('.extra-enemy-facing');
         const clearBtn = row.querySelector('.extra-enemy-clear-img');
         const noteEl = row.querySelector('.extra-enemy-img-note');
+
+        facingSel?.addEventListener('change', () => {
+          row.dataset.imageFacing = normalizeImageFacing(facingSel.value);
+        });
 
         row.querySelector('.extra-enemy-upload-btn').addEventListener('click', () => {
           fileInput.value = '';
@@ -36888,6 +37253,8 @@ body.mode-modern .story-intro-badge {
             if (seq !== uploadSeqMap[enemyUploadKey] || !row.isConnected || $('modal-pin').classList.contains('hidden')) return;
             row.dataset.image = res.dataUrl;
             row.dataset.imageIsPng = res.isPng ? '1' : '0';
+            row.dataset.imageFacing = 'front';
+            if (facingSel) { facingSel.value = 'front'; facingSel.classList.remove('hidden'); }
             thumb.src = res.dataUrl;
             thumb.classList.remove('hidden');
             clearBtn.classList.remove('hidden');
@@ -36901,9 +37268,11 @@ body.mode-modern .story-intro-badge {
         });
 
         clearBtn.addEventListener('click', () => {
-          nextUploadSeq(enemyUploadKey);
+        nextUploadSeq(enemyUploadKey);
           row.dataset.image = '';
           row.dataset.imageIsPng = '0';
+          row.dataset.imageFacing = 'front';
+          if (facingSel) { facingSel.value = 'front'; facingSel.classList.add('hidden'); }
           thumb.removeAttribute('src');
           thumb.classList.add('hidden');
           clearBtn.classList.add('hidden');
@@ -36946,7 +37315,8 @@ body.mode-modern .story-intro-badge {
             dice: row.querySelector('.extra-enemy-dice')?.value ?? 1,
             mod: row.querySelector('.extra-enemy-mod')?.value || 0,
             image: row.dataset.image || '',
-            imageIsPng: row.dataset.imageIsPng === '1'
+            imageIsPng: row.dataset.imageIsPng === '1',
+            imageFacing: row.dataset.image ? normalizeImageFacing(row.dataset.imageFacing) : 'front'
           }, `Inimigo ${idx + 2}`));
         });
         return result.slice(0, 3);
@@ -37290,7 +37660,8 @@ body.mode-modern .story-intro-badge {
                 mod: $('pin-boss-p2-mod')?.value || 0,
                 msg: $('pin-boss-p2-msg')?.value || '',
                 image: tempBossPhase2ImageData || '',
-                imageIsPng: Boolean(tempBossPhase2ImageData && tempBossPhase2ImageIsPng)
+                imageIsPng: Boolean(tempBossPhase2ImageData && tempBossPhase2ImageIsPng),
+                imageFacing: tempBossPhase2ImageData ? normalizeImageFacing(tempBossPhase2ImageFacing) : 'front'
               })
             : normalizeBossPhase2(null),
           challengeFleeDifficulty: Number.isNaN(rawFlee) ? 4 : Math.max(0, Math.min(6, rawFlee)),
@@ -37309,7 +37680,8 @@ body.mode-modern .story-intro-badge {
           challengeFailDamage: selType === 'common' ? Math.max(0, Math.min(500, parseInt($('pin-challenge-fail-damage-input')?.value, 10) || 0)) : 0,
           challengeDeathEnabled: Boolean(selType !== 'item' && $('pin-challenge-death-enabled-input')?.checked),
           challengeDeathMsg: (selType !== 'item' && $('pin-challenge-death-enabled-input')?.checked) ? ($('pin-challenge-death-msg-input')?.value || '').trim() : '',
-          challengeAllyDeathEnabled: Boolean(selType === 'combat' && $('pin-challenge-ally-death-enabled-input')?.checked)
+          challengeAllyDeathEnabled: Boolean(selType === 'combat' && $('pin-challenge-ally-death-enabled-input')?.checked),
+          challengeShowEnemyDeath: Boolean(selType === 'combat' && $('pin-challenge-show-enemy-death-input')?.checked)
         };
       }
 
@@ -37397,6 +37769,7 @@ body.mode-modern .story-intro-badge {
         $('pin-challenge-death-enabled-input').checked = Boolean(c.challengeDeathEnabled);
         if ($('pin-challenge-death-msg-input')) $('pin-challenge-death-msg-input').value = c.challengeDeathMsg || '';
         if ($('pin-challenge-ally-death-enabled-input')) $('pin-challenge-ally-death-enabled-input').checked = Boolean(c.challengeAllyDeathEnabled);
+        if ($('pin-challenge-show-enemy-death-input')) $('pin-challenge-show-enemy-death-input').checked = Boolean(c.challengeShowEnemyDeath);
         $('pin-challenge-enemy-dice-input').value = String(c.challengeEnemyDice ?? 1);
         $('pin-challenge-enemy-mod-input').value = String(c.challengeEnemyMod || 0);
         $('pin-challenge-enemy-hp-input').value = c.challengeEnemyHp || 15;
@@ -37432,15 +37805,20 @@ body.mode-modern .story-intro-badge {
         if ($('pin-boss-p2-msg')) $('pin-boss-p2-msg').value = p2.msg || '';
         tempBossPhase2ImageData = p2.image || '';
         tempBossPhase2ImageIsPng = Boolean(tempBossPhase2ImageData && p2.imageIsPng);
+        tempBossPhase2ImageFacing = tempBossPhase2ImageData ? normalizeImageFacing(p2.imageFacing) : 'front';
         const thumb = $('pin-boss-p2-thumb');
+        const facingSel = $('pin-boss-p2-facing');
         const clearBtn = $('btn-boss-p2-clear-img');
         const note = $('pin-boss-p2-img-note');
+        if (facingSel) facingSel.value = tempBossPhase2ImageFacing;
         if (tempBossPhase2ImageData) {
           if (thumb) { thumb.src = tempBossPhase2ImageData; thumb.classList.remove('hidden'); }
+          facingSel?.classList.remove('hidden');
           clearBtn?.classList.remove('hidden');
           if (note) note.textContent = 'Imagem própria da Fase 2 ativa';
         } else {
           if (thumb) { thumb.removeAttribute('src'); thumb.classList.add('hidden'); }
+          facingSel?.classList.add('hidden');
           clearBtn?.classList.add('hidden');
           if (note) note.textContent = 'Vazio = mantém a imagem da Fase 1';
         }
@@ -37466,6 +37844,8 @@ body.mode-modern .story-intro-badge {
         tempPinImageData = pinToEdit?.image || '';
         tempPinImageIsPng = Boolean(tempPinImageData && isPngTokenImage(tempPinImageData, pinToEdit?.imageIsPng));
         tempPinImageFlipX = Boolean(tempPinImageData && pinToEdit?.imageFlipX);
+        tempPinImageFacing = tempPinImageData ? normalizeImageFacing(pinToEdit?.imageFacing) : 'front';
+        if ($('pin-img-facing-input')) $('pin-img-facing-input').value = tempPinImageFacing;
         syncPinImageFlipUI();
         if (tempPinImageData) {
           $('pin-img-preview').src = tempPinImageData;
@@ -37538,6 +37918,9 @@ body.mode-modern .story-intro-badge {
         if ($('pin-challenge-death-msg-input')) $('pin-challenge-death-msg-input').value = pinToEdit?.challengeDeathMsg || '';
         if ($('pin-challenge-ally-death-enabled-input')) {
           $('pin-challenge-ally-death-enabled-input').checked = Boolean(pinToEdit?.challengeAllyDeathEnabled);
+        }
+        if ($('pin-challenge-show-enemy-death-input')) {
+          $('pin-challenge-show-enemy-death-input').checked = Boolean(pinToEdit?.challengeShowEnemyDeath);
         }
         $('pin-challenge-enemy-dice-input').value = String(pinToEdit?.challengeEnemyDice ?? 1);
         $('pin-challenge-enemy-mod-input').value = String(pinToEdit?.challengeEnemyMod || 0);
@@ -37667,6 +38050,8 @@ body.mode-modern .story-intro-badge {
         if ($('pin-dialogue-img-info')) $('pin-dialogue-img-info').textContent = '';
         tempPinDialogueImageData = pinToEdit?.dialogueImage || '';
         tempPinDialogueImageIsPng = Boolean(tempPinDialogueImageData && isPngTokenImage(tempPinDialogueImageData, pinToEdit?.dialogueImageIsPng));
+        tempPinDialogueImageFacing = tempPinDialogueImageData ? normalizeImageFacing(pinToEdit?.dialogueImageFacing) : 'front';
+        if ($('pin-dialogue-facing-input')) $('pin-dialogue-facing-input').value = tempPinDialogueImageFacing;
         if (tempPinDialogueImageData) {
           $('pin-dialogue-img-preview').src = tempPinDialogueImageData;
           $('pin-dialogue-img-preview-wrap')?.classList.remove('hidden');
@@ -38239,12 +38624,16 @@ body.mode-modern .story-intro-badge {
 
         function renderExplorerAvatarInModal(dataUrl) {
         const box = $('explorer-avatar-preview');
+        const facingRow = $('explorer-facing-row');
+        const isCustom = isCustomHeroActive();
         if (dataUrl) {
           box.innerHTML = `<img src="${dataUrl}" alt="Avatar do Explorador" />`;
-          $('btn-explorer-remove-img').classList.remove('hidden');
+          $('btn-explorer-remove-img').classList.toggle('hidden', isCustom);
+          facingRow?.classList.toggle('hidden', isCustom);
         } else {
           box.innerHTML = `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
           $('btn-explorer-remove-img').classList.add('hidden');
+          facingRow?.classList.add('hidden');
         }
         updateExplorerOnboardingGuide();
       }
@@ -38253,14 +38642,17 @@ body.mode-modern .story-intro-badge {
         const row = $('explorer-dlg-img-preview-row');
         const img = $('explorer-dlg-img-preview');
         const rmBtn = $('btn-explorer-remove-dlg-img');
+        const dlgFacingSel = $('explorer-dlg-facing-input');
         if (dataUrl) {
           if (img) img.src = dataUrl;
           row?.classList.remove('hidden');
           rmBtn?.classList.toggle('hidden', Boolean(hideRemoveBtn));
+          dlgFacingSel?.classList.toggle('hidden', Boolean(hideRemoveBtn));
         } else {
           img?.removeAttribute('src');
           row?.classList.add('hidden');
           rmBtn?.classList.add('hidden');
+          dlgFacingSel?.classList.add('hidden');
         }
       }
 
@@ -38755,6 +39147,7 @@ body.mode-modern .story-intro-badge {
                     helpUses: pin.allyHelpUses === undefined || pin.allyHelpUses === null ? 2 : pin.allyHelpUses,
           image: pin.image || '',
           imageIsPng: Boolean(pin.image && isPngTokenImage(pin.image, pin.imageIsPng)),
+          imageFacing: pin.image ? normalizeImageFacing(pin.imageFacing) : 'front',
           icon: pin.icon || 'user',
           equipment: pin.characterEquip,
           extraDice: eqStats.extraDice || 0,
@@ -39431,8 +39824,12 @@ body.mode-modern .story-intro-badge {
 
         tempExplorerImageData = exp.image || '';
         tempExplorerImageIsPng = Boolean(tempExplorerImageData && isPngTokenImage(tempExplorerImageData, exp.imageIsPng));
+        tempExplorerImageFacing = tempExplorerImageData ? normalizeImageFacing(exp.imageFacing) : 'front';
+        if ($('explorer-img-facing-input')) $('explorer-img-facing-input').value = tempExplorerImageFacing;
         tempExplorerDialogueImageData = exp.dialogueImage || '';
         tempExplorerDialogueImageIsPng = Boolean(tempExplorerDialogueImageData && isPngTokenImage(tempExplorerDialogueImageData, exp.dialogueImageIsPng));
+        tempExplorerDialogueImageFacing = tempExplorerDialogueImageData ? normalizeImageFacing(exp.dialogueImageFacing) : 'front';
+        if ($('explorer-dlg-facing-input')) $('explorer-dlg-facing-input').value = tempExplorerDialogueImageFacing;
         tempExplorerDiceColor = DICE_COLOR_OPTIONS.some(c => c.id === exp.diceColor) ? exp.diceColor : 'default';
         renderExplorerDiceColorPicker(tempExplorerDiceColor);
 
@@ -39616,6 +40013,7 @@ body.mode-modern .story-intro-badge {
         $('pin-challenge-death-group')?.classList.toggle('hidden', !enabled || isItem);
         $('pin-challenge-death-msg-wrap')?.classList.toggle('hidden', !(enabled && !isItem && $('pin-challenge-death-enabled-input')?.checked));
         $('pin-challenge-ally-death-group')?.classList.toggle('hidden', !enabled || !isCombat);
+        $('pin-challenge-show-enemy-death-group')?.classList.toggle('hidden', !enabled || !isCombat);
 
         const isDanger = $('pin-category-input').value === 'Perigo';
         const canUseAutoProximity = isCombat || isDanger;
@@ -40188,13 +40586,13 @@ body.mode-modern .story-intro-badge {
             if (saved) saved.hp = Math.max(0, Math.min(saved.maxHp, c.hp));
           });
       }
-      function applyStageAvatar(el, imageUrl, isPngFlag, altText, fallbackSvg) {
+    function applyStageAvatar(el, imageUrl, isPngFlag, altText, fallbackSvg, flipX = false) {
         if (!el) return;
         el.classList.remove('is-png-sprite', 'is-portrait-sprite', 'is-icon-sprite');
         if (imageUrl) {
           const isPng = isPngTokenImage(imageUrl, isPngFlag);
           el.classList.add(isPng ? 'is-png-sprite' : 'is-portrait-sprite');
-          el.innerHTML = `<img src="${imageUrl}" alt="${escapeHtml(altText)}" draggable="false" />`;
+          el.innerHTML = `<img src="${imageUrl}" alt="${escapeHtml(altText)}"${flipX ? ' class="is-flipped-x"' : ''} draggable="false" />`;
         } else {
           el.classList.add('is-icon-sprite');
           el.innerHTML = fallbackSvg;
@@ -40220,6 +40618,10 @@ body.mode-modern .story-intro-badge {
 
         const arenaBox = $('modal-combat').querySelector('.combat-arena-box');
         if (arenaBox) arenaBox.classList.toggle('is-multi-enemy', isWide);
+        const playerOnRight = Boolean(activeCombat.playerOnRight);
+        $('modal-combat').querySelector('.combat-fighters-grid')?.classList.toggle('sides-swapped', playerOnRight);
+        const allyDesiredDir = playerOnRight ? 'left' : 'right';
+        const enemyDesiredDir = playerOnRight ? 'right' : 'left';
 
         alliesStage.className = `combat-side-allies count-${Math.min(3, Math.max(1, allies.length))}`;
         alliesStage.innerHTML = '';
@@ -40249,14 +40651,15 @@ body.mode-modern .story-intro-badge {
             </div>
           `;
 
-          applyStageAvatar(
+        applyStageAvatar(
             card.querySelector('.fighter-avatar'),
             ally.image,
             ally.imageIsPng,
             ally.name,
             ally.isExplorer
               ? `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
-              : getPinIconSvg(ally.icon || 'user', 'ui-icon ui-icon-lg')
+              : getPinIconSvg(ally.icon || 'user', 'ui-icon ui-icon-lg'),
+            shouldFlipFacingTo(ally.imageFacing, allyDesiredDir)
           );
 
           alliesStage.appendChild(card);
@@ -40317,12 +40720,13 @@ body.mode-modern .story-intro-badge {
             </div>
           `;
 
-          applyStageAvatar(
+    applyStageAvatar(
             card.querySelector('.fighter-avatar'),
             enemy.image,
             enemy.imageIsPng,
             enemy.name,
-            getPinIconSvg(enemy.icon || 'user', 'ui-icon ui-icon-lg')
+            getPinIconSvg(enemy.icon || 'user', 'ui-icon ui-icon-lg'),
+            shouldFlipFacingTo(enemy.imageFacing, enemyDesiredDir)
           );
 
           card.addEventListener('click', () => selectCombatTarget(enemy.uid));
@@ -40413,7 +40817,8 @@ body.mode-modern .story-intro-badge {
           hp: exp.hp,
           maxHp: exp.maxHp,
           image: exp.image || '',
-          imageIsPng: Boolean(exp.imageIsPng)
+          imageIsPng: Boolean(exp.imageIsPng),
+          imageFacing: normalizeImageFacing(exp.imageFacing)
         };
 
         const restingAllies = (Array.isArray(exp.allies) ? exp.allies : [])
@@ -40474,6 +40879,7 @@ body.mode-modern .story-intro-badge {
               hitsAllTargets: Boolean(eqStats.hitsAllTargets),
               image: a.image || '',
               imageIsPng: Boolean(a.imageIsPng),
+              imageFacing: normalizeImageFacing(a.imageFacing),
               icon: a.icon || 'user'
             };
           });
@@ -40503,6 +40909,7 @@ body.mode-modern .story-intro-badge {
           hitsAllTargets: Boolean(e.hitsAllTargets),
           image: e.image,
           imageIsPng: e.imageIsPng,
+          imageFacing: normalizeImageFacing(e.imageFacing),
           icon: e.icon,
           sourcePinId: e.sourcePinId,
           bossPhase2: e.bossPhase2 ? deepCloneData(e.bossPhase2) : null,
@@ -40520,8 +40927,10 @@ body.mode-modern .story-intro-badge {
           ? 99
           : allyCombatants.reduce((acc, a) => acc + Math.max(0, Number(a.helpUses) || 0), 0);
 
+        const playerOnRight = isExplorerRightOfPins(sourcePins);
           activeCombat = {
           sessionId,
+          playerOnRight,
           pin,
           sourcePins,
           totalXp,
@@ -41497,7 +41906,7 @@ body.mode-modern .story-intro-badge {
           customDetail: combatenteHudDetail,
           title: `${actor.name}${attackWeaponShort} → ${targetsLabel} (${titleDiceTag})`,
           resultText: hudResultText,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 620
         });
         if (!ok) {
@@ -41600,14 +42009,14 @@ body.mode-modern .story-intro-badge {
           elemBadgeHtml +
           stageTotalBadge;
 
-        triggerCombatAnimByUid(actor.uid, 'anim-lunge-right');
+        triggerCombatAnimByUid(actor.uid, activeCombat.playerOnRight ? 'anim-lunge-left' : 'anim-lunge-right');
         const hitFxList = resolveCombatAttackHitFx(actor, exp, effectiveHandMode, expMods, attackElements);
         targetOutcomes.forEach((o, idx) => {
           const applyHitVisual = () => {
             triggerCombatAnimByUid(o.target.uid, 'anim-hit');
             spawnCombatHitFxByUid(o.target.uid, hitFxList, {
               damage: o.damage,
-              fromRight: false,
+              fromRight: Boolean(activeCombat.playerOnRight),
               strong: o.elemRes.mult === 2 || twoHandCritBonus > 0
             });
             const fTxt = o.elemRes.mult === 2
@@ -41726,7 +42135,7 @@ body.mode-modern .story-intro-badge {
           theme: 'heal',
           title: `${actor.name} curando ${target.name} (1D6${bonus > 0 ? `+${bonus}` : ''})`,
           resultText: `+${totalRoll} HP`,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 560
         });
         if (!ok) {
@@ -42111,7 +42520,7 @@ body.mode-modern .story-intro-badge {
           theme: 'flee',
           title: `${actor.name} — ${modern ? 'Desistir' : 'Fuga'} (${diceCount}D6 • ${fleeDiff}+)`,
           resultText: total >= fleeDiff ? 'Escapou!' : `Falhou (${total}/${fleeDiff})`,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 600
         });
         if (!ok) {
@@ -42222,6 +42631,7 @@ body.mode-modern .story-intro-badge {
         if (p2.image) {
           t.image = p2.image;
           t.imageIsPng = Boolean(p2.imageIsPng);
+          t.imageFacing = normalizeImageFacing(p2.imageFacing);
         }
         const card = document.querySelector(`#combat-enemies-stage [data-combatant-uid="${escapeCssAttr(t.uid)}"]`);
         if (card) {
@@ -42230,7 +42640,8 @@ body.mode-modern .story-intro-badge {
             t.image,
             t.imageIsPng,
             t.name,
-            getPinIconSvg(t.icon || 'user', 'ui-icon ui-icon-lg')
+            getPinIconSvg(t.icon || 'user', 'ui-icon ui-icon-lg'),
+            shouldFlipFacingTo(t.imageFacing, activeCombat.playerOnRight ? 'right' : 'left')
           );
           const isMultiNow = activeCombat.combatants.filter(c => c.side === 'enemy').length > 1;
           card.title = isMultiNow ? `Clique para mirar em ${t.name}` : t.name;
@@ -42315,7 +42726,7 @@ body.mode-modern .story-intro-badge {
           dieElements: elemKey ? Array(diceCount).fill(elemKey) : null,
           title: `${item.name} → ${targetsLabel} (${diceCount}D6 • ${elemLbl})`,
           resultText: hudResult,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 620
         });
         if (!ok) {
@@ -42351,14 +42762,14 @@ body.mode-modern .story-intro-badge {
             ? `<span class="dice-total-badge">${outcomes.length} Alvos: ${outcomes.map(o => `−${o.damage}`).join(' / ')} HP</span>`
             : `<span class="dice-total-badge">Dano: −${outcomes[0].damage} HP</span>`);
 
-        triggerCombatAnimByUid('explorer', 'anim-lunge-right');
+        triggerCombatAnimByUid('explorer', activeCombat.playerOnRight ? 'anim-lunge-left' : 'anim-lunge-right');
         const hitFx = elemKey
           ? [{ kind: 'arcane', color: ELEMENT_CONFIG[elemKey].color }]
           : [{ kind: 'impact', color: '#f59e0b' }];
         outcomes.forEach((o, idx) => {
           const runFx = () => {
             triggerCombatAnimByUid(o.target.uid, 'anim-hit');
-            spawnCombatHitFxByUid(o.target.uid, hitFx, { damage: o.damage, fromRight: false, strong: o.elemRes.mult === 2 });
+            spawnCombatHitFxByUid(o.target.uid, hitFx, { damage: o.damage, fromRight: Boolean(activeCombat.playerOnRight), strong: o.elemRes.mult === 2 });
             const fTxt = o.elemRes.mult === 2 ? `−${o.damage} (×2!)` : (o.elemRes.mult === 0.5 ? `−${o.damage} (÷2)` : `−${o.damage}`);
             spawnCombatFloatingTextByUid(o.target.uid, fTxt, 'damage');
           };
@@ -42696,9 +43107,9 @@ body.mode-modern .story-intro-badge {
         const ok = await Dice3DEngine.roll({
           values: rolls,
           theme: 'heal',
-          title: `${usedName} em ${target.name} (${diceCount}D6${potionBonus > 0 ? `+${potionBonus}` : ''})`,
+        title: `${usedName} em ${target.name} (${diceCount}D6${potionBonus > 0 ? `+${potionBonus}` : ''})`,
           resultText: `+${totalHeal} HP`,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 560
         });
         if (!ok) {
@@ -42824,9 +43235,9 @@ body.mode-modern .story-intro-badge {
           customDetail: isFurtivo
             ? `[${rolls.join(' | ')}] → ${baseFlee}${fleeBonus > 0 ? ` + ${fleeBonus} = ${total}` : ''}`
             : (fleeBonus > 0 ? `${baseFlee} + ${fleeBonus} = ${total}` : ''),
-          title: `${modern ? 'Teste para Desistir' : 'Teste de Fuga'} (${isFurtivo ? `2D6↑ ${fleePerkLbl}` : '1D6'}${fleeBonus > 0 ? ` +${fleeBonus}` : ''} • ${fleeDiff}+)`,
+        title: `${modern ? 'Teste para Desistir' : 'Teste de Fuga'} (${isFurtivo ? `2D6↑ ${fleePerkLbl}` : '1D6'}${fleeBonus > 0 ? ` +${fleeBonus}` : ''} • ${fleeDiff}+)`,
           resultText: total >= fleeDiff ? (modern ? 'Encerrado!' : 'Escapou!') : `Falhou (${total}/${fleeDiff})`,
-          side: 'left',
+          side: activeCombat.playerOnRight ? 'right' : 'left',
           holdMs: 600
         });
         if (!ok) {
@@ -43000,7 +43411,7 @@ body.mode-modern .story-intro-badge {
           dieBadges: enemyDieBadges,
           title: `${enemy.name} → ${enemyTargetsLabel} (${enemyTotalDice}D6)`,
           resultText: enemyHudResult,
-          side: 'right',
+          side: activeCombat.playerOnRight ? 'left' : 'right',
           holdMs: 620
         });
         if (!ok) {
@@ -43102,14 +43513,14 @@ body.mode-modern .story-intro-badge {
           elemBadgeHtml +
           enemyStageTotalBadge;
 
-        triggerCombatAnimByUid(enemy.uid, 'anim-lunge-left');
+        triggerCombatAnimByUid(enemy.uid, activeCombat.playerOnRight ? 'anim-lunge-right' : 'anim-lunge-left');
         const enemyHitFxList = resolveCombatAttackHitFx(enemy, null, 'both', null, enemyElements);
         targetOutcomes.forEach((o, idx) => {
           const applyEnemyHitVisual = () => {
             triggerCombatAnimByUid(o.target.uid, 'anim-hit');
             spawnCombatHitFxByUid(o.target.uid, enemyHitFxList, {
               damage: o.damage,
-              fromRight: true,
+              fromRight: !activeCombat.playerOnRight,
               strong: o.elemRes.mult === 2 || enemyTwoHandCrit > 0
             });
             const fTxt = o.elemRes.mult === 2
@@ -43529,6 +43940,16 @@ body.mode-modern .story-intro-badge {
             setAddPinMode(false);
             openPinModal(null);
             return;
+          }
+
+        if (e.pointerType === 'mouse') {
+            e.preventDefault();
+            activePointers.clear();
+            pinchStart.dist = 0;
+          } else if (e.isPrimary && activePointers.size > 0) {
+            activePointers.clear();
+            isPanning = false;
+            pinchStart.dist = 0;
           }
 
           activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -44607,7 +45028,7 @@ body.mode-modern .story-intro-badge {
           const healDiceVal = type === 'potion'
             ? Math.max(1, Math.min(3, parseInt($('item-heal-dice-input').value, 10) || 1))
             : 1;
-                    const hpBonusVal = (type === 'gold' || type === 'potion' || type === 'vitality_elixir' || type === 'ammo' || isTacticalConsumableType(type))
+          const hpBonusVal = (type === 'gold' || type === 'potion' || type === 'vitality_elixir' || type === 'ammo' || type === 'light_item' || type === 'accessory' || isTacticalConsumableType(type))
             ? 0
             : Math.max(0, Math.min(50, parseInt($('item-hp-bonus-input').value, 10) || 0));
 
@@ -44878,8 +45299,10 @@ body.mode-modern .story-intro-badge {
         $('modal-explorer').classList.add('hidden');
           tempExplorerImageData = '';
           tempExplorerImageIsPng = false;
+          tempExplorerImageFacing = 'front';
           tempExplorerDialogueImageData = '';
           tempExplorerDialogueImageIsPng = false;
+          tempExplorerDialogueImageFacing = 'front';
         };
         $('btn-cancel-explorer').addEventListener('click', closeExplorerModal);
         $('btn-close-explorer-x').addEventListener('click', closeExplorerModal);
@@ -44897,8 +45320,10 @@ body.mode-modern .story-intro-badge {
             $('explorer-img-info').textContent = 'Comprimindo imagem...';
             const res = await compressImageFile(file, { maxDimension: 512, quality: 0.85 });
             if (seq !== uploadSeqMap['explorer-img'] || $('modal-explorer').classList.contains('hidden')) return;
-            tempExplorerImageData = res.dataUrl;
+                        tempExplorerImageData = res.dataUrl;
             tempExplorerImageIsPng = Boolean(res.isPng);
+            tempExplorerImageFacing = 'front';
+            if ($('explorer-img-facing-input')) $('explorer-img-facing-input').value = 'front';
             renderExplorerAvatarInModal(tempExplorerImageData);
             $('explorer-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Modo Token PNG ativo!' : ''}`;
           } catch (err) {
@@ -44907,10 +45332,16 @@ body.mode-modern .story-intro-badge {
           }
         });
 
+        $('explorer-img-facing-input')?.addEventListener('change', (e) => {
+          tempExplorerImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-explorer-remove-img').addEventListener('click', () => {
           nextUploadSeq('explorer-img');
           tempExplorerImageData = '';
           tempExplorerImageIsPng = false;
+          tempExplorerImageFacing = 'front';
+          if ($('explorer-img-facing-input')) $('explorer-img-facing-input').value = 'front';
           $('explorer-img-info').textContent = '';
           renderExplorerAvatarInModal('');
         });
@@ -44930,6 +45361,8 @@ body.mode-modern .story-intro-badge {
             if (seq !== uploadSeqMap['explorer-dlg-img'] || $('modal-explorer').classList.contains('hidden')) return;
             tempExplorerDialogueImageData = res.dataUrl;
             tempExplorerDialogueImageIsPng = Boolean(res.isPng);
+            tempExplorerDialogueImageFacing = 'front';
+            if ($('explorer-dlg-facing-input')) $('explorer-dlg-facing-input').value = 'front';
             renderExplorerDialogueImageInModal(tempExplorerDialogueImageData, false);
             $('explorer-img-info').textContent = `Img. Conversa (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Token PNG!' : ''}`;
           } catch (err) {
@@ -44938,14 +45371,19 @@ body.mode-modern .story-intro-badge {
           }
         });
 
+        $('explorer-dlg-facing-input')?.addEventListener('change', (e) => {
+          tempExplorerDialogueImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-explorer-remove-dlg-img')?.addEventListener('click', () => {
           nextUploadSeq('explorer-dlg-img');
           tempExplorerDialogueImageData = '';
           tempExplorerDialogueImageIsPng = false;
+          tempExplorerDialogueImageFacing = 'front';
+          if ($('explorer-dlg-facing-input')) $('explorer-dlg-facing-input').value = 'front';
           $('explorer-img-info').textContent = '';
           renderExplorerDialogueImageInModal('', false);
         });
-
         $('btn-test-explorer-dice')?.addEventListener('click', () => {
           if (Dice3DEngine.isRolling()) return;
           const opt = DICE_COLOR_OPTIONS.find(c => c.id === tempExplorerDiceColor) || DICE_COLOR_OPTIONS[0];
@@ -45449,8 +45887,10 @@ body.mode-modern .story-intro-badge {
             name: exp.name,
             image: exp.image,
             imageIsPng: exp.imageIsPng,
+            imageFacing: exp.imageFacing,
             dialogueImage: exp.dialogueImage,
             dialogueImageIsPng: exp.dialogueImageIsPng,
+            dialogueImageFacing: exp.dialogueImageFacing,
             diceColor: exp.diceColor,
             profile: exp.profile,
             profilePerks: Array.isArray(exp.profilePerks) ? [...exp.profilePerks] : [],
@@ -45470,8 +45910,10 @@ body.mode-modern .story-intro-badge {
           exp.name = typedName || (isModernMode() ? 'Protagonista' : 'Explorador');
           exp.image = tempExplorerImageData;
           exp.imageIsPng = tempExplorerImageData ? tempExplorerImageIsPng : false;
+          exp.imageFacing = tempExplorerImageData ? normalizeImageFacing(tempExplorerImageFacing) : 'front';
           exp.dialogueImage = tempExplorerDialogueImageData;
           exp.dialogueImageIsPng = tempExplorerDialogueImageData ? tempExplorerDialogueImageIsPng : false;
+          exp.dialogueImageFacing = tempExplorerDialogueImageData ? normalizeImageFacing(tempExplorerDialogueImageFacing) : 'front';
           exp.diceColor = tempExplorerDiceColor || 'default';
             if (isExplorationMode()) {
             if (needsProfileChoice) {
@@ -45704,8 +46146,10 @@ body.mode-modern .story-intro-badge {
           if (storyEditorTarget === 'intro') closeStoryEditorModal(true);
           tempMapHeroImageData = '';
           tempMapHeroImageIsPng = false;
+          tempMapHeroImageFacing = 'front';
           tempMapHeroDialogueImageData = '';
           tempMapHeroDialogueImageIsPng = false;
+          tempMapHeroDialogueImageFacing = 'front';
           $('map-cover-preview')?.removeAttribute('src');
           $('map-intro-img-preview')?.removeAttribute('src');
           $('map-death-img-preview')?.removeAttribute('src');
@@ -45955,13 +46399,16 @@ body.mode-modern .story-intro-badge {
           $('modal-pin').classList.add('hidden');
           tempPinDialogueImageData = '';
           tempPinDialogueImageIsPng = false;
+          tempPinDialogueImageFacing = 'front';
           $('pin-dialogue-img-preview')?.removeAttribute('src');
           nextUploadSeq('boss-p2-img');
           tempPinImageData = '';
           tempPinImageIsPng = false;
           tempPinImageFlipX = false;
+          tempPinImageFacing = 'front';
           tempBossPhase2ImageData = '';
           tempBossPhase2ImageIsPng = false;
+          tempBossPhase2ImageFacing = 'front';
           $('pin-boss-p2-thumb')?.removeAttribute('src');
           syncPinImageFlipUI();
           tempSubmapImageData = '';
@@ -46095,6 +46542,8 @@ body.mode-modern .story-intro-badge {
             tempPinImageData = res.dataUrl;
             tempPinImageIsPng = Boolean(res.isPng);
             tempPinImageFlipX = false;
+            tempPinImageFacing = 'front';
+            if ($('pin-img-facing-input')) $('pin-img-facing-input').value = 'front';
             syncPinImageFlipUI();
             $('pin-img-preview').src = res.dataUrl;
             $('pin-img-preview-wrap').classList.remove('hidden');
@@ -46111,11 +46560,17 @@ body.mode-modern .story-intro-badge {
           syncPinImageFlipUI();
         });
 
+        $('pin-img-facing-input')?.addEventListener('change', (e) => {
+          tempPinImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-remove-pin-img').addEventListener('click', () => {
           nextUploadSeq('pin-img');
           tempPinImageData = '';
           tempPinImageIsPng = false;
           tempPinImageFlipX = false;
+          tempPinImageFacing = 'front';
+          if ($('pin-img-facing-input')) $('pin-img-facing-input').value = 'front';
           syncPinImageFlipUI();
           $('pin-img-input').value = '';
           $('pin-img-preview-wrap').classList.add('hidden');
@@ -46236,8 +46691,11 @@ body.mode-modern .story-intro-badge {
             if ($('pin-boss-p2-img-note')) $('pin-boss-p2-img-note').textContent = 'Comprimindo...';
             const res = await compressImageFile(file, { maxDimension: 512, quality: 0.84 });
             if (seq !== uploadSeqMap['boss-p2-img'] || $('modal-pin').classList.contains('hidden')) return;
-            tempBossPhase2ImageData = res.dataUrl;
+                        tempBossPhase2ImageData = res.dataUrl;
             tempBossPhase2ImageIsPng = Boolean(res.isPng);
+            tempBossPhase2ImageFacing = 'front';
+            const facingP2 = $('pin-boss-p2-facing');
+            if (facingP2) { facingP2.value = 'front'; facingP2.classList.remove('hidden'); }
             const thumb = $('pin-boss-p2-thumb');
             if (thumb) { thumb.src = res.dataUrl; thumb.classList.remove('hidden'); }
             $('btn-boss-p2-clear-img')?.classList.remove('hidden');
@@ -46249,10 +46707,16 @@ body.mode-modern .story-intro-badge {
             showToast(err.message, 'error');
           }
         });
+        $('pin-boss-p2-facing')?.addEventListener('change', (e) => {
+          tempBossPhase2ImageFacing = normalizeImageFacing(e.target.value);
+        });
         $('btn-boss-p2-clear-img')?.addEventListener('click', () => {
           nextUploadSeq('boss-p2-img');
           tempBossPhase2ImageData = '';
           tempBossPhase2ImageIsPng = false;
+          tempBossPhase2ImageFacing = 'front';
+          const facingP2 = $('pin-boss-p2-facing');
+          if (facingP2) { facingP2.value = 'front'; facingP2.classList.add('hidden'); }
           const thumb = $('pin-boss-p2-thumb');
           if (thumb) { thumb.removeAttribute('src'); thumb.classList.add('hidden'); }
           $('btn-boss-p2-clear-img')?.classList.add('hidden');
@@ -46407,8 +46871,10 @@ body.mode-modern .story-intro-badge {
             $('pin-dialogue-img-info').textContent = 'Comprimindo imagem de conversa...';
             const res = await compressImageFile(file, { maxDimension: 768, quality: 0.84 });
             if (seq !== uploadSeqMap['pin-dlg-img'] || $('modal-pin').classList.contains('hidden')) return;
-            tempPinDialogueImageData = res.dataUrl;
+                        tempPinDialogueImageData = res.dataUrl;
             tempPinDialogueImageIsPng = Boolean(res.isPng);
+            tempPinDialogueImageFacing = 'front';
+            if ($('pin-dialogue-facing-input')) $('pin-dialogue-facing-input').value = 'front';
             $('pin-dialogue-img-preview').src = res.dataUrl;
             $('pin-dialogue-img-preview-wrap')?.classList.remove('hidden');
             $('pin-dialogue-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)} (-${res.savedPct}%)${res.isPng ? ' • Token PNG' : ''}`;
@@ -46418,10 +46884,16 @@ body.mode-modern .story-intro-badge {
           }
         });
 
+        $('pin-dialogue-facing-input')?.addEventListener('change', (e) => {
+          tempPinDialogueImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-remove-pin-dialogue-img')?.addEventListener('click', () => {
           nextUploadSeq('pin-dlg-img');
           tempPinDialogueImageData = '';
           tempPinDialogueImageIsPng = false;
+          tempPinDialogueImageFacing = 'front';
+          if ($('pin-dialogue-facing-input')) $('pin-dialogue-facing-input').value = 'front';
           if ($('pin-dialogue-img-input')) $('pin-dialogue-img-input').value = '';
           $('pin-dialogue-img-preview-wrap')?.classList.add('hidden');
           if ($('pin-dialogue-img-info')) $('pin-dialogue-img-info').textContent = '';
@@ -46496,6 +46968,7 @@ body.mode-modern .story-intro-badge {
             image: tempPinImageData,
             imageIsPng: tempPinImageData ? tempPinImageIsPng : false,
             imageFlipX: Boolean(tempPinImageData && tempPinImageFlipX),
+            imageFacing: tempPinImageData ? normalizeImageFacing(tempPinImageFacing) : 'front',
             visible: $('pin-visible-input').checked
           };
 
@@ -46558,6 +47031,7 @@ body.mode-modern .story-intro-badge {
                 ch.challengeExtraEnemies = [];
                 ch.challengeBossPhase2 = normalizeBossPhase2(null);
                 ch.challengeAllyDeathEnabled = false;
+                ch.challengeShowEnemyDeath = false;
               }
               if (ch.challengeType !== 'combat' && payload.category !== 'Perigo') {
                 ch.challengeAutoCombat = false;
@@ -46594,7 +47068,8 @@ body.mode-modern .story-intro-badge {
                 mod: $('pin-boss-p2-mod')?.value || 0,
                 msg: $('pin-boss-p2-msg')?.value || '',
                 image: tempBossPhase2ImageData || '',
-                imageIsPng: Boolean(tempBossPhase2ImageData && tempBossPhase2ImageIsPng)
+                imageIsPng: Boolean(tempBossPhase2ImageData && tempBossPhase2ImageIsPng),
+                imageFacing: tempBossPhase2ImageData ? normalizeImageFacing(tempBossPhase2ImageFacing) : 'front'
               })
             : normalizeBossPhase2(null);
           payload.challengeFleeDifficulty = hasChallenge ? challengeFleeDifficulty : 4;
@@ -46641,13 +47116,15 @@ body.mode-modern .story-intro-badge {
               challengeFailDamage: mainCh.challengeFailDamage,
               challengeDeathEnabled: mainCh.challengeDeathEnabled,
               challengeDeathMsg: mainCh.challengeDeathMsg || '',
-              challengeAllyDeathEnabled: mainCh.challengeAllyDeathEnabled
+              challengeAllyDeathEnabled: mainCh.challengeAllyDeathEnabled,
+              challengeShowEnemyDeath: mainCh.challengeShowEnemyDeath
             });
             payload.extraChallenges = normalizeExtraChallengesList(tempPinChallenges.slice(1), payload.category, tempPinExtraDialogueTrees);
           } else {
             payload.challengeDeathEnabled = challengeDeathEnabled;
             payload.challengeDeathMsg = challengeDeathMsg;
             payload.challengeAllyDeathEnabled = Boolean(hasChallenge && selectedChalType === 'combat' && $('pin-challenge-ally-death-enabled-input')?.checked);
+            payload.challengeShowEnemyDeath = Boolean(hasChallenge && selectedChalType === 'combat' && $('pin-challenge-show-enemy-death-input')?.checked);
             payload.extraChallenges = [];
           }
           const lootEnabled = $('pin-loot-enabled-input').checked;
@@ -46805,6 +47282,7 @@ body.mode-modern .story-intro-badge {
           payload.dialogueAutoOpen = dialogueEnabled ? dialogueAutoOpen : true;
           payload.dialogueImage = dialogueEnabled ? tempPinDialogueImageData : '';
           payload.dialogueImageIsPng = Boolean(dialogueEnabled && tempPinDialogueImageData && tempPinDialogueImageIsPng);
+          payload.dialogueImageFacing = (dialogueEnabled && tempPinDialogueImageData) ? normalizeImageFacing(tempPinDialogueImageFacing) : 'front';
           payload.dialogueNodes = dialogueNodes;
           payload.dialogueAfterWin = dialogueAfterWin;
           payload.dialogueAfterLoss = dialogueAfterLoss;
@@ -47277,6 +47755,7 @@ body.mode-modern .story-intro-badge {
                   helpUses: savedPin.allyHelpUses === undefined || savedPin.allyHelpUses === null ? 2 : savedPin.allyHelpUses,
                   image: savedPin.image || '',
                   imageIsPng: Boolean(savedPin.image && isPngTokenImage(savedPin.image, savedPin.imageIsPng)),
+                  imageFacing: savedPin.image ? normalizeImageFacing(savedPin.imageFacing) : 'front',
                   icon: savedPin.icon || 'user',
                   equipment: savedPin.characterEquip,
                   extraDice: eqStats.extraDice || 0,
@@ -52219,8 +52698,10 @@ if (kind === 'subBoom') {
       ========================================================= */
       let tempMapHeroImageData = '';
       let tempMapHeroImageIsPng = false;
+      let tempMapHeroImageFacing = 'front';
       let tempMapHeroDialogueImageData = '';
       let tempMapHeroDialogueImageIsPng = false;
+      let tempMapHeroDialogueImageFacing = 'front';
       let tempMapHeroResistances = [];
       let tempMapHeroWeaknesses = [];
 
@@ -52362,6 +52843,8 @@ if (kind === 'subBoom') {
 
         tempMapHeroImageData = cfg.image || '';
         tempMapHeroImageIsPng = Boolean(tempMapHeroImageData && isPngTokenImage(tempMapHeroImageData, cfg.imageIsPng));
+        tempMapHeroImageFacing = tempMapHeroImageData ? normalizeImageFacing(cfg.imageFacing) : 'front';
+        if ($('map-hero-facing-input')) $('map-hero-facing-input').value = tempMapHeroImageFacing;
         if ($('map-hero-img-input')) $('map-hero-img-input').value = '';
         if ($('map-hero-img-info')) $('map-hero-img-info').textContent = '';
         if (tempMapHeroImageData) {
@@ -52373,6 +52856,8 @@ if (kind === 'subBoom') {
 
         tempMapHeroDialogueImageData = cfg.dialogueImage || '';
         tempMapHeroDialogueImageIsPng = Boolean(tempMapHeroDialogueImageData && isPngTokenImage(tempMapHeroDialogueImageData, cfg.dialogueImageIsPng));
+        tempMapHeroDialogueImageFacing = tempMapHeroDialogueImageData ? normalizeImageFacing(cfg.dialogueImageFacing) : 'front';
+        if ($('map-hero-dlg-facing-input')) $('map-hero-dlg-facing-input').value = tempMapHeroDialogueImageFacing;
         if ($('map-hero-dlg-img-input')) $('map-hero-dlg-img-input').value = '';
         if ($('map-hero-dlg-img-info')) $('map-hero-dlg-img-info').textContent = '';
         if (tempMapHeroDialogueImageData) {
@@ -52407,8 +52892,10 @@ if (kind === 'subBoom') {
           description: ($('map-hero-desc-input')?.value || '').trim(),
           image: tempMapHeroImageData || '',
           imageIsPng: tempMapHeroImageData ? tempMapHeroImageIsPng : false,
+          imageFacing: tempMapHeroImageData ? normalizeImageFacing(tempMapHeroImageFacing) : 'front',
           dialogueImage: tempMapHeroDialogueImageData || '',
           dialogueImageIsPng: tempMapHeroDialogueImageData ? tempMapHeroDialogueImageIsPng : false,
+          dialogueImageFacing: tempMapHeroDialogueImageData ? normalizeImageFacing(tempMapHeroDialogueImageFacing) : 'front',
           hp: Math.max(1, Math.min(500, parseInt($('map-hero-hp-input')?.value, 10) || 20)),
           dice: Math.max(1, Math.min(20, parseInt($('map-hero-dice-input')?.value, 10) || 1)),
           mod: Math.max(0, Math.min(3, parseInt($('map-hero-mod-input')?.value, 10) || 0)),
@@ -52450,8 +52937,10 @@ if (kind === 'subBoom') {
         existing.description = bp.description;
         existing.image = bp.image;
         existing.imageIsPng = bp.imageIsPng;
+        existing.imageFacing = bp.imageFacing;
         existing.dialogueImage = bp.dialogueImage;
         existing.dialogueImageIsPng = bp.dialogueImageIsPng;
+        existing.dialogueImageFacing = bp.dialogueImageFacing;
         existing.baseMaxHp = bp.hp;
 
         if (mapObj.customHero.sourceType === 'npc' && prevCfg?.linkedPinId !== mapObj.customHero.linkedPinId) {
@@ -52647,8 +53136,10 @@ if (kind === 'subBoom') {
             $('map-hero-img-info').textContent = 'Comprimindo imagem...';
             const res = await compressImageFile(file, { maxDimension: 512, quality: 0.85 });
             if (seq !== uploadSeqMap['map-hero-img'] || $('modal-map').classList.contains('hidden')) return;
-            tempMapHeroImageData = res.dataUrl;
+                        tempMapHeroImageData = res.dataUrl;
             tempMapHeroImageIsPng = Boolean(res.isPng);
+            tempMapHeroImageFacing = 'front';
+            if ($('map-hero-facing-input')) $('map-hero-facing-input').value = 'front';
             $('map-hero-img-preview').src = res.dataUrl;
             $('map-hero-img-preview-wrap')?.classList.remove('hidden');
             $('map-hero-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Token PNG' : ''}`;
@@ -52658,10 +53149,16 @@ if (kind === 'subBoom') {
           }
         });
 
+        $('map-hero-facing-input')?.addEventListener('change', (e) => {
+          tempMapHeroImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-remove-map-hero-img')?.addEventListener('click', () => {
           nextUploadSeq('map-hero-img');
           tempMapHeroImageData = '';
           tempMapHeroImageIsPng = false;
+          tempMapHeroImageFacing = 'front';
+          if ($('map-hero-facing-input')) $('map-hero-facing-input').value = 'front';
           if ($('map-hero-img-input')) $('map-hero-img-input').value = '';
           $('map-hero-img-preview-wrap')?.classList.add('hidden');
           if ($('map-hero-img-info')) $('map-hero-img-info').textContent = '';
@@ -52677,6 +53174,8 @@ if (kind === 'subBoom') {
             if (seq !== uploadSeqMap['map-hero-dlg-img'] || $('modal-map').classList.contains('hidden')) return;
             tempMapHeroDialogueImageData = res.dataUrl;
             tempMapHeroDialogueImageIsPng = Boolean(res.isPng);
+            tempMapHeroDialogueImageFacing = 'front';
+            if ($('map-hero-dlg-facing-input')) $('map-hero-dlg-facing-input').value = 'front';
             $('map-hero-dlg-img-preview').src = res.dataUrl;
             $('map-hero-dlg-img-preview-wrap')?.classList.remove('hidden');
             $('map-hero-dlg-img-info').textContent = `Otimizada (${res.format}): ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}${res.isPng ? ' • Token PNG' : ''}`;
@@ -52686,10 +53185,16 @@ if (kind === 'subBoom') {
           }
         });
 
+        $('map-hero-dlg-facing-input')?.addEventListener('change', (e) => {
+          tempMapHeroDialogueImageFacing = normalizeImageFacing(e.target.value);
+        });
+
         $('btn-remove-map-hero-dlg-img')?.addEventListener('click', () => {
           nextUploadSeq('map-hero-dlg-img');
           tempMapHeroDialogueImageData = '';
           tempMapHeroDialogueImageIsPng = false;
+          tempMapHeroDialogueImageFacing = 'front';
+          if ($('map-hero-dlg-facing-input')) $('map-hero-dlg-facing-input').value = 'front';
           if ($('map-hero-dlg-img-input')) $('map-hero-dlg-img-input').value = '';
           $('map-hero-dlg-img-preview-wrap')?.classList.add('hidden');
           if ($('map-hero-dlg-img-info')) $('map-hero-dlg-img-info').textContent = '';
